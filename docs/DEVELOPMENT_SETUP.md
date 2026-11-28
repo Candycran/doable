@@ -82,3 +82,28 @@ clarifications permit append-only notes. Do not regenerate the
 manifest to hide a modification. Font hashes and source licenses are tracked separately.
 Store personal data, test runs, screenshots and local databases only under ignored paths.
 Shared fixtures must be synthetic and must never be imported by production code.
+
+## Phase 02 execution checks
+
+The backend now includes the execution engine described in PHASE_02_BACKEND.md.
+Migrations 0001, 0002 and 0003 are required. Use Alembic upgrade head against an explicitly
+authorised local database; never use ORM create_all. The disposable runner is the full gate:
+
+```powershell
+uv run --project backend --frozen python scripts/run_postgres_tests.py --pg-bin tmp/postgres-runtime-18.7-2/pgsql/bin
+node scripts/check_typescript_format.mjs
+python scripts/check_repository.py
+python scripts/check_history.py
+npm --prefix frontend run typecheck
+npm --prefix frontend test
+```
+
+The PostgreSQL binary path above is this workspace's ignored portable test installation.
+On a different machine supply its installed PostgreSQL 18.7 bin directory. The runner creates
+new isolated databases and stops its instance; it never targets the application's configured DB.
+The history scan uses the existing repository secret-pattern rules, emits no matching values
+and scans reachable refs. Manual review still matters. The TypeScript formatter adds no dependency;
+use `--write` only when intentionally formatting its two declared domain files.
+
+No new environment variables, populated examples or dependency versions were introduced in
+Phase 02. Production configuration and the offline vault remain subject to their approval gates.

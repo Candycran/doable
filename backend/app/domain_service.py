@@ -163,6 +163,11 @@ def prospective(db, cycle, effective_week):
 
 
 def add_schedule(db, cycle, habit, payload):
+    if habit.archived_at is not None:
+        fail("Archived habits cannot receive new schedules")
+    for day in (payload.start_date, payload.end_date):
+        if day is not None:
+            within(cycle, day)
     prospective(db, cycle, payload.effective_week)
     if db.get(Schedule, payload.id) is not None:
         fail("Schedule identifier already exists")
@@ -212,7 +217,7 @@ def proposed(db, cycle, number):
     habits = db.scalars(
         select(Habit)
         .join(Goal, Goal.id == Habit.goal_id)
-        .where(Habit.cycle_id == cycle.id, Goal.active.is_(True))
+        .where(Habit.cycle_id == cycle.id, Habit.archived_at.is_(None), Goal.active.is_(True))
         .order_by(Habit.id)
     ).all()
     for habit in habits:
@@ -240,7 +245,10 @@ def proposed(db, cycle, number):
                     scheduled_date=date.fromisoformat(item["date"]) if item["date"] else None,
                     due_date=date.fromisoformat(item["date"])
                     if item["date"]
-                    else cycle.start_date + timedelta(days=number * 7 - 1),
+                    else min(
+                        cycle.start_date + timedelta(days=number * 7 - 1),
+                        schedule.end_date or cycle.end_date,
+                    ),
                     slot=item["slot"],
                     target_type=schedule.target_type,
                     target=schedule.target,
@@ -323,6 +331,11 @@ def activity_data(db, cycle, payload, occurrence=None, habit_id=None):
             first = cycle.start_date + timedelta(days=(week.number - 1) * 7)
             if not first <= payload.local_date <= first + timedelta(days=6):
                 fail("Quota activity must fall within its committed week", 422)
+            schedule = db.get(Schedule, occurrence.schedule_id)
+            if (schedule.start_date and payload.local_date < schedule.start_date) or (
+                schedule.end_date and payload.local_date > schedule.end_date
+            ):
+                fail("Quota activity is outside the committed schedule date range", 422)
         if payload.status == "missed" and occurrence.due_date >= today(cycle):
             fail("Activity is not yet overdue", 422)
         if occurrence.target_type == "binary" and payload.value not in {0, 1}:
@@ -337,7 +350,11 @@ def activity_data(db, cycle, payload, occurrence=None, habit_id=None):
 
 
 def record_activity(db, cycle, payload, occurrence=None, habit_id=None):
-    data = activity_data(db, cycle, payload, occurrence, habit_id)
+    data = dict(
+        **payload.model_dump(exclude={"habit_id"}),
+        occurrence_id=occurrence.id if occurrence else None,
+        habit_id=occurrence.habit_id if occurrence else habit_id,
+    )
     prior = db.get(Activity, payload.id)
     if prior is not None:
         if (
@@ -347,6 +364,7 @@ def record_activity(db, cycle, payload, occurrence=None, habit_id=None):
         ):
             fail("Activity identifier is already used with different content")
         return prior
+    data = activity_data(db, cycle, payload, occurrence, habit_id)
     if occurrence and db.scalar(select(Activity.id).where(Activity.occurrence_id == occurrence.id)):
         fail("Occurrence already has an activity; correct its existing log")
     row = Activity(owner_id=cycle.owner_id, cycle_id=cycle.id, **data)
@@ -362,7 +380,13 @@ def score_data(db, cycle, number=None, day=None):
     if day is not None:
         query = query.where(Occurrence.scheduled_date == day)
     rows = list(db.scalars(query.order_by(Occurrence.key)))
-    logs = list(db.scalars(select(Activity).where(Activity.cycle_id == cycle.id)))
+    logs = list(
+        db.scalars(
+            select(Activity).where(
+                Activity.cycle_id == cycle.id, Activity.occurrence_id.is_not(None)
+            )
+        )
+    )
     result = calc.score([encoded(r) for r in rows], [encoded(r) for r in logs])
     result["provisional"] = (
         today(cycle)
@@ -408,8 +432,15 @@ def save_journal(db, cycle, request, key, kind, data, reason, day=None, week=Non
 
 def insights(db, cycle):
     occurrences = list(db.scalars(select(Occurrence).where(Occurrence.cycle_id == cycle.id)))
-    logs = list(db.scalars(select(Activity).where(Activity.cycle_id == cycle.id)))
+    logs = list(
+        db.scalars(
+            select(Activity).where(
+                Activity.cycle_id == cycle.id, Activity.occurrence_id.is_not(None)
+            )
+        )
+    )
     log_data = [encoded(row) for row in logs]
+    by_occurrence = {str(row.occurrence_id): row for row in logs}
     by_habit = []
     for habit in db.scalars(select(Habit).where(Habit.cycle_id == cycle.id).order_by(Habit.id)):
         selected = [encoded(o) for o in occurrences if o.habit_id == habit.id]
@@ -417,7 +448,11 @@ def insights(db, cycle):
         ordered = sorted(selected, key=lambda o: (o["due_date"], o["key"]))
         current = longest = 0
         for occurrence in ordered:
-            finished = calc.score([occurrence], log_data)["completed"] == 1
+            log = by_occurrence.get(occurrence["id"])
+            finished = (
+                log is not None
+                and calc.completion(str(log.value), occurrence["target"], log.status) == "completed"
+            )
             if finished:
                 current += 1
                 longest = max(longest, current)

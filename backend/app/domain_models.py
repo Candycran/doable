@@ -120,6 +120,7 @@ class Habit(Record, Base):
     goal_id: Mapped[uuid.UUID] = mapped_column()
     title: Mapped[str] = mapped_column(String(160))
     note: Mapped[str] = mapped_column(String(2000), default="")
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Schedule(Record, Base):
@@ -137,6 +138,13 @@ class Schedule(Record, Base):
             "target > 0 AND (target_type != 'binary' OR target = 1)", name="ck_schedule_target"
         ),
         CheckConstraint("quota BETWEEN 1 AND 21", name="ck_schedule_quota"),
+        CheckConstraint(
+            "start_date IS NULL OR end_date IS NULL OR start_date <= end_date",
+            name="ck_schedule_dates",
+        ),
+        CheckConstraint(
+            "target_type != 'count' OR target = trunc(target)", name="ck_schedule_count"
+        ),
     )
     habit_id: Mapped[uuid.UUID] = mapped_column(index=True)
     effective_week: Mapped[int] = mapped_column(Integer)
@@ -147,6 +155,8 @@ class Schedule(Record, Base):
     target: Mapped[Decimal] = mapped_column(Numeric(18, 6))
     unit: Mapped[str] = mapped_column(String(40), default="")
     enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+    start_date: Mapped[date | None] = mapped_column(Date)
+    end_date: Mapped[date | None] = mapped_column(Date)
 
 
 class Week(Record, Base):

@@ -153,3 +153,22 @@ def authenticated(client, login):
     assert result.status_code == 200, result.text
     client.headers["X-CSRF-Token"] = result.json()["csrf_token"]
     return client
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    from app import domain_service
+
+    state = [datetime(2028, 3, 24, 12, tzinfo=UTC)]
+    monkeypatch.setattr(domain_service, "now", lambda: state[0])
+
+    def move(day):
+        state[0] = datetime.combine(day, datetime.min.time(), tzinfo=UTC) + timedelta(hours=12)
+
+    return move
+
+
+@pytest.fixture
+def api(authenticated, settings, clock):
+    settings.mutation_rate_limit = 300
+    return authenticated

@@ -109,3 +109,75 @@ def test_runtime_role_cannot_create_schema_or_drop_tables(settings):
             connection.execute(text("DROP TABLE visions"))
         connection.rollback()
     engine.dispose()
+
+
+def test_checkpoint_upgrade_preserves_execution_rows(migration_engine):
+    """Exercise the actual 0002 -> 0003 path, including legacy nullable schedule bounds."""
+    from datetime import date, timedelta
+
+    config = Config(str(BACKEND / "alembic.ini"))
+    owner, cycle_id, goal_id, habit_id, schedule_id = [uuid.uuid4() for _ in range(5)]
+    first = date(2028, 3, 24)
+    with migration_engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.downgrade(config, "base")
+        command.upgrade(config, "0002")
+        connection.execute(
+            User.__table__.insert().values(
+                id=owner, issuer="https://accounts.google.com", subject="synthetic-checkpoint"
+            )
+        )
+        values = dict(
+            owner=owner,
+            cycle=cycle_id,
+            goal=goal_id,
+            habit=habit_id,
+            schedule=schedule_id,
+            first=first,
+            last=first + timedelta(days=83),
+        )
+        connection.execute(
+            text("""
+            INSERT INTO cycles(id,owner_id,vision_snapshot,title,mission,identity,color,
+                timezone,start_date,end_date,status,revision)
+            VALUES (:cycle,:owner,'{}','Synthetic','Synthetic','explorer','#4CAF50',
+                'Europe/London',:first,:last,'draft',1)
+        """),
+            values,
+        )
+        connection.execute(
+            text("""
+            INSERT INTO goals(id,owner_id,cycle_id,title,motivation,baseline,target,unit,
+                target_date,active,revision)
+            VALUES (:goal,:owner,:cycle,'Synthetic','',0,1,'',:last,true,1)
+        """),
+            values,
+        )
+        connection.execute(
+            text("""
+            INSERT INTO habits(id,owner_id,cycle_id,goal_id,title,note,revision)
+            VALUES (:habit,:owner,:cycle,:goal,'Synthetic','',1)
+        """),
+            values,
+        )
+        connection.execute(
+            text("""
+            INSERT INTO schedules(id,owner_id,habit_id,effective_week,kind,weekdays,
+                quota,target_type,target,unit,enabled,revision)
+            VALUES (:schedule,:owner,:habit,1,'quota','[]',2,'binary',1,'',true,1)
+        """),
+            values,
+        )
+        command.upgrade(config, "head")
+        row = connection.execute(
+            text("SELECT quota,target,start_date,end_date FROM schedules WHERE id=:schedule"),
+            values,
+        ).one()
+        assert tuple(row) == (2, 1, None, None)
+        assert connection.scalar(text("SELECT revision FROM cycles WHERE id=:cycle"), values) == 1
+        command.downgrade(config, "0002")
+        assert (
+            connection.scalar(text("SELECT quota FROM schedules WHERE id=:schedule"), values) == 2
+        )
+        command.upgrade(config, "head")
+        assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []

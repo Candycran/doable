@@ -78,3 +78,35 @@ will use a dedicated development branch.
   dependency audit pass. See PHASE_01_REPORT.md for commands, failures corrected and limitations.
 - Source control: Phase 00 commit 3c14f43 pushed after public visibility confirmation.
   Phase 01 remains local on phase-01-backend-foundation for owner review. Phase 02 not begun.
+
+## Phase 02 execution engine, 28 November 2026
+
+- D02-01: Owner approved Phase 01. Verified commit 313b5ae was merged into main and pushed
+  after public visibility confirmation. Owner later pushed WIP checkpoint 39d1493 on
+  phase-02-execution-engine. Continuation preserves that branch; no Phase 02 merge/push.
+- D02-02: PostgreSQL 18.7 remains the real persistence/test baseline. Preserve migration 0002;
+  migration 0003 adds habit date bounds/archive and stricter relationship, date and journal checks.
+  Populated upgrade/downgrade tests prove the checkpoint transition without rewriting history.
+- D02-03: Immutable confirmed occurrences and target snapshots; quota slots are explicitly
+  numbered, with one stable activity identity per allocation. UUIDv5 canonical keys and namespace
+  are documented in PHASE_02_BACKEND.md. No excess-quantity spillover or double credit.
+- D02-04: Schedule versions append at future cycle-week boundaries and cannot affect confirmed
+  weeks. Date windows can start/end inside a week; partial-week quotas retain their explicitly
+  selected count. Pause/resume uses enabled versions; archive retains original commitments.
+- D02-05: Plan revisions are reasoned future additions. No original denominator removal.
+  Corrections preserve prior values and require reasons/If-Match. Archive is read-only and
+  copying selected definitions copies no activity, outcome, check-in, plan or review history.
+- D02-06: Six-place decimal measurement strings, Python Decimal and TypeScript BigInt thresholds.
+  Scores use unrounded aggregate counts. Elapsed days, outcomes and execution remain distinct.
+  Empty commitments are Not scored; check-ins, extras and reset reflection do not contribute.
+- D02-07: One typed journal table stores separate morning/evening/note/review/retrospective rows.
+  Database unique indexes enforce natural identities. PUT uses the existing owner/CSRF/origin/
+  throttle protections; no alternate authentication or security bypass was introduced.
+- D02-08: Descriptive energy groups require seven paired morning-rating/daily-score dates.
+  Scheduled-occurrence streaks are labelled separately from calendar-day streaks. No causal
+  interpretation or synthetic release data. Detailed limitations are in the backend contract.
+- D02-09: Final full database suite 133 passed; frontend suite 49 passed; 46 shared golden cases.
+  See PHASE_02_REPORT.md for commands, dependency/build checks and security evidence.
+- Phase 03 remains gated: independent encrypted local data operations, vault KDF/key wrapping,
+  recovery and sync-conflict policy need owner approval. Phase 06 separately tests offline launch,
+  service workers, installation and updates. All V1.5 visual and anti-vibe-coding rules remain.

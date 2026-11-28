@@ -2,10 +2,9 @@
 
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, date, datetime, timedelta
+from datetime import date, timedelta
 
 import pytest
-from app import domain_service
 from app.domain_models import Audit, Cycle, Goal
 from app.models import User
 from sqlalchemy import func, select, text
@@ -27,23 +26,6 @@ def expect(response, status=200):
 
 def revision(value=1):
     return {"If-Match": f'"{value}"'}
-
-
-@pytest.fixture
-def clock(monkeypatch):
-    state = [datetime(2028, 3, 24, 12, tzinfo=UTC)]
-    monkeypatch.setattr(domain_service, "now", lambda: state[0])
-
-    def move(day):
-        state[0] = datetime.combine(day, datetime.min.time(), tzinfo=UTC) + timedelta(hours=12)
-
-    return move
-
-
-@pytest.fixture
-def api(authenticated, settings, clock):
-    settings.mutation_rate_limit = 300
-    return authenticated
 
 
 def cycle(api, **overrides):
@@ -573,6 +555,7 @@ def test_full_twelve_week_synthetic_cycle(api, clock):
         201,
     )
     final = totals(api, cid)
+    assert (completed, denominator) == (12, 30)
     assert final["percent"] == 100 * completed / denominator
     clock(START + timedelta(days=84))
     expect(

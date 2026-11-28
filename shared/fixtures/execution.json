@@ -1287,5 +1287,116 @@
       "state": "scored",
       "target": 85
     }
+  },
+  {
+    "name": "bounded daily schedule across DST",
+    "operation": "recurrence",
+    "input": {
+      "start": "2028-03-24",
+      "week": 1,
+      "versions": [
+        {
+          "habit_id": "synthetic-window",
+          "version": 1,
+          "effective_week": 1,
+          "kind": "daily",
+          "weekdays": [],
+          "quota": 3,
+          "start_date": "2028-03-25",
+          "end_date": "2028-03-26"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "key": "synthetic-window:1:1:day:2028-03-25",
+        "date": "2028-03-25",
+        "slot": 0
+      },
+      {
+        "key": "synthetic-window:1:1:day:2028-03-26",
+        "date": "2028-03-26",
+        "slot": 0
+      }
+    ]
+  },
+  {
+    "name": "bounded quota retains explicit slots",
+    "operation": "recurrence",
+    "input": {
+      "start": "2028-03-24",
+      "week": 1,
+      "versions": [
+        {
+          "habit_id": "synthetic-window",
+          "version": 1,
+          "effective_week": 1,
+          "kind": "quota",
+          "weekdays": [],
+          "quota": 3,
+          "start_date": "2028-03-25",
+          "end_date": "2028-03-26"
+        }
+      ]
+    },
+    "expected": [
+      {
+        "key": "synthetic-window:1:1:slot:1",
+        "date": null,
+        "slot": 1
+      },
+      {
+        "key": "synthetic-window:1:1:slot:2",
+        "date": null,
+        "slot": 2
+      },
+      {
+        "key": "synthetic-window:1:1:slot:3",
+        "date": null,
+        "slot": 3
+      }
+    ]
+  },
+  {
+    "name": "ended schedule yields no future commitments",
+    "operation": "recurrence",
+    "input": {
+      "start": "2028-03-24",
+      "week": 2,
+      "versions": [
+        {
+          "habit_id": "synthetic-window",
+          "version": 1,
+          "effective_week": 1,
+          "kind": "daily",
+          "weekdays": [],
+          "quota": 3,
+          "start_date": "2028-03-25",
+          "end_date": "2028-03-26"
+        }
+      ]
+    },
+    "expected": []
+  },
+  {
+    "name": "not yet started date range",
+    "operation": "recurrence",
+    "input": {
+      "start": "2028-03-24",
+      "week": 1,
+      "versions": [
+        {
+          "habit_id": "synthetic-window",
+          "version": 1,
+          "effective_week": 1,
+          "kind": "daily",
+          "weekdays": [],
+          "quota": 3,
+          "start_date": "2028-04-01",
+          "end_date": "2028-04-02"
+        }
+      ]
+    },
+    "expected": []
   }
 ]

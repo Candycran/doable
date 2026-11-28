@@ -1,10 +1,19 @@
-# Shared domain fixtures boundary
+# Shared execution fixtures
 
-Phase 02 will add synthetic, versioned JSON golden cases consumed by both pytest and
-TypeScript tests. No real activity records belong here, and fixtures must not enter
-the production bundle. The Phase 00 scaffold does not implement scoring.
+`execution.json` contains 46 synthetic Phase 02 golden cases. Both
+`backend/tests/test_calculations.py` and `frontend/tests/domain.test.ts` consume the same
+operation inputs and expected JSON. Neither production implementation imports this file.
 
-Required cases: 34/40 = 85%; zero commitments = Not scored; partial, missed, skipped,
-unscheduled and duplicate actions; locked-denominator revisions; quota uniqueness;
-cycle total completed / total committed (not a simple weekly average); 84-day dates,
-leap years, DST and timezone boundaries; five-goal and one-active-cycle constraints.
+Cases cover calendar/week boundaries, leap days, DST/local dates, elapsed time, daily and
+selected weekdays, flexible slots, prospective revisions, pause and date bounds, decimal
+completion thresholds, duplicates/corrections, all non-completion states, unplanned records,
+unrounded execution percentages and aggregate counts. Partial-week quotas keep the explicit
+slot count. Measurement strings have at most six decimal places.
+
+Case names and schema constitute fixture format v1. Update the documented contract, both
+implementations and expectations together when a reviewed rule changes. Do not generate
+expected results from either implementation: these are independently specified golden values.
+All values and identifiers are synthetic. No personal records or production identifiers belong here.
+
+The one-active-cycle/five-goal rules, locked persistence, archive and rollback are separately
+tested against actual PostgreSQL; JSON calculator fixtures cannot establish database integrity.

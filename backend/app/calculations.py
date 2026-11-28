@@ -33,6 +33,10 @@ def recurrence(start: str, week: int, versions: list[dict]) -> list[dict]:
     version = max(eligible, key=lambda v: v["effective_week"])
     if not version.get("enabled", True):
         return []
+    first_day = max(bounds["week_start"], version.get("start_date") or bounds["week_start"])
+    last_day = min(bounds["week_end"], version.get("end_date") or bounds["week_end"])
+    if first_day > last_day:
+        return []
     base = f"{version['habit_id']}:{version['version']}:{week}"
     if version["kind"] == "quota":
         return [
@@ -43,7 +47,9 @@ def recurrence(start: str, week: int, versions: list[dict]) -> list[dict]:
     result = []
     for offset in range(7):
         day = first + timedelta(days=offset)
-        if version["kind"] == "daily" or day.isoweekday() in version["weekdays"]:
+        if first_day <= day.isoformat() <= last_day and (
+            version["kind"] == "daily" or day.isoweekday() in version["weekdays"]
+        ):
             result.append(
                 {"key": f"{base}:day:{day.isoformat()}", "date": day.isoformat(), "slot": 0}
             )

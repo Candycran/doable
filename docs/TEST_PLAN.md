@@ -37,3 +37,23 @@ As explicitly approved: Phase 03 must exercise independent offline data operatio
 network/backend unavailable, including local unlock, transactions, computation and outbox.
 Phase 06 separately tests offline application launching, service-worker cache/readiness,
 installation and safe updates on actual phones. Passing one gate does not establish the other.
+
+## Phase 02 evidence
+
+PHASE_02_REPORT.md records 133 passing Python tests against the disposable PostgreSQL 18.7
+runner and 49 passing frontend tests. All 63 prior foundation/auth tests remain in the full run.
+The 46 shared golden fixtures are consumed independently by Python and TypeScript, including
+date windows, DST, quota identities, duplicates, exact measurement comparisons and aggregates.
+
+Execution integration covers full 12-week history (12/30 = 40%), missed/partial/skipped and empty
+weeks, prospective schedule revisions, confirmed denominators, unplanned exclusion, correction
+reasons and audits, separate check-ins, weekly reviews, retrospective, archive and definition-only
+copy. Direct database tests exercise concurrent five-goal inserts, invalid journal shapes,
+duplicate periods, immutable allocation/history, cross-owner links and transaction rollback.
+HTTP tests exercise concurrent cycle starts/corrections and owner/session/CSRF protection.
+Migration evidence includes all-version round trips and populated 0002 -> 0003 preservation.
+
+Run the same disposable runner for future regressions; do not replace it with mocked SQL.
+`scripts/check_history.py` supplements the existing candidate scan with reachable historical
+blob scanning. `scripts/check_typescript_format.mjs` uses the locked TypeScript formatter.
+Phone/offline release tests remain explicitly unrun, with Phase 03/06 gates unchanged.

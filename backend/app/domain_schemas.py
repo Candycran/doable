@@ -105,9 +105,13 @@ class ScheduleInput(StrictInput):
     target: Positive
     unit: Annotated[str, Field(max_length=40)] = ""
     enabled: bool = True
+    start_date: date | None = None
+    end_date: date | None = None
 
     @model_validator(mode="after")
     def consistent(self):
+        if self.start_date and self.end_date and self.start_date > self.end_date:
+            raise ValueError("Schedule date range is reversed")
         if self.kind == "weekdays" and (
             not self.weekdays or len(set(self.weekdays)) != len(self.weekdays)
         ):

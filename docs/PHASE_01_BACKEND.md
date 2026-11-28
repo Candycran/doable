@@ -163,3 +163,12 @@ transport is substituted; the real production verifier validates signatures and 
 There is no fake-login route, test flag or first-owner shortcut in application code. Database
 operations use actual PostgreSQL. Live Google/browser consent and production TLS have not
 been tested because their configuration is still gated. See PHASE_01_REPORT.md for results.
+
+## Phase 02 extension
+
+The execution engine now extends this foundation; see PHASE_02_BACKEND.md for its routes,
+UUID/revision contract, migrations and domain rules, and PHASE_02_REPORT.md for verification.
+PUT is now included in exact-origin CORS and the existing CSRF/mutation-rate enforcement for
+check-ins, notes and reviews. All Phase 01 authentication and vision regression tests still pass.
+Domain integrity conflicts return sanitised 409 responses through their own dependency;
+the Phase 01 API's error behaviour is unchanged. Offline sync remains a later phase.

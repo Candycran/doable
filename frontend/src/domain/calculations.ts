@@ -7,8 +7,10 @@ export type Version = {
   kind: "daily" | "weekdays" | "quota";
   weekdays: number[];
   quota: number;
+  start_date?: string | null;
+  end_date?: string | null;
 };
-export type Planned = { id: string; target: string };
+export type Planned = { id: string; target: string; };
 export type Log = {
   id: string;
   occurrence_id: string | null;
@@ -51,17 +53,23 @@ export function recurrence(start: string, week: number, versions: Version[]) {
   const version = versions.filter((v) => v.effective_week <= week)
     .sort((a, b) => b.effective_week - a.effective_week)[0];
   if (!version || version.enabled === false) return [];
+  const firstDay = version.start_date && version.start_date > bounds.week_start
+    ? version.start_date : bounds.week_start;
+  const lastDay = version.end_date && version.end_date < bounds.week_end
+    ? version.end_date : bounds.week_end;
+  if (firstDay > lastDay) return [];
   const base = `${version.habit_id}:${version.version}:${week}`;
   if (version.kind === "quota") {
     return Array.from({ length: version.quota }, (_, i) => ({
       key: `${base}:slot:${i + 1}`, date: null, slot: i + 1,
     }));
   }
-  const result: { key: string; date: string | null; slot: number }[] = [];
+  const result: { key: string; date: string | null; slot: number; }[] = [];
   for (let offset = 0; offset < 7; offset++) {
     const day = add(bounds.week_start, offset);
     const weekday = calendar(day).getUTCDay() || 7;
-    if (version.kind === "daily" || version.weekdays.includes(weekday)) {
+    if (day >= firstDay && day <= lastDay &&
+      (version.kind === "daily" || version.weekdays.includes(weekday))) {
       result.push({ key: `${base}:day:${day}`, date: day, slot: 0 });
     }
   }
@@ -95,23 +103,27 @@ export function score(occurrences: Planned[], logs: Log[]) {
     if (completion(log.value, planned.get(key)!.target, log.status) === "completed") completed++;
   }
   const total = planned.size;
-  return { completed, total, percent: total ? 100 * completed / total : null,
-    state: total ? "scored" : "not_scored", target: 85 };
+  return {
+    completed, total, percent: total ? 100 * completed / total : null,
+    state: total ? "scored" : "not_scored", target: 85
+  };
 }
 export function elapsed(start: string, today: string) {
   const days = (calendar(today).getTime() - calendar(start).getTime()) / 86400000;
-  return { elapsed_days: Math.min(84, Math.max(0, days)),
+  return {
+    elapsed_days: Math.min(84, Math.max(0, days)),
     day: days >= 0 && days < 84 ? days + 1 : null,
-    week: days >= 0 && days < 84 ? Math.floor(days / 7) + 1 : null };
+    week: days >= 0 && days < 84 ? Math.floor(days / 7) + 1 : null
+  };
 }
 
-export type GoldenCase = { name: string; expected: unknown } & (
-  | { operation: "boundaries"; input: { start: string; week?: number } }
-  | { operation: "local_date"; input: { instant: string; timezone: string } }
-  | { operation: "recurrence"; input: { start: string; week: number; versions: Version[] } }
-  | { operation: "completion"; input: { value: string; target: string; status?: string } }
-  | { operation: "score"; input: { occurrences: Planned[]; logs: Log[] } }
-  | { operation: "elapsed"; input: { start: string; today: string } }
+export type GoldenCase = { name: string; expected: unknown; } & (
+  | { operation: "boundaries"; input: { start: string; week?: number; }; }
+  | { operation: "local_date"; input: { instant: string; timezone: string; }; }
+  | { operation: "recurrence"; input: { start: string; week: number; versions: Version[]; }; }
+  | { operation: "completion"; input: { value: string; target: string; status?: string; }; }
+  | { operation: "score"; input: { occurrences: Planned[]; logs: Log[]; }; }
+  | { operation: "elapsed"; input: { start: string; today: string; }; }
 );
 export function evaluate(test: GoldenCase): unknown {
   switch (test.operation) {

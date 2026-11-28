@@ -2,9 +2,11 @@
 
 import uuid
 from datetime import date
+from decimal import Decimal
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi.encoders import jsonable_encoder
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
@@ -203,7 +205,7 @@ def router(owner, database):
                 .limit(1)
             )
             data = {k: getattr(schedule, k) for k in s.ScheduleInput.model_fields if k != "id"}
-            data.update(id=uuid.uuid4(), effective_week=1)
+            data.update(id=uuid.uuid4(), effective_week=1, start_date=None, end_date=None)
             service.create_habit(
                 db,
                 cycle,
@@ -357,6 +359,25 @@ def router(owner, database):
         body["habit_revision"] = habit.revision
         return body
 
+    @api.post("/habits/{identifier}/archive")
+    def archive_habit(
+        identifier: uuid.UUID,
+        payload: s.ReasonInput,
+        request: Request,
+        response: Response,
+        user=Depends(owner),
+        db=Depends(database),
+    ):
+        row = service.owned(db, Habit, identifier, user.id)
+        cycle = service.cycle_for(db, row.cycle_id, user.id, write=True)
+        db.refresh(row)
+        service.match(request, row)
+        if row.archived_at is not None:
+            service.fail("Habit already archived")
+        row.archived_at = now()
+        service.changed(db, row, cycle.id, payload.reason)
+        return result(db, row, response)
+
     @api.get("/habits/{identifier}/schedules")
     def schedules(identifier: uuid.UUID, user=Depends(owner), db=Depends(database)):
         service.owned(db, Habit, identifier, user.id)
@@ -369,6 +390,45 @@ def router(owner, database):
             )
         ]
 
+    def read_journal(db, user, key, response):
+        row = db.scalar(select(Journal).where(Journal.owner_id == user.id, Journal.key == key))
+        if row is None:
+            service.fail("Record not found", 404)
+        response.headers["ETag"] = f'"{row.revision}"'
+        return service.encoded(row)
+
+    @api.get("/check-ins/{day}/{period}")
+    def read_check_in(
+        day: date,
+        period: Literal["morning", "evening"],
+        response: Response,
+        user=Depends(owner),
+        db=Depends(database),
+    ):
+        return read_journal(db, user, f"{period}:{day}", response)
+
+    @api.get("/daily-notes/{day}")
+    def read_note(day: date, response: Response, user=Depends(owner), db=Depends(database)):
+        return read_journal(db, user, f"note:{day}", response)
+
+    @api.get("/reviews/{cycle_id}/{number}")
+    def read_review(
+        cycle_id: uuid.UUID,
+        number: s.WeekNumber,
+        response: Response,
+        user=Depends(owner),
+        db=Depends(database),
+    ):
+        service.cycle_for(db, cycle_id, user.id)
+        return read_journal(db, user, f"review:{cycle_id}:{number}", response)
+
+    @api.get("/retrospectives/{cycle_id}")
+    def read_retrospective(
+        cycle_id: uuid.UUID, response: Response, user=Depends(owner), db=Depends(database)
+    ):
+        service.cycle_for(db, cycle_id, user.id)
+        return read_journal(db, user, f"retrospective:{cycle_id}", response)
+
     @api.get("/weeks/{cycle_id}/{number}")
     def read_week(
         cycle_id: uuid.UUID, number: s.WeekNumber, user=Depends(owner), db=Depends(database)
@@ -379,7 +439,9 @@ def router(owner, database):
             "plan": service.encoded(week) if week else None,
             "occurrences": [service.encoded(row) for row in rows]
             if week
-            else service.proposed(db, cycle, number),
+            else jsonable_encoder(
+                service.proposed(db, cycle, number), custom_encoder={Decimal: str}
+            ),
             "score": service.score_data(db, cycle, number),
         }
 
