@@ -1,7 +1,7 @@
 [project]
 name = "doable-backend"
 version = "0.0.0"
-description = "Phase 00 environment for the future Doable Python API"
+description = "Doable Phase 01 Python API foundation"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "alembic==1.20.1",
@@ -15,7 +15,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "httpx==0.29.0",
+    "httpx2==2.16.2",
     "pip-audit==2.10.1",
     "pytest==9.2.0",
     "ruff==0.17.6",
@@ -29,6 +29,7 @@ testpaths = ["tests", "../tests/foundation"]
 addopts = "-ra --strict-markers"
 pythonpath = ["."]
 filterwarnings = ["error"]
+markers = ["postgres: requires the disposable PostgreSQL test runner"]
 
 [tool.ruff]
 target-version = "py313"
@@ -36,3 +37,6 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]

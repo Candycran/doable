@@ -54,3 +54,27 @@ launch, service workers and installation. No other visual or product scope chang
 GitHub API confirmed Candycran/doable is public before further pushes; this is consistent
 with the owner's earlier explicit instruction. Phase 00 will be committed, then Phase 01
 will use a dedicated development branch.
+
+## Phase 01 implementation decisions and evidence, 28 November 2026
+
+- D01-01: PostgreSQL 18.7 selected and exercised as an actual loopback-only SCRAM-protected
+  server. Docker failed locally; official portable EDB build 2 was verified against its
+  published SHA-256. No remote instance, paid service or Windows PostgreSQL service created.
+- D01-02: Keep runtime and migration roles separate. Explicit Alembic 0001; application
+  startup does not create schema. Tests verify migrations, constraints and lack of app DDL privileges.
+- D01-03: Narrow CRUD slice is owned, revisioned vision data. DELETE archives and retains
+  history; If-Match/ETag with row locks prevents lost updates. Cycles/scoring remain Phase 02.
+- D01-04: Google JS-callback flow uses an API-generated nonce and CSRF challenge. Server
+  verification and explicit canonical issuer/sub allowlist are mandatory. Never first-login ownership.
+  Raw tokens are not stored; session cookies rotate, expire and revoke. Default server session
+  is eight hours. This does not select the future local vault auto-lock/recovery policy.
+- D01-05: Exact origins/host checks, production HTTPS, bounded requests and DB-backed rate
+  limits. Logout remains available under mutation throttling. Production provider/proxy/CSP
+  and operational retention remain deployment decisions, not silently provisioned infrastructure.
+- D01-06: Locked Starlette's test client requires httpx2; replace development httpx with
+  exact httpx2 2.16.2. Runtime dependency versions remain unchanged. Source:
+  https://starlette.dev/testclient/. Tests replace only Google certificate transport, not verification.
+- D01-07: Final actual-PostgreSQL suite: 63 passed, zero skips/failures; lint/format/lock and
+  dependency audit pass. See PHASE_01_REPORT.md for commands, failures corrected and limitations.
+- Source control: Phase 00 commit 3c14f43 pushed after public visibility confirmation.
+  Phase 01 remains local on phase-01-backend-foundation for owner review. Phase 02 not begun.

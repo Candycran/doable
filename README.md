@@ -33,3 +33,11 @@ vault, sync or deployable offline PWA has been implemented.
 
 The frontend blank entry is only a compilation boundary. Do not treat it as an approved UI.
 Review Phase 00 and explicitly approve Phase 01 before implementing the Python API.
+
+## Phase 01 backend ready for review
+
+The approved Phase 00 checkpoint is committed. The Python API foundation, real-PostgreSQL
+migrations and security/ownership tests are implemented on phase-01-backend-foundation.
+See [backend setup and API contract](docs/PHASE_01_BACKEND.md) and
+[Phase 01 results and remaining gates](docs/PHASE_01_REPORT.md). The frontend remains blank.
+No production credentials or hosting are configured. Phase 02 requires explicit approval.

@@ -1,7 +1,8 @@
 # Local development setup
 
-This is a Phase 00 repository foundation. The frontend entry intentionally renders nothing.
-There is no API process to start yet. Follow docs/DEVELOPMENT_ROADMAP.md one approved phase at a time.
+The Phase 00 foundation is approved. Phase 01 adds the Python API described in
+[PHASE_01_BACKEND.md](PHASE_01_BACKEND.md). The frontend entry still intentionally renders
+nothing. Follow docs/DEVELOPMENT_ROADMAP.md one approved phase at a time.
 
 ## Requirements
 
@@ -35,16 +36,18 @@ Leave all template values empty. EXPO_PUBLIC_* values are bundled and readable b
 the public API origin and public Google client ID belong there. Database credentials, session
 secrets, owner identifiers and tokens remain server-side/untracked. No .env is needed now.
 
-No settings loader exists yet; Phase 01 must reject missing/invalid configuration and must not
-start with permissive authentication or example secrets. See PHASE_00_ARCHITECTURE.md.
+The Phase 01 settings loader rejects missing/invalid configuration and has no default owner
+or secret. It does not automatically load arbitrary .env files; use an explicit uv --env-file
+path when running the API. See PHASE_01_BACKEND.md for local commands and the real-PostgreSQL
+test runner. Production Google credentials and hosting remain separate approval gates.
 
 ## Checks
 
 ```powershell
 uv lock --project backend --check
-uv run --project backend --frozen pytest -c backend/pyproject.toml backend/tests tests/foundation
-uv run --project backend --frozen ruff check --config backend/pyproject.toml backend/app backend/tests tests/foundation scripts
-uv run --project backend --frozen ruff format --check --config backend/pyproject.toml backend/app backend/tests tests/foundation scripts
+uv run --project backend --frozen pytest -c backend/pyproject.toml backend/tests tests/foundation -m "not postgres"
+uv run --project backend --frozen ruff check --config backend/pyproject.toml backend/app backend/tests backend/migrations tests/foundation scripts
+uv run --project backend --frozen ruff format --check --config backend/pyproject.toml backend/app backend/tests backend/migrations tests/foundation scripts
 python scripts/check_repository.py
 Set-Location frontend
 npm run typecheck
@@ -57,7 +60,10 @@ Set-Location ..
 uv run --project backend --frozen pip-audit
 ```
 
-The audit and Expo Doctor commands use online metadata. In a restricted automation sandbox,
+The pytest command above runs only non-database checks. Phase 01 completion additionally
+requires the full real-PostgreSQL runner in PHASE_01_BACKEND.md; mocked or deselected database
+tests do not satisfy that gate. The audit and Expo Doctor commands use online metadata.
+In a restricted automation sandbox,
 uv caches and pytest cache permissions may require an approved execution outside that sandbox;
 do not suppress failed checks or treat a cache-permission failure as a passing command.
 For local runtime inspection use `npm start` from frontend. Bind local previews to localhost.

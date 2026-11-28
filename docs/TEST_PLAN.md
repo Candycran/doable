@@ -26,3 +26,14 @@ Actual Android Chrome and iOS Safari/home-screen tests must record model, OS/bro
 date, online enrolment, airplane-mode cold start and restart persistence. Desktop emulation
 cannot satisfy that gate. Proposed performance targets remain unmeasured: cached launch <=5 s
 and local save <=500 ms on the selected reference phone.
+
+## Phase 01 evidence and offline phase distinction
+
+Phase 01 now has real PostgreSQL 18.7 integration/migration coverage and server auth/CSRF/owner
+checks; results are in PHASE_01_REPORT.md. Live Google production configuration and full
+release acceptance remain unverified. The acceptance specification itself is unchanged.
+
+As explicitly approved: Phase 03 must exercise independent offline data operations with
+network/backend unavailable, including local unlock, transactions, computation and outbox.
+Phase 06 separately tests offline application launching, service-worker cache/readiness,
+installation and safe updates on actual phones. Passing one gate does not establish the other.

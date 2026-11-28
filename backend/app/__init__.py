@@ -1,1 +1,1 @@
-"""Reserved for the Python API after Phase 01 approval. No service is implemented."""
+"""Doable Phase 01 API foundation; execution engine and offline vault are later phases."""
