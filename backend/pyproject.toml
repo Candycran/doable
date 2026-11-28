@@ -1,0 +1,38 @@
+[project]
+name = "doable-backend"
+version = "0.0.0"
+description = "Phase 00 environment for the future Doable Python API"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "alembic==1.20.1",
+    "fastapi==0.165.0",
+    "google-auth[requests]==2.63.1",
+    "psycopg[binary]==3.3.9",
+    "pydantic-settings==2.16.3",
+    "sqlalchemy==2.1.9",
+    "uvicorn==0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx==0.29.0",
+    "pip-audit==2.10.1",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "../tests/foundation"]
+addopts = "-ra --strict-markers"
+pythonpath = ["."]
+filterwarnings = ["error"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

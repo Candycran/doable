@@ -19,3 +19,17 @@ This is a specification and asset starter folder, not a working web app. All app
 
 ## Verification status
 The source documents are copied; Markdown text/tables extracted from the blueprint in document order. All 54 reference files and 13 pose pairs are present. SVGs were generated and rendered to an icon preview. GIF data decoded frame-by-frame and filenames corrected; production playback and exact style consistency remain to be checked. UI typography, real authentication, mobile offline persistence, production security and sync are not yet implemented or verified. No deployment or account creation has occurred.
+
+## Phase 00 foundation added 28 November 2026
+
+The original handover above is preserved. Local setup, empty configuration templates and
+locked Python/Expo dependencies are now present. No feature screens, API, authentication,
+vault, sync or deployable offline PWA has been implemented.
+
+- [Development setup and commands](docs/DEVELOPMENT_SETUP.md)
+- [Phase 00 architecture, dependencies, conflicts and open decisions](docs/PHASE_00_ARCHITECTURE.md)
+- [Proposed route map for all 54 reference views](docs/ROUTE_MAP.md)
+- [Testing plan](docs/TEST_PLAN.md) and [Phase 00 results](docs/PHASE_00_REPORT.md)
+
+The frontend blank entry is only a compilation boundary. Do not treat it as an approved UI.
+Review Phase 00 and explicitly approve Phase 01 before implementing the Python API.

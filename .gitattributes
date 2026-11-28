@@ -6,3 +6,5 @@
 *.docx binary
 *.ttf binary
 *.woff2 binary
+# Preserve upstream license text exactly, including its whitespace.
+frontend/assets/fonts/*-OFL.txt -whitespace

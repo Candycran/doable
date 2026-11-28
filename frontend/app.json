@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Doable",
+    "slug": "doable",
+    "version": "0.0.0",
+    "platforms": ["web"],
+    "plugins": ["expo-router"],
+    "web": { "bundler": "metro", "output": "single" },
+    "experiments": { "typedRoutes": true }
+  }
+}

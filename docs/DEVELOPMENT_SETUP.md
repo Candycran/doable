@@ -1,0 +1,78 @@
+# Local development setup
+
+This is a Phase 00 repository foundation. The frontend entry intentionally renders nothing.
+There is no API process to start yet. Follow docs/DEVELOPMENT_ROADMAP.md one approved phase at a time.
+
+## Requirements
+
+- Git with Python available on PATH for the repository guard.
+- Python 3.13.15, uv 0.12.15, Node 24.21.0 and npm 11.19.0 were verified on Windows.
+- Network access for initial dependency installation only. No account, Docker, paid service,
+  real Google credentials or database is needed for Phase 00 checks.
+- A compatible desktop browser for the blank web-shell build. Physical-phone testing comes later.
+
+From the repository root in PowerShell:
+
+```powershell
+git config core.hooksPath .githooks
+uv sync --project backend --frozen
+Set-Location frontend
+npm ci --ignore-scripts
+Set-Location ..
+```
+
+The hook configuration is local to each clone; install it again in new clones. It scans the
+exact Git index for common secret patterns, ignored files and populated configuration examples.
+It cannot recognize arbitrary personal information or every credential format, and hooks can
+be bypassed. Always review `git diff --cached` and the names of staged files before committing.
+Approved reference files include clearly illustrative values, not live application records.
+
+## Configuration
+
+Empty backend/.env.example and frontend/.env.example are the only allowed environment templates.
+When a phase requires configuration, copy them to ignored .env files, then fill values locally.
+Leave all template values empty. EXPO_PUBLIC_* values are bundled and readable by users; only
+the public API origin and public Google client ID belong there. Database credentials, session
+secrets, owner identifiers and tokens remain server-side/untracked. No .env is needed now.
+
+No settings loader exists yet; Phase 01 must reject missing/invalid configuration and must not
+start with permissive authentication or example secrets. See PHASE_00_ARCHITECTURE.md.
+
+## Checks
+
+```powershell
+uv lock --project backend --check
+uv run --project backend --frozen pytest -c backend/pyproject.toml backend/tests tests/foundation
+uv run --project backend --frozen ruff check --config backend/pyproject.toml backend/app backend/tests tests/foundation scripts
+uv run --project backend --frozen ruff format --check --config backend/pyproject.toml backend/app backend/tests tests/foundation scripts
+python scripts/check_repository.py
+Set-Location frontend
+npm run typecheck
+npm test
+npm run check:expo
+npm run doctor
+npm run build:web
+npm audit
+Set-Location ..
+uv run --project backend --frozen pip-audit
+```
+
+The audit and Expo Doctor commands use online metadata. In a restricted automation sandbox,
+uv caches and pytest cache permissions may require an approved execution outside that sandbox;
+do not suppress failed checks or treat a cache-permission failure as a passing command.
+For local runtime inspection use `npm start` from frontend. Bind local previews to localhost.
+The exported build is frontend/dist (ignored). It is not an offline-ready PWA or a deployment.
+
+## Updating dependencies and preserving references
+
+Use `uv add --bounds exact` for intentional Python additions and `npm install --save-exact` for
+JavaScript additions. Commit manifest and lockfile changes together after checks. Expo chooses
+React/React Native and module compatibility; run its checker after every update. Keep the
+documented minimatch security override until a verified Expo update removes the need.
+
+APPROVED_FILES.json records the original package hashes. Tests enforce exact preservation of
+approved files; README.md, docs/DECISIONS.md and owner-authorised V1.5_OVERRIDES.md
+clarifications permit append-only notes. Do not regenerate the
+manifest to hide a modification. Font hashes and source licenses are tracked separately.
+Store personal data, test runs, screenshots and local databases only under ignored paths.
+Shared fixtures must be synthetic and must never be imported by production code.

@@ -1,0 +1,610 @@
+{
+  "AGENTS.md": {
+    "sha256": "6a138b350ecd9741ff0f3cb566b3ccf3f1c74378ba6301fce913e6bdf404de94",
+    "bytes": 2902
+  },
+  "README.md": {
+    "sha256": "a57a541ec55d7ba2b09624480b513697110729fb1415522e77d529f68507cf95",
+    "bytes": 2551
+  },
+  "assets/animations/README.md": {
+    "sha256": "6f1d874e082d11d8d59558b081a1ef0f3fcd9ad90e1761a52af13af2617bea4f",
+    "bytes": 471
+  },
+  "assets/animations/check-in.gif": {
+    "sha256": "21d31eba46874d7d68f1e1438805d5c7c1452e1cb53e78553659b84f6438737f",
+    "bytes": 186208
+  },
+  "assets/animations/habit-success.gif": {
+    "sha256": "52962c5cdc186538d15480e1d203f9b4816e47a5df48ce0220b047f2d2b405ee",
+    "bytes": 190327
+  },
+  "assets/animations/idle.gif": {
+    "sha256": "87fd4a3e76c09e2940943503b717a641896468acdbfd0aa3957618772f2c15b9",
+    "bytes": 216601
+  },
+  "assets/animations/manifest.json": {
+    "sha256": "255252c908804d2a42cdeb2277e9c34c937a1bd0e593e02cd72c8b2882a26779",
+    "bytes": 3271
+  },
+  "assets/animations/milestone.gif": {
+    "sha256": "33a703bc5fb217c3a5a1c8fa8ec4d2281d2f17d4801d90bc38e525b313090aa2",
+    "bytes": 202142
+  },
+  "assets/animations/planning.gif": {
+    "sha256": "105369223778e9da911b0fffd74f419c02c0b279b4a1e3e400a5f45f1248b33c",
+    "bytes": 244138
+  },
+  "assets/animations/recovery.gif": {
+    "sha256": "f740e704d25a9b853d2ef4ed341042f7221956ce38a30a021b3e9c12b15e18e1",
+    "bytes": 193402
+  },
+  "assets/animations/welcome.gif": {
+    "sha256": "8abff855c9cbbb7244efcfc7a796ab6130749a1e89cd8e105856f123381b1a89",
+    "bytes": 207746
+  },
+  "assets/icons/README.md": {
+    "sha256": "7f48c9da6c804c6ec428c0b481a26ba9875ae17e371d3f6ff555cad16ca9311a",
+    "bytes": 614
+  },
+  "assets/icons/add.svg": {
+    "sha256": "c8c19487744f2329c429bed7ea9e3eb8086bb84e7065fb1de3f8e8b85e8ef917",
+    "bytes": 194
+  },
+  "assets/icons/archive.svg": {
+    "sha256": "bcee8f722b9dc2a4cb0f9ed653239737f90d586c22eb77636242821162071283",
+    "bytes": 209
+  },
+  "assets/icons/back.svg": {
+    "sha256": "259e366abd6b9fba8c4658d3f74daaf0d4dadb316690ffac1f97e2b8b380edab",
+    "bytes": 199
+  },
+  "assets/icons/calendar-range.svg": {
+    "sha256": "01db9fec7dfb6e4c35f004680829116c99d64a79e10cdb53d5e01916a1b93f73",
+    "bytes": 271
+  },
+  "assets/icons/check.svg": {
+    "sha256": "e24d63b2d825761f57afbd88939dc10ac92bfde1b7ae52be5865d0b72fd6a643",
+    "bytes": 192
+  },
+  "assets/icons/close.svg": {
+    "sha256": "d8b4784a014bb99dbe713f361988d02100437a96faf05ec3980a7ebf2110e86b",
+    "bytes": 198
+  },
+  "assets/icons/cycle.svg": {
+    "sha256": "ca2bf4392f4e1dd664ca61236d03ea387ecd33fefd0e37e8636a17946a98e744",
+    "bytes": 258
+  },
+  "assets/icons/delete.svg": {
+    "sha256": "2847d43cb9dfd2aa11d21da999d1fd90e51e202390c5ae7b468e08239789a139",
+    "bytes": 228
+  },
+  "assets/icons/download.svg": {
+    "sha256": "04c320aa76cc045bc52c535b0334313807df2b483e2959913daedbbf7d206563",
+    "bytes": 212
+  },
+  "assets/icons/duration.svg": {
+    "sha256": "5f66f2cece36f98ea40f3e587bf292c6bf92db1b26fe6b64a8c6f39b9835a42f",
+    "bytes": 233
+  },
+  "assets/icons/edit.svg": {
+    "sha256": "16339f618061916f410cbdbf801fa6691dba41f64a6f2a0e1c782caa2497199f",
+    "bytes": 213
+  },
+  "assets/icons/evening.svg": {
+    "sha256": "c60ad4cbcbcad438040be83fec28dfdc670c91451a7312ba1384ba877006ad78",
+    "bytes": 215
+  },
+  "assets/icons/eye-off.svg": {
+    "sha256": "196e61685b373de22d441b39e734f0f326e6f8aca6948f2774dc6716891340ce",
+    "bytes": 232
+  },
+  "assets/icons/eye.svg": {
+    "sha256": "a2208a68c108687bf97a46003e53252cc71414e24883a36910c88ed750e5dc3f",
+    "bytes": 253
+  },
+  "assets/icons/goal.svg": {
+    "sha256": "316b0ebb97105ec39eb372c3cc5a98904a1c499533d94b49c128c4c054f34ee8",
+    "bytes": 259
+  },
+  "assets/icons/habit.svg": {
+    "sha256": "216dad08718d30bfa76d8ba5478868638e6c0ce5bf129a72465754607c66e106",
+    "bytes": 248
+  },
+  "assets/icons/help.svg": {
+    "sha256": "da54125f21d8ecdc86471e3499629b1d7271d27f5278b9bb2166266e828c4724",
+    "bytes": 250
+  },
+  "assets/icons/home.svg": {
+    "sha256": "1f7fe49c7414b24360814ece9b0b9f12b68c62dd6d4dea7a5c1f7fb827e74ce7",
+    "bytes": 208
+  },
+  "assets/icons/info.svg": {
+    "sha256": "5bbcd5af82f572b2f6e44fba14c8b164b798c87a531b372fe3b9ee904e660086",
+    "bytes": 226
+  },
+  "assets/icons/insights.svg": {
+    "sha256": "8eaa7eb5c6df48f0a81077bd0c8b01527baa2f14820c60add615558f379eaac1",
+    "bytes": 210
+  },
+  "assets/icons/lock.svg": {
+    "sha256": "15734ed4bda5ed4752e8425f22d7450784fec00a9af0f67f5cf5527909d74976",
+    "bytes": 259
+  },
+  "assets/icons/logout.svg": {
+    "sha256": "0e8fde71065591f2556ff7cdbed33385ed4ef685ca598bbea43e7e9f74c06275",
+    "bytes": 212
+  },
+  "assets/icons/more.svg": {
+    "sha256": "30bf5aab4830c23f4f4966dedb57cac438d039e4dffb071ef7c1ccdc4439cadc",
+    "bytes": 201
+  },
+  "assets/icons/morning.svg": {
+    "sha256": "4606c4804babbd933f7a8bba535955cc35ba12ed3d3c0e6c70bd07dc0ca857de",
+    "bytes": 231
+  },
+  "assets/icons/next.svg": {
+    "sha256": "78c8e23f58c7bdff7cd3dda396dbecada48464dcda6d5dfac774026c883fb841",
+    "bytes": 191
+  },
+  "assets/icons/notification.svg": {
+    "sha256": "bf5e24d18d18f5e426c9821d6d4ab15577b214a686daf74915baca8dc5d846ad",
+    "bytes": 225
+  },
+  "assets/icons/offline.svg": {
+    "sha256": "53109ab77081cd391ffc84a2b536f96a1a354bae51d0719b93dbd6f7f80ad2c3",
+    "bytes": 261
+  },
+  "assets/icons/pending.svg": {
+    "sha256": "e01290b992cce85343f7daaa07710c0285426fd74766f3b00ef31d70be7ba96a",
+    "bytes": 222
+  },
+  "assets/icons/plan.svg": {
+    "sha256": "0fdcc5440c91872983418dc90e8edc5cdbeb01b748537380009b5b5b36b392f2",
+    "bytes": 258
+  },
+  "assets/icons/profile.svg": {
+    "sha256": "c1881d59c723d1c0da0bf42e56f6ae393aff2dce450552df263a1b3c42d6be46",
+    "bytes": 233
+  },
+  "assets/icons/review.svg": {
+    "sha256": "f5c958fd40e82a9fbe6651799c23326200293b8a3ec846482739e1eb45c60368",
+    "bytes": 218
+  },
+  "assets/icons/search.svg": {
+    "sha256": "380bcf45fda42193d25e9343b02bb63eec2aa60aa4c55061c2d64d4452f8be63",
+    "bytes": 219
+  },
+  "assets/icons/settings.svg": {
+    "sha256": "a381bf15bf3e700aabff0e8ca483172710188f9cdd16a3a5f3ff5425399775fc",
+    "bytes": 340
+  },
+  "assets/icons/skip.svg": {
+    "sha256": "45e53d0d766f3b44939a753cfd80b10401c1770d2fcd8d37ea7db885089f099b",
+    "bytes": 199
+  },
+  "assets/icons/sync.svg": {
+    "sha256": "06bc7686a325becbb704f62ea56604a099192b0aa94c39332c3c38341611462b",
+    "bytes": 248
+  },
+  "assets/icons/today.svg": {
+    "sha256": "67d4d53107116b72e94443a8990e6f287d1e3e3a20e598a1768122e740ca8637",
+    "bytes": 248
+  },
+  "assets/icons/upload.svg": {
+    "sha256": "494a6a7b3c1422e4abb17b5495e4abc1c27e7d11d702167123ec848bf46cccb3",
+    "bytes": 212
+  },
+  "assets/icons/warning.svg": {
+    "sha256": "93b7b0e4ca486a2472fba12a97ef112f51f1b1ea276fe520d2985163b44b86b3",
+    "bytes": 209
+  },
+  "assets/mascots/originals/athlete.png": {
+    "sha256": "d26c02ae829cbdb2e90416f821fa0b768618236e289d6906d6df34a3d5176092",
+    "bytes": 1049875
+  },
+  "assets/mascots/originals/builder.png": {
+    "sha256": "82b3b05a28fa73a72b3a907667f520e8a829252e80a5cf277e87a08825e7885c",
+    "bytes": 1058967
+  },
+  "assets/mascots/originals/calm.png": {
+    "sha256": "6d098e64d52814c74a4f6bf18a59f295d96a8b8976dc0524a065adbc6d561f3d",
+    "bytes": 1584264
+  },
+  "assets/mascots/originals/celebrate.png": {
+    "sha256": "44e6a2d8b31568a8c670ffa94a362d9c0b09f45fb9fb9b96948780ffb0130f96",
+    "bytes": 1632362
+  },
+  "assets/mascots/originals/encourage.png": {
+    "sha256": "67b57bb2f6af020a248df01a1088378263fd1697e4d1bdda385bede90b78c45f",
+    "bytes": 1638597
+  },
+  "assets/mascots/originals/explorer.png": {
+    "sha256": "6d0f52a187e5f6e894387e9556c463fe947a2010f03c5feead5fd661cc63df87",
+    "bytes": 1043264
+  },
+  "assets/mascots/originals/planner.png": {
+    "sha256": "c1d3c716e41f06bfa03ffb8b730cb84a9d16522c07671ab1d6f998e31cbfb29f",
+    "bytes": 1619260
+  },
+  "assets/mascots/originals/reflect.png": {
+    "sha256": "ee26af63bb7729889e3dca698c2ae1b0e1f4590c3e2a5ab8525531035ec88a9b",
+    "bytes": 1622204
+  },
+  "assets/mascots/originals/scholar.png": {
+    "sha256": "137d97011316d7f164c481f53d2dd464335fd043edec144fa687b68439a81a61",
+    "bytes": 1491729
+  },
+  "assets/mascots/originals/sit.png": {
+    "sha256": "6b0a0fedc339d6593253b99ecc4f5e909fbf9c26d5f492918170c71b94d4e73e",
+    "bytes": 1573726
+  },
+  "assets/mascots/originals/walk.png": {
+    "sha256": "07d9338772f4f9e21a205f9d34c2a675d79e7b06bc12528d600fec57c97264cf",
+    "bytes": 1649321
+  },
+  "assets/mascots/originals/wave.png": {
+    "sha256": "f197e623bd57e6c8044dc9b5b43f95547870645e5bec3df1580c53a94124a342",
+    "bytes": 1606170
+  },
+  "assets/mascots/originals/zen.png": {
+    "sha256": "2ee11024a80fd492724bd85a4412c481c13b7fdd354ec136e7e6a82761407c84",
+    "bytes": 1206033
+  },
+  "assets/mascots/ui/athlete.webp": {
+    "sha256": "d34b01bf89e176ee726f9538e6c0d61d8b156dd1131fb513d896aaf8dbe1dcfe",
+    "bytes": 54432
+  },
+  "assets/mascots/ui/builder.webp": {
+    "sha256": "50f80fb081ec2ab85ea5f70e2ec5ff57ccd1fed596142fa4bf1bc0bdf06031ca",
+    "bytes": 49514
+  },
+  "assets/mascots/ui/calm.webp": {
+    "sha256": "3b4fd330caaa54fe70a7c3b5a4795278424218613ca8c155b7ad9dc05268961b",
+    "bytes": 45030
+  },
+  "assets/mascots/ui/celebrate.webp": {
+    "sha256": "a565c37c6db02e1095e092e2eabf1f92dc416cdf255f42c28560a4632a3513f1",
+    "bytes": 58816
+  },
+  "assets/mascots/ui/encourage.webp": {
+    "sha256": "acd019ae8737e3b7ceb2896a0c7ddedd0388836e6273c1344d7362eaf72a31a7",
+    "bytes": 49830
+  },
+  "assets/mascots/ui/explorer.webp": {
+    "sha256": "0c7779d3fdac8cb4531709374bfec168f99471ce6e112c2b7eb77beba46dd799",
+    "bytes": 55082
+  },
+  "assets/mascots/ui/planner.webp": {
+    "sha256": "6215ff30551a3478cb1ce93e941a753c76295c89bd25817865f2149387ede18b",
+    "bytes": 47388
+  },
+  "assets/mascots/ui/reflect.webp": {
+    "sha256": "df223b18f99260dc71433a2dc51ff2fa725f34790747c5ffe3651e771f38d8fb",
+    "bytes": 39490
+  },
+  "assets/mascots/ui/scholar.webp": {
+    "sha256": "c66d5517ba7cebdb5641966922ff2b7dcbdef36a2b689e10b9f8e129e8ac8da4",
+    "bytes": 69830
+  },
+  "assets/mascots/ui/sit.webp": {
+    "sha256": "b76b092a5969a054f8b5a0ec2ee4555a0e8101192935fa0d07f9bf07b6fe9ae1",
+    "bytes": 36282
+  },
+  "assets/mascots/ui/walk.webp": {
+    "sha256": "d81c2cfd29aeb26448de51e312a84325234440f38a7a1d51479b6040ea9d261b",
+    "bytes": 45618
+  },
+  "assets/mascots/ui/wave.webp": {
+    "sha256": "3e17d4ec8dcd87361cef33b14aba605655985ac9d8a62fe5666453a43ec05f5a",
+    "bytes": 41052
+  },
+  "assets/mascots/ui/zen.webp": {
+    "sha256": "c3780de2c4cba197e7550106783e8c9d36c362138f0e167cc984b77afacd8c4f",
+    "bytes": 47682
+  },
+  "design/Doable_Mobile_UI_V1.5.html": {
+    "sha256": "7e52b8e81b56d84e3119649e7a22f4ef3d1647ec998add59450e3c75d4dff7cb",
+    "bytes": 962948
+  },
+  "design/accepted-visual-direction.png": {
+    "sha256": "dd6930961094f4bc86098607c2603e384908c290362c8f89fc982d676a58ac4f",
+    "bytes": 1688836
+  },
+  "design/icon-preview.png": {
+    "sha256": "6e43e6fa644758943e1a7dd6aa152fc6fa5dfb1eb0fd12aa73ac69015fb5e61e",
+    "bytes": 67563
+  },
+  "design/mascot-placement.json": {
+    "sha256": "a27925387c453620ac4c90327074e25c243da0c2451d5d5113d50e2346597c37",
+    "bytes": 12768
+  },
+  "design/screens/01a-first-use-experience-map-flow-guide.html": {
+    "sha256": "8810dd0a65f00c1bea2ba03bf195bd5f7733dde33a0105e1ae912e992d49a68a",
+    "bytes": 17087
+  },
+  "design/screens/01b-returning-user-experience-map-flow-guide.html": {
+    "sha256": "837de5021c3bbef62b1edacc95263f7789ecbc0e266f1bcf62a98b28d1cd1e0e",
+    "bytes": 18221
+  },
+  "design/screens/02a-google-sign-in.html": {
+    "sha256": "485c40e1afc805633d9da006d028af8fb64d672a1497a8aa1498af93ee5cf23b",
+    "bytes": 78304
+  },
+  "design/screens/02b-offline-unlock.html": {
+    "sha256": "cbecf56e709f32a0f5b40f673660a3533288c6e88a438038bc9a672d4fce354f",
+    "bytes": 65327
+  },
+  "design/screens/03a-offline-access-setup.html": {
+    "sha256": "33b659a8265257cfd95467c7a76eb70f998f07b86b6012170d2441fc34b806d6",
+    "bytes": 16930
+  },
+  "design/screens/03b-install-and-readiness.html": {
+    "sha256": "fe632e6772165cbfe4839e9dedea4aebfd5938934a0a922f1c828c6af71983bf",
+    "bytes": 17225
+  },
+  "design/screens/04a-welcome.html": {
+    "sha256": "858938b101ec144836b8007dfeabf74f5ecf719922340f9949f24a83a8d83ab3",
+    "bytes": 71597
+  },
+  "design/screens/04b-vision.html": {
+    "sha256": "84a48ad07b785579db4b08ea65d5e7386a25b7e77e82205fa342119e4ceaa583",
+    "bytes": 80273
+  },
+  "design/screens/05a-create-cycle.html": {
+    "sha256": "a4df5d739eb9c5e02f49d51932f8e468adc7cdcb5a61b23af46bb482319e1c96",
+    "bytes": 16992
+  },
+  "design/screens/05b-cycle-identity-selection.html": {
+    "sha256": "7d7cda5b30e209aaa6837902bfbbeb8fe56a910d550d64a68c65eb8e1788ca43",
+    "bytes": 386720
+  },
+  "design/screens/06a-cycle-goals.html": {
+    "sha256": "eee01258930adacb772746255e578f1b71f4ab1151368555637079204f1dc472",
+    "bytes": 16924
+  },
+  "design/screens/06b-review-cycle.html": {
+    "sha256": "bfe1d6eba325e6c5dc7eff84cb37c84ff6de794f9336ca0c40e532775e7f74c3",
+    "bytes": 83021
+  },
+  "design/screens/07a-dashboard-before-check-in.html": {
+    "sha256": "ba5ec5093be89c5dd8e94c4c171ae4be9de132aba790e078c384b927102f35e4",
+    "bytes": 66923
+  },
+  "design/screens/07b-dashboard-after-check-in.html": {
+    "sha256": "66dc0727196939df8054de44b9f9ddd1d64eb85cf7995c5ef65670c158d4deae",
+    "bytes": 66920
+  },
+  "design/screens/08a-today.html": {
+    "sha256": "fda652eec3b91ef1ff766a45697518e4fad0ecb33ed22f5012063d1487ba62eb",
+    "bytes": 67765
+  },
+  "design/screens/08b-activity-details.html": {
+    "sha256": "27f95cc598051489f5bde24ae3c7044c07cf88f2fccf32c2534c6c8d76bd9cb4",
+    "bytes": 16944
+  },
+  "design/screens/08c-today-no-planned-activities.html": {
+    "sha256": "e6dfba1c3527fc8860f4b519077efef8b48c54e265b39a4ae812afa8fc787b55",
+    "bytes": 84938
+  },
+  "design/screens/09a-morning-check-in.html": {
+    "sha256": "685cb6d143fd04e071436242700f280710b69190d81b53a6a7499eac609da7e5",
+    "bytes": 77236
+  },
+  "design/screens/09b-check-in-saved.html": {
+    "sha256": "18c1d09885654b6248633b1afb18b4114d34c4c6faf242f5d4c5b234507b7baa",
+    "bytes": 95503
+  },
+  "design/screens/09c-morning-check-in-intention.html": {
+    "sha256": "ed545a4ba61bf47fe89e49a83d06ee44e0ac6862c8f11daf67fd7add5237cd94",
+    "bytes": 80417
+  },
+  "design/screens/09d-morning-check-in-energy.html": {
+    "sha256": "4abf966931c19c63daae97a8c52b894d0d354127d81360467bcd2029cc9780cc",
+    "bytes": 65897
+  },
+  "design/screens/09e-return-after-a-missed-streak.html": {
+    "sha256": "e69fcbeab6ebd6fb99b09d474034779a1ef9fa3c1e48f156cb960325f638d990",
+    "bytes": 83282
+  },
+  "design/screens/10a-evening-check-in.html": {
+    "sha256": "ec12bbad634f083d2f3db04e8e56a75fdf42aaf73d34dd77a53198cbee4d8124",
+    "bytes": 69956
+  },
+  "design/screens/10b-evening-reflection-saved.html": {
+    "sha256": "ab8808c7e46c6e5497e4a290754664338a80e2668b3dd8775578ff7d2f3942e5",
+    "bytes": 83477
+  },
+  "design/screens/11a-12-week-plan.html": {
+    "sha256": "e70d6d51943d0ccfff59534f58ae1ecda803ab99e42edbec68f89ab7512a5a8d",
+    "bytes": 85402
+  },
+  "design/screens/11b-week-details.html": {
+    "sha256": "3d27a1bec400cd9c8397b837a48d1332b2fb567eb45af87bb46052f22568627b",
+    "bytes": 18076
+  },
+  "design/screens/12a-weekly-plan-draft.html": {
+    "sha256": "3b6e27e2a32332ea55ad9434b6d9bcad55dfa5de815393f9c978a8efdf4e826a",
+    "bytes": 81613
+  },
+  "design/screens/12b-confirmed-week.html": {
+    "sha256": "cf58ea5d3e7f99b9867a9d2d3510110f4a205a1f5a311314aede6671d5f00412",
+    "bytes": 18171
+  },
+  "design/screens/13a-habit-library.html": {
+    "sha256": "69fd99acac2abc46066e257b2e317a2a9fcd69144df1bca4292980c32c5576b5",
+    "bytes": 18321
+  },
+  "design/screens/13b-habit-detail.html": {
+    "sha256": "fb2690ed2f7381a041bcb0fb96d1925ccd3ebfd73d3f70cfedbe82ee8cfc22fc",
+    "bytes": 18363
+  },
+  "design/screens/14a-goals.html": {
+    "sha256": "a4a9a52e5ccd84260ab1e5d786ad07640fa73b89281e83898b34258526eedebb",
+    "bytes": 18032
+  },
+  "design/screens/14b-update-outcome.html": {
+    "sha256": "219407490d9042afb4d973ba972925278c4337f56bb2237ee4a0ee664d0d08eb",
+    "bytes": 17077
+  },
+  "design/screens/15a-reviews.html": {
+    "sha256": "6acf7a1e46803462009c5d1cc582c184da252ae7880e1ecdfa1c95b8d5083179",
+    "bytes": 18084
+  },
+  "design/screens/15b-weekly-reflection.html": {
+    "sha256": "5acdfe2c1e5a479f48405abab7f87f5862ce26681e82c4aced4f4b97941ad5e2",
+    "bytes": 69865
+  },
+  "design/screens/16a-insights.html": {
+    "sha256": "22bfa1182bb793d85cd218552f20d161c28749b0a3e8d0b6ab584795d4d209b7",
+    "bytes": 18674
+  },
+  "design/screens/16b-activity-patterns.html": {
+    "sha256": "c8455def9c450302f8950e1ad0df7df84a316db017babd0f0e2fec23cb7876d9",
+    "bytes": 18317
+  },
+  "design/screens/17a-archive.html": {
+    "sha256": "55a221fe1db62e72d1a6dab3ecaba07e63166ba985a2a9da1bc72f21efb2fa1b",
+    "bytes": 17941
+  },
+  "design/screens/17b-archived-cycle.html": {
+    "sha256": "d8981424900546f6a51f3b2cc5b7a86848e4383f8826a0fd3f1472f705fc2594",
+    "bytes": 91654
+  },
+  "design/screens/18a-more.html": {
+    "sha256": "53755b8154b2a32fc334efff274548032c5b0bf355a3031c3155e64c7a5769a9",
+    "bytes": 18171
+  },
+  "design/screens/18b-settings.html": {
+    "sha256": "ca0056567516759869522f863a12ca6e5856f3990b316c1096ed6a8e45d2acc0",
+    "bytes": 18150
+  },
+  "design/screens/19a-offline-status.html": {
+    "sha256": "00f17e966436d687fafe550ed0e5c6bbeefe57ccae8ace0e3bb2544a788daa81",
+    "bytes": 18161
+  },
+  "design/screens/19b-reauthentication.html": {
+    "sha256": "55146856c817de67578e3027c36876868ff28658aa43926ddef55c0abe441493",
+    "bytes": 18666
+  },
+  "design/screens/20a-record-activity.html": {
+    "sha256": "209c7b40a58d73597b24e8013856bd5b8fa5a855fd1f5f548fc17cc069c22f40",
+    "bytes": 16969
+  },
+  "design/screens/20b-activity-saved.html": {
+    "sha256": "f8bf470f5ac26e51a42d3e006017fc69d7d6fed97125c66570f3acedafac2637",
+    "bytes": 84645
+  },
+  "design/screens/21a-add-goal.html": {
+    "sha256": "9a223972e1abc99a4268a1e439300a6b8aa2f501d50c6a53b4b1fa9ee98e1631",
+    "bytes": 80308
+  },
+  "design/screens/21b-add-habit.html": {
+    "sha256": "5f7a0ec7176cc91ca0f851d223c75eb6dcc78b05a60fe46b8c9a3ae9ebd36555",
+    "bytes": 16956
+  },
+  "design/screens/22a-closed-weekly-scorecard.html": {
+    "sha256": "356e49cc2c3b08d99342752e95f42e919cc6bd1fc94a4bec8b307869f90db540",
+    "bytes": 96908
+  },
+  "design/screens/22b-correction-history.html": {
+    "sha256": "34523c6f3dff1bd471d03f1f5f0a4a881502e336d5f80cbc45fe9235a22f6751",
+    "bytes": 18116
+  },
+  "design/screens/23a-cycle-retrospective.html": {
+    "sha256": "7a0c60487336218678f67a989a030a0fccda28264b6c65056735ab47ac9f298e",
+    "bytes": 69930
+  },
+  "design/screens/23b-close-cycle.html": {
+    "sha256": "042ba82be25dc0483f9db4d244c3126ced194a366721688e980c4e5eae2fc914",
+    "bytes": 77187
+  },
+  "design/screens/24a-backup-and-restore.html": {
+    "sha256": "aee132cd5e614707648a1a6cdaac8f7f90f6a50e4391f37d70ccc3c8f689f4de",
+    "bytes": 18068
+  },
+  "design/screens/24b-conflict-review.html": {
+    "sha256": "869df3cad1c7de43a8e1d53e1bd8b20ea58ae51ab8f16b0daa8376ac39af17c0",
+    "bytes": 17153
+  },
+  "design/screens/25a-save-failure.html": {
+    "sha256": "a902f17da445786047cbf1a1e8d45294ab57bb227048d91e72b61119759e9336",
+    "bytes": 18035
+  },
+  "design/screens/25b-application-update.html": {
+    "sha256": "2078ea506709ee3ba949035f59c0e36663c62702ab9f1785f275fbde9df455bf",
+    "bytes": 18097
+  },
+  "docs/DECISIONS.md": {
+    "sha256": "be5420d1abc00a3bf41c52a2fac296a88b644026ea35cb3c2689de6afd4a066b",
+    "bytes": 848
+  },
+  "docs/DESIGN_SYSTEM.md": {
+    "sha256": "c0050cd079419efb97cb3bab017b1d5879461007c65297ea7ce99be12b37d1db",
+    "bytes": 14919
+  },
+  "docs/DEVELOPMENT_ROADMAP.md": {
+    "sha256": "1bfe79cd0ddb4397b184ff5aa1f13a9c9e3fbff7238f21b666563748c68c0988",
+    "bytes": 1863
+  },
+  "docs/PRODUCT_BLUEPRINT.md": {
+    "sha256": "4a6238a69a534c2528a97ced2607df9bd995f1f6d28ce0df3fb78b3910e2c5c3",
+    "bytes": 40747
+  },
+  "docs/SECURITY_REQUIREMENTS.md": {
+    "sha256": "9f182db50672991123353bd6c73a8026457b21ad9f3acd8eaa26026194a02c28",
+    "bytes": 2592
+  },
+  "docs/V1.5_OVERRIDES.md": {
+    "sha256": "f132a5519bf204d3150fe976d617cb4a3037085b2a19718ce1018279db6f99c1",
+    "bytes": 3628
+  },
+  "docs/approved/Doable_Design_System_V1.1.docx": {
+    "sha256": "9338642eaff375f4989fed965e75bd90557ebb0589b8b2a485fbbb0407628415",
+    "bytes": 45089
+  },
+  "docs/approved/Doable_Product_Blueprint_V1.1.docx": {
+    "sha256": "d3f6df45c24d7cbed77b31a0eb351d186227d3411a8351a973bc5520d0bc88b9",
+    "bytes": 706692
+  },
+  "docs/approved/Doable_Wireframes_V1.1_Mobile.pdf": {
+    "sha256": "1cb39949f2a0b15a03d457e6bf6643847ff966a819cbce67008d7e3180f28fc7",
+    "bytes": 98939
+  },
+  "prompts/00-project-setup.md": {
+    "sha256": "fb179031dd1dbcdff058e5dffdf8ededb4a0c60bb279d03e447eba96fbfa6042",
+    "bytes": 996
+  },
+  "prompts/01-backend-foundation.md": {
+    "sha256": "edf5e7455cabb8e31927dfbc658abcf2744dcb77d922526663732381604d08b4",
+    "bytes": 670
+  },
+  "prompts/02-execution-engine.md": {
+    "sha256": "29a675fb192694d3b8e520e02c55905d89922dd13b7ed7b81037803e73da6063",
+    "bytes": 688
+  },
+  "prompts/03-offline-and-sync.md": {
+    "sha256": "0ff5090d862669a1f9af35a49d8c5c89e31dcca247c94a64fe5e78cc6b258ccc",
+    "bytes": 675
+  },
+  "prompts/04-mobile-core.md": {
+    "sha256": "023475709273cac15e11aeb8f2c346121d5de44a9129a6b4246c3a18c98dcefd",
+    "bytes": 757
+  },
+  "prompts/05-planning-reviews-insights.md": {
+    "sha256": "588a7b39139bc9254dd9ca18eee7ee21c8fa7e7796375eadb3b538e75934050e",
+    "bytes": 665
+  },
+  "prompts/06-packaging-and-recovery.md": {
+    "sha256": "16866e86ec6c95b9003f47a5c0b79d25aec3e2b1d2a06a8cfce75db43a6f3af5",
+    "bytes": 728
+  },
+  "prompts/07-release-qa.md": {
+    "sha256": "ed39e2e683df6b057025137870aee23dd90bf9c13b14180a508b7f2bd8023f39",
+    "bytes": 711
+  },
+  "tests/ACCEPTANCE_TESTS.md": {
+    "sha256": "484872dbdf82b75da7a70b5d6c82a277f32c1a35a1ead7e921e8abbe840559c8",
+    "bytes": 2353
+  }
+}

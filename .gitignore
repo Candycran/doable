@@ -175,3 +175,9 @@ Desktop.ini
 
 # Approved docs, design references, brand assets and dependency lockfiles
 # are intentionally not excluded. Review new files before staging them.
+
+# These two reviewed templates must contain empty values only.
+!/backend/.env.example
+!/frontend/.env.example
+playwright-report/
+test-results/
