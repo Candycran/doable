@@ -19,6 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.config import Settings
 from app.db import make_engine, session_for
+from app.domain_api import router as domain_router
 from app.models import AuthSession, LoginChallenge, User, Vision, VisionRevision
 from app.schemas import GoogleLogin, RevisionOutput, VisionInput, VisionOutput, VisionPatch
 from app.security import digest, now, random_token, rate_limit, require_csrf, verify_google
@@ -90,7 +91,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "X-CSRF-Token", "If-Match"],
     )
     app.add_middleware(
@@ -134,7 +135,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             settings.owner_google_sub.get_secret_value(),
         ):
             raise HTTPException(403, "This identity is not authorised")
-        if request.method in {"POST", "PATCH", "DELETE"}:
+        if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
             require_csrf(request, settings, "session-csrf", raw)
             if request.url.path != "/api/v1/auth/logout":
                 rate_limit(db, settings, "mutation", str(user.id), settings.mutation_rate_limit)
@@ -377,4 +378,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             .offset(offset)
         ).all()
 
+    app.include_router(domain_router(owner, database))
     return app

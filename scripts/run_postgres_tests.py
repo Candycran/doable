@@ -140,6 +140,16 @@ def main():
                 "rate_limits",
                 "visions",
                 "vision_revisions",
+                "cycles",
+                "goals",
+                "outcomes",
+                "habits",
+                "schedules",
+                "weekly_plans",
+                "occurrences",
+                "activities",
+                "journals",
+                "domain_audit",
             ]:
                 db.execute(
                     sql.SQL("GRANT SELECT, INSERT, UPDATE, DELETE ON {} TO doable_test_app").format(

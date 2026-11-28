@@ -3,6 +3,7 @@
 import os
 
 from alembic import context
+from app import domain_models  # noqa: F401 -- register execution metadata
 from app.models import Base
 from sqlalchemy import create_engine
 from sqlalchemy.pool import NullPool

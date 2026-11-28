@@ -1,0 +1,1291 @@
+[
+  {
+    "name": "leap day cycle",
+    "operation": "boundaries",
+    "input": {
+      "start": "2028-02-01",
+      "week": 5
+    },
+    "expected": {
+      "end": "2028-04-24",
+      "week_start": "2028-02-29",
+      "week_end": "2028-03-06"
+    }
+  },
+  {
+    "name": "year boundary",
+    "operation": "boundaries",
+    "input": {
+      "start": "2027-12-25",
+      "week": 2
+    },
+    "expected": {
+      "end": "2028-03-17",
+      "week_start": "2028-01-01",
+      "week_end": "2028-01-07"
+    }
+  },
+  {
+    "name": "spring DST final week",
+    "operation": "boundaries",
+    "input": {
+      "start": "2028-03-01",
+      "week": 12
+    },
+    "expected": {
+      "end": "2028-05-23",
+      "week_start": "2028-05-17",
+      "week_end": "2028-05-23"
+    }
+  },
+  {
+    "name": "autumn DST calendar",
+    "operation": "boundaries",
+    "input": {
+      "start": "2028-10-01",
+      "week": 5
+    },
+    "expected": {
+      "end": "2028-12-23",
+      "week_start": "2028-10-29",
+      "week_end": "2028-11-04"
+    }
+  },
+  {
+    "name": "London spring before",
+    "operation": "local_date",
+    "input": {
+      "instant": "2028-03-26T00:30:00Z",
+      "timezone": "Europe/London"
+    },
+    "expected": "2028-03-26"
+  },
+  {
+    "name": "London spring after",
+    "operation": "local_date",
+    "input": {
+      "instant": "2028-03-26T23:30:00Z",
+      "timezone": "Europe/London"
+    },
+    "expected": "2028-03-27"
+  },
+  {
+    "name": "London autumn repeated hour one",
+    "operation": "local_date",
+    "input": {
+      "instant": "2028-10-29T00:30:00Z",
+      "timezone": "Europe/London"
+    },
+    "expected": "2028-10-29"
+  },
+  {
+    "name": "London autumn repeated hour two",
+    "operation": "local_date",
+    "input": {
+      "instant": "2028-10-29T01:30:00Z",
+      "timezone": "Europe/London"
+    },
+    "expected": "2028-10-29"
+  },
+  {
+    "name": "west date boundary",
+    "operation": "local_date",
+    "input": {
+      "instant": "2028-01-01T01:00:00Z",
+      "timezone": "America/Los_Angeles"
+    },
+    "expected": "2027-12-31"
+  },
+  {
+    "name": "east date boundary",
+    "operation": "local_date",
+    "input": {
+      "instant": "2028-02-28T12:00:00Z",
+      "timezone": "Pacific/Kiritimati"
+    },
+    "expected": "2028-02-29"
+  },
+  {
+    "name": "elapsed before",
+    "operation": "elapsed",
+    "input": {
+      "start": "2028-01-01",
+      "today": "2027-12-31"
+    },
+    "expected": {
+      "elapsed_days": 0,
+      "day": null,
+      "week": null
+    }
+  },
+  {
+    "name": "elapsed first",
+    "operation": "elapsed",
+    "input": {
+      "start": "2028-01-01",
+      "today": "2028-01-01"
+    },
+    "expected": {
+      "elapsed_days": 0,
+      "day": 1,
+      "week": 1
+    }
+  },
+  {
+    "name": "elapsed last",
+    "operation": "elapsed",
+    "input": {
+      "start": "2028-01-01",
+      "today": "2028-03-24"
+    },
+    "expected": {
+      "elapsed_days": 83,
+      "day": 84,
+      "week": 12
+    }
+  },
+  {
+    "name": "elapsed reset",
+    "operation": "elapsed",
+    "input": {
+      "start": "2028-01-01",
+      "today": "2028-03-25"
+    },
+    "expected": {
+      "elapsed_days": 84,
+      "day": null,
+      "week": null
+    }
+  },
+  {
+    "name": "elapsed after reset",
+    "operation": "elapsed",
+    "input": {
+      "start": "2028-01-01",
+      "today": "2028-04-01"
+    },
+    "expected": {
+      "elapsed_days": 84,
+      "day": null,
+      "week": null
+    }
+  },
+  {
+    "name": "daily across spring DST",
+    "operation": "recurrence",
+    "input": {
+      "start": "2028-03-24",
+      "week": 1,
+      "versions": [
+        {
+          "habit_id": "synthetic-habit",
+          "version": 1,
+          "effective_week": 1,
+          "kind": "daily",
+          "weekdays": [],
+          "quota": 1
+        }
+      ]
+    },
+    "expected": [
+      {
+        "key": "synthetic-habit:1:1:day:2028-03-24",
+        "date": "2028-03-24",
+        "slot": 0
+      },
+      {
+        "key": "synthetic-habit:1:1:day:2028-03-25",
+        "date": "2028-03-25",
+        "slot": 0
+      },
+      {
+        "key": "synthetic-habit:1:1:day:2028-03-26",
+        "date": "2028-03-26",
+        "slot": 0
+      },
+      {
+        "key": "synthetic-habit:1:1:day:2028-03-27",
+        "date": "2028-03-27",
+        "slot": 0
+      },
+      {
+        "key": "synthetic-habit:1:1:day:2028-03-28",
+        "date": "2028-03-28",
+        "slot": 0
+      },
+      {
+        "key": "synthetic-habit:1:1:day:2028-03-29",
+        "date": "2028-03-29",
+        "slot": 0
+      },
+      {
+        "key": "synthetic-habit:1:1:day:2028-03-30",
+        "date": "2028-03-30",
+        "slot": 0
+      }
+    ]
+  },
+  {
+    "name": "selected weekdays",
+    "operation": "recurrence",
+    "input": {
+      "start": "2028-03-24",
+      "week": 1,
+      "versions": [
+        {
+          "habit_id": "synthetic-habit",
+          "version": 1,
+          "effective_week": 1,
+          "kind": "weekdays",
+          "weekdays": [
+            1,
+            3,
+            5
+          ],
+          "quota": 1
+        }
+      ]
+    },
+    "expected": [
+      {
+        "key": "synthetic-habit:1:1:day:2028-03-24",
+        "date": "2028-03-24",
+        "slot": 0
+      },
+      {
+        "key": "synthetic-habit:1:1:day:2028-03-27",
+        "date": "2028-03-27",
+        "slot": 0
+      },
+      {
+        "key": "synthetic-habit:1:1:day:2028-03-29",
+        "date": "2028-03-29",
+        "slot": 0
+      }
+    ]
+  },
+  {
+    "name": "three stable quota slots",
+    "operation": "recurrence",
+    "input": {
+      "start": "2028-03-24",
+      "week": 1,
+      "versions": [
+        {
+          "habit_id": "synthetic-habit",
+          "version": 1,
+          "effective_week": 1,
+          "kind": "quota",
+          "weekdays": [],
+          "quota": 3
+        }
+      ]
+    },
+    "expected": [
+      {
+        "key": "synthetic-habit:1:1:slot:1",
+        "date": null,
+        "slot": 1
+      },
+      {
+        "key": "synthetic-habit:1:1:slot:2",
+        "date": null,
+        "slot": 2
+      },
+      {
+        "key": "synthetic-habit:1:1:slot:3",
+        "date": null,
+        "slot": 3
+      }
+    ]
+  },
+  {
+    "name": "revision leaves previous week",
+    "operation": "recurrence",
+    "input": {
+      "start": "2028-03-24",
+      "week": 1,
+      "versions": [
+        {
+          "habit_id": "synthetic-habit",
+          "version": 1,
+          "effective_week": 1,
+          "kind": "quota",
+          "weekdays": [],
+          "quota": 3
+        },
+        {
+          "habit_id": "synthetic-habit",
+          "version": 2,
+          "effective_week": 2,
+          "kind": "quota",
+          "weekdays": [],
+          "quota": 2
+        }
+      ]
+    },
+    "expected": [
+      {
+        "key": "synthetic-habit:1:1:slot:1",
+        "date": null,
+        "slot": 1
+      },
+      {
+        "key": "synthetic-habit:1:1:slot:2",
+        "date": null,
+        "slot": 2
+      },
+      {
+        "key": "synthetic-habit:1:1:slot:3",
+        "date": null,
+        "slot": 3
+      }
+    ]
+  },
+  {
+    "name": "revision affects future week",
+    "operation": "recurrence",
+    "input": {
+      "start": "2028-03-24",
+      "week": 2,
+      "versions": [
+        {
+          "habit_id": "synthetic-habit",
+          "version": 1,
+          "effective_week": 1,
+          "kind": "quota",
+          "weekdays": [],
+          "quota": 3
+        },
+        {
+          "habit_id": "synthetic-habit",
+          "version": 2,
+          "effective_week": 2,
+          "kind": "quota",
+          "weekdays": [],
+          "quota": 2
+        }
+      ]
+    },
+    "expected": [
+      {
+        "key": "synthetic-habit:2:2:slot:1",
+        "date": null,
+        "slot": 1
+      },
+      {
+        "key": "synthetic-habit:2:2:slot:2",
+        "date": null,
+        "slot": 2
+      }
+    ]
+  },
+  {
+    "name": "paused future schedule",
+    "operation": "recurrence",
+    "input": {
+      "start": "2028-03-24",
+      "week": 3,
+      "versions": [
+        {
+          "habit_id": "synthetic-habit",
+          "version": 1,
+          "effective_week": 1,
+          "kind": "quota",
+          "weekdays": [],
+          "quota": 3
+        },
+        {
+          "habit_id": "synthetic-habit",
+          "version": 2,
+          "effective_week": 2,
+          "kind": "quota",
+          "weekdays": [],
+          "quota": 2
+        },
+        {
+          "habit_id": "synthetic-habit",
+          "version": 3,
+          "effective_week": 3,
+          "kind": "quota",
+          "weekdays": [],
+          "quota": 2,
+          "enabled": false
+        }
+      ]
+    },
+    "expected": []
+  },
+  {
+    "name": "not yet scheduled",
+    "operation": "recurrence",
+    "input": {
+      "start": "2028-03-24",
+      "week": 1,
+      "versions": [
+        {
+          "habit_id": "synthetic-habit",
+          "version": 2,
+          "effective_week": 2,
+          "kind": "quota",
+          "weekdays": [],
+          "quota": 2
+        }
+      ]
+    },
+    "expected": []
+  },
+  {
+    "name": "binary success",
+    "operation": "completion",
+    "input": {
+      "value": "1",
+      "target": "1",
+      "status": "recorded"
+    },
+    "expected": "completed"
+  },
+  {
+    "name": "binary zero",
+    "operation": "completion",
+    "input": {
+      "value": "0",
+      "target": "1",
+      "status": "recorded"
+    },
+    "expected": "partial"
+  },
+  {
+    "name": "count threshold",
+    "operation": "completion",
+    "input": {
+      "value": "4",
+      "target": "4",
+      "status": "recorded"
+    },
+    "expected": "completed"
+  },
+  {
+    "name": "count short",
+    "operation": "completion",
+    "input": {
+      "value": "3",
+      "target": "4",
+      "status": "recorded"
+    },
+    "expected": "partial"
+  },
+  {
+    "name": "duration exceeded",
+    "operation": "completion",
+    "input": {
+      "value": "31.5",
+      "target": "30",
+      "status": "recorded"
+    },
+    "expected": "completed"
+  },
+  {
+    "name": "quantity exact",
+    "operation": "completion",
+    "input": {
+      "value": "0.3",
+      "target": "0.300000",
+      "status": "recorded"
+    },
+    "expected": "completed"
+  },
+  {
+    "name": "quantity below",
+    "operation": "completion",
+    "input": {
+      "value": "0.299999",
+      "target": "0.3",
+      "status": "recorded"
+    },
+    "expected": "partial"
+  },
+  {
+    "name": "large exact decimal",
+    "operation": "completion",
+    "input": {
+      "value": "999999999999.999998",
+      "target": "999999999999.999999",
+      "status": "recorded"
+    },
+    "expected": "partial"
+  },
+  {
+    "name": "skip never credit",
+    "operation": "completion",
+    "input": {
+      "value": "1",
+      "target": "1",
+      "status": "skipped"
+    },
+    "expected": "skipped"
+  },
+  {
+    "name": "missed never credit",
+    "operation": "completion",
+    "input": {
+      "value": "1",
+      "target": "1",
+      "status": "missed"
+    },
+    "expected": "missed"
+  },
+  {
+    "name": "pending never credit",
+    "operation": "completion",
+    "input": {
+      "value": "1",
+      "target": "1",
+      "status": "pending"
+    },
+    "expected": "pending"
+  },
+  {
+    "name": "34 of 40 is 85",
+    "operation": "score",
+    "input": {
+      "occurrences": [
+        {
+          "id": "o0",
+          "target": "1"
+        },
+        {
+          "id": "o1",
+          "target": "1"
+        },
+        {
+          "id": "o2",
+          "target": "1"
+        },
+        {
+          "id": "o3",
+          "target": "1"
+        },
+        {
+          "id": "o4",
+          "target": "1"
+        },
+        {
+          "id": "o5",
+          "target": "1"
+        },
+        {
+          "id": "o6",
+          "target": "1"
+        },
+        {
+          "id": "o7",
+          "target": "1"
+        },
+        {
+          "id": "o8",
+          "target": "1"
+        },
+        {
+          "id": "o9",
+          "target": "1"
+        },
+        {
+          "id": "o10",
+          "target": "1"
+        },
+        {
+          "id": "o11",
+          "target": "1"
+        },
+        {
+          "id": "o12",
+          "target": "1"
+        },
+        {
+          "id": "o13",
+          "target": "1"
+        },
+        {
+          "id": "o14",
+          "target": "1"
+        },
+        {
+          "id": "o15",
+          "target": "1"
+        },
+        {
+          "id": "o16",
+          "target": "1"
+        },
+        {
+          "id": "o17",
+          "target": "1"
+        },
+        {
+          "id": "o18",
+          "target": "1"
+        },
+        {
+          "id": "o19",
+          "target": "1"
+        },
+        {
+          "id": "o20",
+          "target": "1"
+        },
+        {
+          "id": "o21",
+          "target": "1"
+        },
+        {
+          "id": "o22",
+          "target": "1"
+        },
+        {
+          "id": "o23",
+          "target": "1"
+        },
+        {
+          "id": "o24",
+          "target": "1"
+        },
+        {
+          "id": "o25",
+          "target": "1"
+        },
+        {
+          "id": "o26",
+          "target": "1"
+        },
+        {
+          "id": "o27",
+          "target": "1"
+        },
+        {
+          "id": "o28",
+          "target": "1"
+        },
+        {
+          "id": "o29",
+          "target": "1"
+        },
+        {
+          "id": "o30",
+          "target": "1"
+        },
+        {
+          "id": "o31",
+          "target": "1"
+        },
+        {
+          "id": "o32",
+          "target": "1"
+        },
+        {
+          "id": "o33",
+          "target": "1"
+        },
+        {
+          "id": "o34",
+          "target": "1"
+        },
+        {
+          "id": "o35",
+          "target": "1"
+        },
+        {
+          "id": "o36",
+          "target": "1"
+        },
+        {
+          "id": "o37",
+          "target": "1"
+        },
+        {
+          "id": "o38",
+          "target": "1"
+        },
+        {
+          "id": "o39",
+          "target": "1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "e0",
+          "occurrence_id": "o0",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e1",
+          "occurrence_id": "o1",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e2",
+          "occurrence_id": "o2",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e3",
+          "occurrence_id": "o3",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e4",
+          "occurrence_id": "o4",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e5",
+          "occurrence_id": "o5",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e6",
+          "occurrence_id": "o6",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e7",
+          "occurrence_id": "o7",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e8",
+          "occurrence_id": "o8",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e9",
+          "occurrence_id": "o9",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e10",
+          "occurrence_id": "o10",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e11",
+          "occurrence_id": "o11",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e12",
+          "occurrence_id": "o12",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e13",
+          "occurrence_id": "o13",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e14",
+          "occurrence_id": "o14",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e15",
+          "occurrence_id": "o15",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e16",
+          "occurrence_id": "o16",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e17",
+          "occurrence_id": "o17",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e18",
+          "occurrence_id": "o18",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e19",
+          "occurrence_id": "o19",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e20",
+          "occurrence_id": "o20",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e21",
+          "occurrence_id": "o21",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e22",
+          "occurrence_id": "o22",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e23",
+          "occurrence_id": "o23",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e24",
+          "occurrence_id": "o24",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e25",
+          "occurrence_id": "o25",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e26",
+          "occurrence_id": "o26",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e27",
+          "occurrence_id": "o27",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e28",
+          "occurrence_id": "o28",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e29",
+          "occurrence_id": "o29",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e30",
+          "occurrence_id": "o30",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e31",
+          "occurrence_id": "o31",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e32",
+          "occurrence_id": "o32",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e33",
+          "occurrence_id": "o33",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        }
+      ]
+    },
+    "expected": {
+      "completed": 34,
+      "total": 40,
+      "percent": 85,
+      "state": "scored",
+      "target": 85
+    }
+  },
+  {
+    "name": "zero not scored",
+    "operation": "score",
+    "input": {
+      "occurrences": [],
+      "logs": []
+    },
+    "expected": {
+      "completed": 0,
+      "total": 0,
+      "percent": null,
+      "state": "not_scored",
+      "target": 85
+    }
+  },
+  {
+    "name": "missed partial skip remain denominator",
+    "operation": "score",
+    "input": {
+      "occurrences": [
+        {
+          "id": "o0",
+          "target": "1"
+        },
+        {
+          "id": "o1",
+          "target": "1"
+        },
+        {
+          "id": "o2",
+          "target": "1"
+        },
+        {
+          "id": "o3",
+          "target": "1"
+        },
+        {
+          "id": "o4",
+          "target": "1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "e0",
+          "occurrence_id": "o0",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e1",
+          "occurrence_id": "o1",
+          "value": "0",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e2",
+          "occurrence_id": "o2",
+          "value": "0",
+          "status": "skipped",
+          "revision": 1
+        },
+        {
+          "id": "e3",
+          "occurrence_id": "o3",
+          "value": "0",
+          "status": "missed",
+          "revision": 1
+        }
+      ]
+    },
+    "expected": {
+      "completed": 1,
+      "total": 5,
+      "percent": 20,
+      "state": "scored",
+      "target": 85
+    }
+  },
+  {
+    "name": "duplicate event and occurrence",
+    "operation": "score",
+    "input": {
+      "occurrences": [
+        {
+          "id": "o0",
+          "target": "1"
+        },
+        {
+          "id": "o0",
+          "target": "1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "e0",
+          "occurrence_id": "o0",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e0",
+          "occurrence_id": "o0",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        }
+      ]
+    },
+    "expected": {
+      "completed": 1,
+      "total": 1,
+      "percent": 100,
+      "state": "scored",
+      "target": 85
+    }
+  },
+  {
+    "name": "one event cannot occupy two quota slots",
+    "operation": "score",
+    "input": {
+      "occurrences": [
+        {
+          "id": "o0",
+          "target": "1"
+        },
+        {
+          "id": "o1",
+          "target": "1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "e0",
+          "occurrence_id": "o0",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e0",
+          "occurrence_id": "o1",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        }
+      ]
+    },
+    "expected": {
+      "completed": 1,
+      "total": 2,
+      "percent": 50,
+      "state": "scored",
+      "target": 85
+    }
+  },
+  {
+    "name": "unplanned excluded",
+    "operation": "score",
+    "input": {
+      "occurrences": [
+        {
+          "id": "o0",
+          "target": "1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "e1",
+          "occurrence_id": null,
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        }
+      ]
+    },
+    "expected": {
+      "completed": 0,
+      "total": 1,
+      "percent": 0,
+      "state": "scored",
+      "target": 85
+    }
+  },
+  {
+    "name": "latest correction removes credit",
+    "operation": "score",
+    "input": {
+      "occurrences": [
+        {
+          "id": "o0",
+          "target": "1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "e0",
+          "occurrence_id": "o0",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e0",
+          "occurrence_id": "o0",
+          "value": "0",
+          "status": "recorded",
+          "revision": 2
+        }
+      ]
+    },
+    "expected": {
+      "completed": 0,
+      "total": 1,
+      "percent": 0,
+      "state": "scored",
+      "target": 85
+    }
+  },
+  {
+    "name": "aggregate counts not weekly mean",
+    "operation": "score",
+    "input": {
+      "occurrences": [
+        {
+          "id": "o0",
+          "target": "1"
+        },
+        {
+          "id": "o1",
+          "target": "1"
+        },
+        {
+          "id": "o2",
+          "target": "1"
+        },
+        {
+          "id": "o3",
+          "target": "1"
+        },
+        {
+          "id": "o4",
+          "target": "1"
+        },
+        {
+          "id": "o5",
+          "target": "1"
+        },
+        {
+          "id": "o6",
+          "target": "1"
+        },
+        {
+          "id": "o7",
+          "target": "1"
+        },
+        {
+          "id": "o8",
+          "target": "1"
+        },
+        {
+          "id": "o9",
+          "target": "1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "e0",
+          "occurrence_id": "o0",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        },
+        {
+          "id": "e1",
+          "occurrence_id": "o1",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        }
+      ]
+    },
+    "expected": {
+      "completed": 2,
+      "total": 10,
+      "percent": 20,
+      "state": "scored",
+      "target": 85
+    }
+  },
+  {
+    "name": "unrounded third",
+    "operation": "score",
+    "input": {
+      "occurrences": [
+        {
+          "id": "o0",
+          "target": "1"
+        },
+        {
+          "id": "o1",
+          "target": "1"
+        },
+        {
+          "id": "o2",
+          "target": "1"
+        }
+      ],
+      "logs": [
+        {
+          "id": "e0",
+          "occurrence_id": "o0",
+          "value": "1",
+          "status": "recorded",
+          "revision": 1
+        }
+      ]
+    },
+    "expected": {
+      "completed": 1,
+      "total": 3,
+      "percent": 33.333333333333336,
+      "state": "scored",
+      "target": 85
+    }
+  }
+]

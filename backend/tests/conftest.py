@@ -52,12 +52,7 @@ def disposable_url(name):
 def admin_engine():
     engine = create_engine(disposable_url("DOABLE_TEST_ADMIN_URL"), hide_parameters=True)
     with engine.begin() as db:
-        db.execute(
-            text(
-                "TRUNCATE vision_revisions, visions, auth_sessions, "
-                "login_challenges, rate_limits, users"
-            )
-        )
+        db.execute(text("TRUNCATE users, login_challenges, rate_limits CASCADE"))
     yield engine
     engine.dispose()
 
