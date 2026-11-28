@@ -1,0 +1,456 @@
+{
+  "version": "1.5",
+  "excluded": [
+    "sleeping / cushion pose",
+    "sleeping mascot in screens"
+  ],
+  "pose_assets": {
+    "walk": {
+      "label": "Walking welcome",
+      "original": "../assets/mascots/originals/walk.png",
+      "ui": "../assets/mascots/ui/walk.webp"
+    },
+    "sit": {
+      "label": "Seated daily companion",
+      "original": "../assets/mascots/originals/sit.png",
+      "ui": "../assets/mascots/ui/sit.webp"
+    },
+    "wave": {
+      "label": "Waving introduction",
+      "original": "../assets/mascots/originals/wave.png",
+      "ui": "../assets/mascots/ui/wave.webp"
+    },
+    "planner": {
+      "label": "Writing and planning",
+      "original": "../assets/mascots/originals/planner.png",
+      "ui": "../assets/mascots/ui/planner.webp"
+    },
+    "encourage": {
+      "label": "Encouraging thumbs-up",
+      "original": "../assets/mascots/originals/encourage.png",
+      "ui": "../assets/mascots/ui/encourage.webp"
+    },
+    "calm": {
+      "label": "Calm meditation",
+      "original": "../assets/mascots/originals/calm.png",
+      "ui": "../assets/mascots/ui/calm.webp"
+    },
+    "celebrate": {
+      "label": "Celebration jump",
+      "original": "../assets/mascots/originals/celebrate.png",
+      "ui": "../assets/mascots/ui/celebrate.webp"
+    },
+    "reflect": {
+      "label": "Thinking and reflection",
+      "original": "../assets/mascots/originals/reflect.png",
+      "ui": "../assets/mascots/ui/reflect.webp"
+    },
+    "explorer": {
+      "label": "Explorer",
+      "original": "../assets/mascots/originals/explorer.png",
+      "ui": "../assets/mascots/ui/explorer.webp"
+    },
+    "builder": {
+      "label": "Builder",
+      "original": "../assets/mascots/originals/builder.png",
+      "ui": "../assets/mascots/ui/builder.webp"
+    },
+    "athlete": {
+      "label": "Athlete",
+      "original": "../assets/mascots/originals/athlete.png",
+      "ui": "../assets/mascots/ui/athlete.webp"
+    },
+    "zen": {
+      "label": "Zen / Recharge",
+      "original": "../assets/mascots/originals/zen.png",
+      "ui": "../assets/mascots/ui/zen.webp"
+    },
+    "scholar": {
+      "label": "Scholar / Strategist",
+      "original": "../assets/mascots/originals/scholar.png",
+      "ui": "../assets/mascots/ui/scholar.webp"
+    }
+  },
+  "screens": [
+    {
+      "screen_id": "01A",
+      "title": "First-use experience map (flow guide)",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "01B",
+      "title": "Returning-user experience map (flow guide)",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "02A",
+      "title": "Google sign-in",
+      "poses": [
+        "walk"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "02B",
+      "title": "Offline unlock",
+      "poses": [
+        "sit"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "03A",
+      "title": "Offline access setup",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "03B",
+      "title": "Install and readiness",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "04A",
+      "title": "Welcome",
+      "poses": [
+        "wave"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "04B",
+      "title": "Vision",
+      "poses": [
+        "planner"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "05A",
+      "title": "Create cycle",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "05B",
+      "title": "Cycle identity selection",
+      "poses": [
+        "explorer",
+        "builder",
+        "athlete",
+        "zen",
+        "scholar"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "06A",
+      "title": "Cycle goals",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "06B",
+      "title": "Review cycle",
+      "poses": [
+        "builder"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "11A",
+      "title": "12-week plan",
+      "poses": [
+        "builder"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "11B",
+      "title": "Week details",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "12A",
+      "title": "Weekly plan draft",
+      "poses": [
+        "planner"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "12B",
+      "title": "Confirmed week",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "07A",
+      "title": "Dashboard before check-in",
+      "poses": [
+        "sit"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "07B",
+      "title": "Dashboard after check-in",
+      "poses": [
+        "sit"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "08A",
+      "title": "Today",
+      "poses": [
+        "sit"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "08B",
+      "title": "Activity details",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "08C",
+      "title": "Today: no planned activities",
+      "poses": [
+        "encourage"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "09A",
+      "title": "Morning check-in",
+      "poses": [
+        "calm"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "09D",
+      "title": "Morning check-in: energy",
+      "poses": [
+        "sit"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "09C",
+      "title": "Morning check-in: intention",
+      "poses": [
+        "planner"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "09B",
+      "title": "Check-in saved",
+      "poses": [
+        "celebrate"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "09E",
+      "title": "Return after a missed streak",
+      "poses": [
+        "encourage"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "10A",
+      "title": "Evening check-in",
+      "poses": [
+        "reflect"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "10B",
+      "title": "Evening reflection saved",
+      "poses": [
+        "encourage"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "20A",
+      "title": "Record activity",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "20B",
+      "title": "Activity saved",
+      "poses": [
+        "encourage"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "13A",
+      "title": "Habit library",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "13B",
+      "title": "Habit detail",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "14A",
+      "title": "Goals",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "14B",
+      "title": "Update outcome",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "21A",
+      "title": "Add goal",
+      "poses": [
+        "planner"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "21B",
+      "title": "Add habit",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "15A",
+      "title": "Reviews",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "15B",
+      "title": "Weekly reflection",
+      "poses": [
+        "reflect"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "16A",
+      "title": "Insights",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "16B",
+      "title": "Activity patterns",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "22A",
+      "title": "Closed weekly scorecard",
+      "poses": [
+        "celebrate"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "22B",
+      "title": "Correction history",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "23A",
+      "title": "Cycle retrospective",
+      "poses": [
+        "reflect"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "23B",
+      "title": "Close cycle",
+      "poses": [
+        "calm"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "17A",
+      "title": "Archive",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "17B",
+      "title": "Archived cycle",
+      "poses": [
+        "explorer"
+      ],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "18A",
+      "title": "More",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "18B",
+      "title": "Settings",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "19A",
+      "title": "Offline status",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "19B",
+      "title": "Reauthentication",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "24A",
+      "title": "Backup and restore",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "24B",
+      "title": "Conflict review",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "25A",
+      "title": "Save failure",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    },
+    {
+      "screen_id": "25B",
+      "title": "Application update",
+      "poses": [],
+      "notes": "Static design reference; use local saved-state data in implementation."
+    }
+  ]
+}

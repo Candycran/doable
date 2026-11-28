@@ -1,0 +1,135 @@
+[
+  {
+    "name": "welcome",
+    "path": "assets/animations/welcome.gif",
+    "source": "chibi_mascot_welcome_animation.png",
+    "frames": 6,
+    "frameDurationsMs": [
+      180,
+      180,
+      180,
+      180,
+      180,
+      180
+    ],
+    "totalDurationMs": 1080,
+    "fallback": "wave",
+    "sourceLoops": 0,
+    "playback": "once per event; switch to static fallback",
+    "qa": "Decoded all frames; visual consistency and browser playback pending"
+  },
+  {
+    "name": "idle",
+    "path": "assets/animations/idle.gif",
+    "source": "kawaii_leaf_mascot_animation_frames.png",
+    "frames": 6,
+    "frameDurationsMs": [
+      220,
+      220,
+      220,
+      220,
+      220,
+      220
+    ],
+    "totalDurationMs": 1320,
+    "fallback": "sit",
+    "sourceLoops": 0,
+    "playback": "gentle loop only when visible",
+    "qa": "Decoded all frames; visual consistency and browser playback pending"
+  },
+  {
+    "name": "check-in",
+    "path": "assets/animations/check-in.gif",
+    "source": "chibi_check_in_celebration_animation.png",
+    "frames": 6,
+    "frameDurationsMs": [
+      180,
+      180,
+      180,
+      180,
+      180,
+      180
+    ],
+    "totalDurationMs": 1080,
+    "fallback": "celebrate",
+    "sourceLoops": 0,
+    "playback": "once per event; switch to static fallback",
+    "qa": "Decoded all frames; visual consistency and browser playback pending"
+  },
+  {
+    "name": "recovery",
+    "path": "assets/animations/recovery.gif",
+    "source": "kawaii_mascot_recovery_animation.png",
+    "frames": 6,
+    "frameDurationsMs": [
+      220,
+      220,
+      220,
+      220,
+      220,
+      220
+    ],
+    "totalDurationMs": 1320,
+    "fallback": "encourage",
+    "sourceLoops": 0,
+    "playback": "once per event; switch to static fallback",
+    "qa": "Decoded all frames; visual consistency and browser playback pending"
+  },
+  {
+    "name": "habit-success",
+    "path": "assets/animations/habit-success.gif",
+    "source": "cheerful_mascot_success_animation.png",
+    "frames": 6,
+    "frameDurationsMs": [
+      170,
+      170,
+      170,
+      170,
+      170,
+      170
+    ],
+    "totalDurationMs": 1020,
+    "fallback": "encourage",
+    "sourceLoops": 0,
+    "playback": "once per event; switch to static fallback",
+    "qa": "Decoded all frames; visual consistency and browser playback pending"
+  },
+  {
+    "name": "milestone",
+    "path": "assets/animations/milestone.gif",
+    "source": "celebrating_star_trophy_mascot_animation.png",
+    "frames": 6,
+    "frameDurationsMs": [
+      180,
+      180,
+      180,
+      180,
+      180,
+      180
+    ],
+    "totalDurationMs": 1080,
+    "fallback": "celebrate",
+    "sourceLoops": 0,
+    "playback": "once per event; switch to static fallback",
+    "qa": "Decoded all frames; visual consistency and browser playback pending"
+  },
+  {
+    "name": "planning",
+    "path": "assets/animations/planning.gif",
+    "source": "kawaii_mascot_planning_loop.png",
+    "frames": 6,
+    "frameDurationsMs": [
+      190,
+      190,
+      190,
+      190,
+      190,
+      190
+    ],
+    "totalDurationMs": 1140,
+    "fallback": "planner",
+    "sourceLoops": 0,
+    "playback": "once per event; switch to static fallback",
+    "qa": "Decoded all frames; visual consistency and browser playback pending"
+  }
+]
