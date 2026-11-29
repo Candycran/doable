@@ -1,0 +1,241 @@
+[
+  {
+    "name": "create cycle",
+    "command": {
+      "command_id": "9a7bf1c1-7dcb-53b5-a142-406817872a53",
+      "type": "cycle.create",
+      "payload": {
+        "id": "11111111-1111-4111-8111-111111111111",
+        "title": "Synthetic",
+        "mission": "",
+        "identity": "explorer",
+        "color": "#4CAF50",
+        "start_date": "2028-01-03",
+        "timezone": "Europe/London"
+      }
+    },
+    "method": "post",
+    "route": "/api/v1/cycles",
+    "status": 201,
+    "error": null
+  },
+  {
+    "name": "start requires goal",
+    "command": {
+      "command_id": "6e66de2d-f55d-5e2a-8e65-1cf6b1bf81a1",
+      "type": "cycle.start",
+      "entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_revision": 1,
+      "payload": {}
+    },
+    "method": "post",
+    "route": "/api/v1/cycles/11111111-1111-4111-8111-111111111111/start",
+    "status": 409,
+    "error": "GOAL_REQUIRED"
+  },
+  {
+    "name": "create goal",
+    "command": {
+      "command_id": "109a4b11-e346-5b5a-a06b-b3775ce7c896",
+      "type": "goal.create",
+      "cycle_id": "11111111-1111-4111-8111-111111111111",
+      "payload": {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "title": "Synthetic",
+        "baseline": "0",
+        "target": "100",
+        "target_date": "2028-03-26"
+      }
+    },
+    "method": "post",
+    "route": "/api/v1/cycles/11111111-1111-4111-8111-111111111111/goals",
+    "status": 201,
+    "error": null
+  },
+  {
+    "name": "create habit",
+    "command": {
+      "command_id": "65f5286f-7ab2-56cc-a5f3-145f4e3a4ccd",
+      "type": "habit.create",
+      "cycle_id": "11111111-1111-4111-8111-111111111111",
+      "payload": {
+        "id": "33333333-3333-4333-8333-333333333333",
+        "goal_id": "22222222-2222-4222-8222-222222222222",
+        "title": "Synthetic",
+        "schedule": {
+          "id": "66666666-6666-4666-8666-666666666666",
+          "effective_week": 1,
+          "kind": "daily",
+          "target_type": "binary",
+          "target": "1"
+        }
+      }
+    },
+    "method": "post",
+    "route": "/api/v1/cycles/11111111-1111-4111-8111-111111111111/habits",
+    "status": 201,
+    "error": null
+  },
+  {
+    "name": "start cycle",
+    "command": {
+      "command_id": "6ad1bcdd-1372-53d9-91f5-0141dc96a013",
+      "type": "cycle.start",
+      "entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_revision": 1,
+      "payload": {}
+    },
+    "method": "post",
+    "route": "/api/v1/cycles/11111111-1111-4111-8111-111111111111/start",
+    "status": 200,
+    "error": null
+  },
+  {
+    "name": "stale cycle edit",
+    "command": {
+      "command_id": "ca84fccc-ea2f-5c0d-8579-23cd05dd5398",
+      "type": "cycle.edit",
+      "entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_revision": 1,
+      "payload": {
+        "title": "Synthetic",
+        "mission": "",
+        "identity": "explorer",
+        "color": "#4CAF50"
+      }
+    },
+    "method": "patch",
+    "route": "/api/v1/cycles/11111111-1111-4111-8111-111111111111",
+    "status": 409,
+    "error": "REVISION_CONFLICT"
+  },
+  {
+    "name": "active cannot archive",
+    "command": {
+      "command_id": "4ad85e6e-483f-5c54-ad9a-70fa4c22b78c",
+      "type": "cycle.archive",
+      "entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_revision": 2,
+      "payload": {
+        "reason": "Synthetic"
+      }
+    },
+    "method": "post",
+    "route": "/api/v1/cycles/11111111-1111-4111-8111-111111111111/archive",
+    "status": 409,
+    "error": "INVALID_STATE"
+  },
+  {
+    "name": "confirm week",
+    "command": {
+      "command_id": "628e8045-f2a8-58ee-95aa-ad5088cc74be",
+      "type": "week.confirm",
+      "cycle_id": "11111111-1111-4111-8111-111111111111",
+      "week": 1,
+      "payload": {}
+    },
+    "method": "post",
+    "route": "/api/v1/weeks/11111111-1111-4111-8111-111111111111/1/confirm",
+    "status": 200,
+    "error": null
+  },
+  {
+    "name": "idempotent confirm",
+    "command": {
+      "command_id": "5a3a188c-5549-5d83-9e23-fa141b515d36",
+      "type": "week.confirm",
+      "cycle_id": "11111111-1111-4111-8111-111111111111",
+      "week": 1,
+      "payload": {}
+    },
+    "method": "post",
+    "route": "/api/v1/weeks/11111111-1111-4111-8111-111111111111/1/confirm",
+    "status": 200,
+    "error": null
+  },
+  {
+    "name": "future schedule",
+    "command": {
+      "command_id": "c154c5b1-e8f6-56f2-ba4d-1c97256320f9",
+      "type": "schedule.append",
+      "entity_id": "33333333-3333-4333-8333-333333333333",
+      "expected_revision": 1,
+      "payload": {
+        "id": "44444444-4444-4444-8444-444444444444",
+        "effective_week": 3,
+        "kind": "daily",
+        "target_type": "binary",
+        "target": "1"
+      }
+    },
+    "method": "post",
+    "route": "/api/v1/habits/33333333-3333-4333-8333-333333333333/schedules",
+    "status": 201,
+    "error": null
+  },
+  {
+    "name": "end cycle",
+    "command": {
+      "command_id": "055e623a-4033-5498-bcfa-096676541e79",
+      "type": "cycle.end",
+      "entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_revision": 2,
+      "payload": {
+        "reason": "Synthetic early end"
+      }
+    },
+    "method": "post",
+    "route": "/api/v1/cycles/11111111-1111-4111-8111-111111111111/end",
+    "status": 200,
+    "error": null
+  },
+  {
+    "name": "review cannot start",
+    "command": {
+      "command_id": "91a059d5-e916-53f3-9eb5-7f8e282624b7",
+      "type": "cycle.start",
+      "entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_revision": 3,
+      "payload": {}
+    },
+    "method": "post",
+    "route": "/api/v1/cycles/11111111-1111-4111-8111-111111111111/start",
+    "status": 409,
+    "error": "INVALID_STATE"
+  },
+  {
+    "name": "archive cycle",
+    "command": {
+      "command_id": "aab0c75f-3e0c-5d5a-98a6-7be751d2b67a",
+      "type": "cycle.archive",
+      "entity_id": "11111111-1111-4111-8111-111111111111",
+      "expected_revision": 3,
+      "payload": {
+        "reason": "Synthetic archived"
+      }
+    },
+    "method": "post",
+    "route": "/api/v1/cycles/11111111-1111-4111-8111-111111111111/archive",
+    "status": 200,
+    "error": null
+  },
+  {
+    "name": "archived definitions read only",
+    "command": {
+      "command_id": "8ec147ee-fb1d-5a53-b295-39f326093f3b",
+      "type": "goal.create",
+      "cycle_id": "11111111-1111-4111-8111-111111111111",
+      "payload": {
+        "id": "55555555-5555-4555-8555-555555555555",
+        "title": "Synthetic",
+        "baseline": "0",
+        "target": "100",
+        "target_date": "2028-03-26"
+      }
+    },
+    "method": "post",
+    "route": "/api/v1/cycles/11111111-1111-4111-8111-111111111111/goals",
+    "status": 409,
+    "error": "ARCHIVED"
+  }
+]

@@ -257,3 +257,41 @@ security-tool setting changed. All 133 Python/PostgreSQL and 49 frontend regress
 
 No D-series independent domain or S-series synchronisation completion is claimed. Physical phones
 and installed-PWA evidence remain absent. Current UI stays blank; original visual assets unchanged.
+
+## Phase 03B.2 executed coverage, 29 November 2026
+
+Owner approved B.1 and authorised independent local domain operations only. Exact final commands
+and results are recorded in [PHASE_03B2_REPORT.md](PHASE_03B2_REPORT.md). No S-series completion
+is asserted. Tests use the actual Dexie/IndexedDB/Web Crypto worker, not mocked persistence.
+
+| Plan case | B.2 coverage |
+| --- | --- |
+| D01 | Vision/annual direction creation and edit, immutable cycle snapshot, retained revisions and process restart |
+| D02 | Cycle/goal/habit/schedule commands, one-active and five-goal limits, relationship/ID checks, goal deactivation, duration/quantity precision and prospective pause/resume |
+| D03 | UUID byte fixtures; immutable confirmation, future one-off addition, preserved denominator, multi-record nonce batches and schedule rejection for confirmed periods |
+| D04 | Binary/count/duration/quantity, partial/skipped/missed, flexible allocation, duplicate prevention, unplanned exclusion and audited corrections |
+| D05 | Separate morning/evening/note/review/retrospective/reset fields, correction reasons, encrypted unresolved aliases and transactional cross-tab natural-key uniqueness |
+| D06 | Independent 12-week expected scores, zero-commitment week, unchanged 85% calculations, local today/slots, exact outcome progress and seven-pair energy threshold |
+| D07 | Complete offline preparation survives an actual browser-process restart; real upload/reconciliation/alias acknowledgements remain B.3/B.4 |
+| D08 | Archive read-only behaviour; fresh copy manifest/definitions, retry stability and no inherited activity/outcome/review/completion data |
+| D09 | 60 shared input cases, Unicode/decimal/date/zone/type allowlists, canonical encoding, byte-level UUIDs and 14 shared PostgreSQL/browser lifecycle steps |
+| D10 | Past-week confirmation needs explicit late reason; supplementary intent preserves original UUID/digest; client time untrusted and no server receipt invented |
+
+Additional real-browser groups cover multi-record transaction rollback, injected quota failure,
+consumed nonces after failure, stale command rejection on lock, cooperating tab revision conflicts,
+private-value/domain-ID leakage inspection and UTF-8 intent bounds. The full synthetic scenario
+disables browser networking after loading/unlocking. It deliberately reloads test assets before
+disabling networking after process restart: this proves data persistence and independent operations,
+**not** cold offline application launch or service-worker caching.
+
+All V-series B.1 tests are rerun. The real Chromium CDP quota test remains Chromium-only; Firefox/
+WebKit injected errors are not presented as genuine storage pressure. Physical Android/iOS devices,
+OS/browser baseline confirmation, installed-PWA modes, large-history latency/memory, suspension,
+eviction, Google/password-manager/file-save interactions and final backup restore remain open gates.
+No feature-screen, visual screenshot or phone-viewport implementation is part of B.2.
+
+Final B.2 evidence: 209 Python/PostgreSQL, 121 TypeScript, 21 full-run browser domain scenarios
+plus 3 focused hash/lock race checks, and 73 B.1 browser regression scenarios passed. The later
+archived-habit lifecycle focused rerun passed in all three engines and is not counted twice.
+Two Chromium-specific quota cases remain explicitly not applicable on Firefox/WebKit. Foundation
+integrity, lint/format, Expo build/compatibility, dependency audits and staged/history scans pass.

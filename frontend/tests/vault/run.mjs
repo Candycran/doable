@@ -6,10 +6,14 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
-import { tests } from "./scenarios.mjs";
+const domain = process.argv.includes("--domain");
+const { tests } = await import(domain ? "../offline/scenarios.mjs" : "./scenarios.mjs");
 const frontend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const root = path.resolve(frontend, "..");
-const output = path.join(root, "tmp/phase03b1");
+const baseOutput = path.join(root, domain ? "tmp/phase03b2" : "tmp/phase03b1");
+const output = process.env.VAULT_TEST
+  ? path.join(baseOutput, `focused-${process.env.VAULT_TEST.replace(/[^a-z0-9]+/gi, "-").slice(0, 80)}`)
+  : baseOutput;
 await mkdir(output, { recursive: true });
 await import("../../scripts/build-vault.mjs");
 await copyFile(path.join(frontend, "public/vault-crypto.js"), path.join(output, "vault-crypto.js"));

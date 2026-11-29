@@ -135,3 +135,20 @@ References: [Dexie transaction lifetime](https://dexie.org/docs/Dexie/Dexie.tran
 [hash-wasm](https://github.com/Daninet/hash-wasm),
 [Web Locks](https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API),
 [CSP and WebAssembly](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src).
+
+## Phase 03B.2 transaction integration
+
+`transact(purposes, planner, readOnly = false)` decrypts an authenticated snapshot while holding the
+vault writer Web Lock. The planner returns `{ writes, result }`; each write specifies purpose, opaque
+packet address, expected envelope revision and value. The vault reserves nonces before encryption,
+then commits all packets in one IndexedDB transaction with header/epoch/revision checks. The result
+is returned only after commit. A read-only planner cannot write. Do not recursively call vault methods
+from a planner: it already holds the writer lock. This interface is for trusted internal services,
+not an unvalidated JSON entry point. Bounds: 5,000 writes, 8 MiB total, existing 256 KiB packet bound.
+
+Domain callers use `LocalDomain`/`LocalQueries`; see [their integration contract](../domain/README.md).
+Record/alias packet addresses are independently random and do not expose canonical domain IDs.
+Every mutation atomically includes records, history, outbox, necessary aliases and command receipt.
+The original B.1 `saveRecord` synthetic primitive remains compatible; it is not the B.2 domain entry.
+Snapshots/indexes are transient and lock-cleared; downstream UI must also discard returned values.
+Failed transactions retain previously committed packets; nonce reservations remain consumed.

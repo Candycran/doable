@@ -376,3 +376,31 @@ binding model before implementation. Extract shared server domain unit-of-work s
 every direct writer into the ordered change feed; add explicit migrations and real-PostgreSQL tests.
 Add local validators, encrypted transaction engine, alias/dependency resolver and receipt handling
 only in Phase 03B. No sync cursor/receipt safety claim is established by this design document alone.
+# Phase 03B.2 implementation addendum
+
+The preceding design remains authoritative. B.2 adds preparation only, with no sync endpoints or
+network transport. The concrete local contract is in `frontend/src/domain/README.md` and typed in
+`entities.ts`/`contracts.ts`.
+
+- `origin_device_id: null` with `enrolment_state: "unbound"` is explicit pending enrolment, never
+  an authentication credential. Future enrolment/adoption evidence is outside the immutable intent.
+- `payload.command` is validated input; `payload.context` supplies entity/cycle/week/day/journal-kind
+  routing. Optional context fields are explicit null. The full canonical intent is at most 12 KiB.
+  Strings retain Unicode; keys sort by UTF-16 units; counters are safe integers; measurements are
+  decimal strings. Shared canonical/UUID vectors specify bytes rather than relying on JSON defaults.
+- Newly local records have accepted server revision null. Creation base is zero; edits reference the
+  predecessor operation, never a made-up server revision. Journals/visions retain encrypted local
+  aliases until real acknowledgement. Natural-key uniqueness is local, not cross-device authority.
+- A vault-wide encrypted causal head transitively includes prior parents, with at most twenty direct
+  edges. Unknown parents and their descendants are represented as blocked. Keep all intent/audit/
+  record versions. A later rejected parent cannot silently erase children or bypass ordering.
+- Multi-record commands need per-entity accepted revision mappings in B.3 receipts. A copy manifest
+  uses ordered `cycle.copy.manifest` staging intents (up to thirty entries each) and a final digest/
+  part list. Staging has no standalone domain mutation; assemble/validate before one atomic copy.
+- `late.declare` is supplemental: new operation UUID, original UUID and digest, explicit reason,
+  untrusted client time and reconciliation-required flag. It does not modify the old submitted intent
+  or claim supersession/acceptance. B.3 must reconcile original receipt and apply authoritative policy.
+
+All existing owner verification, session binding, CSRF, cursor transaction ordering, durable receipts,
+conflict preservation and bounded batch requirements still apply. These additions have only local
+preparation tests in B.2. No server acceptance or reconciliation is simulated as a successful sync.

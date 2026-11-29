@@ -16,7 +16,8 @@
     "check:expo": "expo install --check",
     "doctor": "expo-doctor",
     "build:vault": "node scripts/build-vault.mjs",
-    "test:vault": "node tests/vault/run.mjs"
+    "test:vault": "node tests/vault/run.mjs",
+    "test:offline": "node tests/vault/run.mjs --domain"
   },
   "dependencies": {
     "dexie": "4.4.7",

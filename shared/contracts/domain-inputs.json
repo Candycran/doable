@@ -1,0 +1,1268 @@
+{
+  "NewCycle": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "format": "uuid",
+        "title": "Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 160,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "mission": {
+        "maxLength": 2000,
+        "title": "Mission",
+        "type": "string"
+      },
+      "identity": {
+        "enum": [
+          "explorer",
+          "builder",
+          "athlete",
+          "zen",
+          "scholar"
+        ],
+        "title": "Identity",
+        "type": "string"
+      },
+      "color": {
+        "enum": [
+          "#E24A33",
+          "#4CAF50",
+          "#1E293B",
+          "#FFF975",
+          "#2E7D32"
+        ],
+        "title": "Color",
+        "type": "string"
+      },
+      "start_date": {
+        "format": "date",
+        "title": "Start Date",
+        "type": "string"
+      },
+      "timezone": {
+        "maxLength": 64,
+        "title": "Timezone",
+        "type": "string"
+      },
+      "vision_id": {
+        "anyOf": [
+          {
+            "format": "uuid",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Vision Id"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "mission",
+      "identity",
+      "color",
+      "start_date",
+      "timezone"
+    ],
+    "title": "NewCycle",
+    "type": "object"
+  },
+  "CycleEdit": {
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "maxLength": 160,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "mission": {
+        "maxLength": 2000,
+        "title": "Mission",
+        "type": "string"
+      },
+      "identity": {
+        "enum": [
+          "explorer",
+          "builder",
+          "athlete",
+          "zen",
+          "scholar"
+        ],
+        "title": "Identity",
+        "type": "string"
+      },
+      "color": {
+        "enum": [
+          "#E24A33",
+          "#4CAF50",
+          "#1E293B",
+          "#FFF975",
+          "#2E7D32"
+        ],
+        "title": "Color",
+        "type": "string"
+      }
+    },
+    "required": [
+      "title",
+      "mission",
+      "identity",
+      "color"
+    ],
+    "title": "CycleEdit",
+    "type": "object"
+  },
+  "ReasonInput": {
+    "additionalProperties": false,
+    "properties": {
+      "reason": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "reason"
+    ],
+    "title": "ReasonInput",
+    "type": "object"
+  },
+  "CopyCycle": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "format": "uuid",
+        "title": "Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 160,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "mission": {
+        "maxLength": 2000,
+        "title": "Mission",
+        "type": "string"
+      },
+      "identity": {
+        "enum": [
+          "explorer",
+          "builder",
+          "athlete",
+          "zen",
+          "scholar"
+        ],
+        "title": "Identity",
+        "type": "string"
+      },
+      "color": {
+        "enum": [
+          "#E24A33",
+          "#4CAF50",
+          "#1E293B",
+          "#FFF975",
+          "#2E7D32"
+        ],
+        "title": "Color",
+        "type": "string"
+      },
+      "start_date": {
+        "format": "date",
+        "title": "Start Date",
+        "type": "string"
+      },
+      "timezone": {
+        "maxLength": 64,
+        "title": "Timezone",
+        "type": "string"
+      },
+      "vision_id": {
+        "anyOf": [
+          {
+            "format": "uuid",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Vision Id"
+      },
+      "habit_ids": {
+        "items": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "maxItems": 100,
+        "title": "Habit Ids",
+        "type": "array"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "mission",
+      "identity",
+      "color",
+      "start_date",
+      "timezone",
+      "habit_ids"
+    ],
+    "title": "CopyCycle",
+    "type": "object"
+  },
+  "GoalInput": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "format": "uuid",
+        "title": "Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 160,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "motivation": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Motivation",
+        "type": "string"
+      },
+      "baseline": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "target": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "unit": {
+        "default": "",
+        "maxLength": 40,
+        "title": "Unit",
+        "type": "string"
+      },
+      "target_date": {
+        "format": "date",
+        "title": "Target Date",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "baseline",
+      "target",
+      "target_date"
+    ],
+    "title": "GoalInput",
+    "type": "object"
+  },
+  "GoalEdit": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "format": "uuid",
+        "title": "Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 160,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "motivation": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Motivation",
+        "type": "string"
+      },
+      "baseline": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "target": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "unit": {
+        "default": "",
+        "maxLength": 40,
+        "title": "Unit",
+        "type": "string"
+      },
+      "target_date": {
+        "format": "date",
+        "title": "Target Date",
+        "type": "string"
+      },
+      "active": {
+        "default": true,
+        "title": "Active",
+        "type": "boolean"
+      },
+      "reason": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "title",
+      "baseline",
+      "target",
+      "target_date",
+      "reason"
+    ],
+    "title": "GoalEdit",
+    "type": "object"
+  },
+  "OutcomeInput": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "format": "uuid",
+        "title": "Id",
+        "type": "string"
+      },
+      "local_date": {
+        "format": "date",
+        "title": "Local Date",
+        "type": "string"
+      },
+      "value": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "note": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Note",
+        "type": "string"
+      },
+      "reason": {
+        "default": "",
+        "maxLength": 1000,
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "local_date",
+      "value"
+    ],
+    "title": "OutcomeInput",
+    "type": "object"
+  },
+  "ScheduleInput": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "format": "uuid",
+        "title": "Id",
+        "type": "string"
+      },
+      "effective_week": {
+        "maximum": 12,
+        "minimum": 1,
+        "title": "Effective Week",
+        "type": "integer"
+      },
+      "kind": {
+        "enum": [
+          "daily",
+          "weekdays",
+          "quota"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "weekdays": {
+        "items": {
+          "maximum": 7,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "maxItems": 7,
+        "title": "Weekdays",
+        "type": "array"
+      },
+      "quota": {
+        "default": 1,
+        "maximum": 21,
+        "minimum": 1,
+        "title": "Quota",
+        "type": "integer"
+      },
+      "target_type": {
+        "enum": [
+          "binary",
+          "count",
+          "duration",
+          "quantity"
+        ],
+        "title": "Target Type",
+        "type": "string"
+      },
+      "target": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "unit": {
+        "default": "",
+        "maxLength": 40,
+        "title": "Unit",
+        "type": "string"
+      },
+      "enabled": {
+        "default": true,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "start_date": {
+        "anyOf": [
+          {
+            "format": "date",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Start Date"
+      },
+      "end_date": {
+        "anyOf": [
+          {
+            "format": "date",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "End Date"
+      }
+    },
+    "required": [
+      "id",
+      "effective_week",
+      "kind",
+      "target_type",
+      "target"
+    ],
+    "title": "ScheduleInput",
+    "type": "object"
+  },
+  "HabitInput": {
+    "$defs": {
+      "ScheduleInput": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "effective_week": {
+            "maximum": 12,
+            "minimum": 1,
+            "title": "Effective Week",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "daily",
+              "weekdays",
+              "quota"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "weekdays": {
+            "items": {
+              "maximum": 7,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "title": "Weekdays",
+            "type": "array"
+          },
+          "quota": {
+            "default": 1,
+            "maximum": 21,
+            "minimum": 1,
+            "title": "Quota",
+            "type": "integer"
+          },
+          "target_type": {
+            "enum": [
+              "binary",
+              "count",
+              "duration",
+              "quantity"
+            ],
+            "title": "Target Type",
+            "type": "string"
+          },
+          "target": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Unit",
+            "type": "string"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Start Date"
+          },
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "End Date"
+          }
+        },
+        "required": [
+          "id",
+          "effective_week",
+          "kind",
+          "target_type",
+          "target"
+        ],
+        "title": "ScheduleInput",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "format": "uuid",
+        "title": "Id",
+        "type": "string"
+      },
+      "goal_id": {
+        "format": "uuid",
+        "title": "Goal Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 160,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "note": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Note",
+        "type": "string"
+      },
+      "schedule": {
+        "$ref": "#/$defs/ScheduleInput"
+      }
+    },
+    "required": [
+      "id",
+      "goal_id",
+      "title",
+      "schedule"
+    ],
+    "title": "HabitInput",
+    "type": "object"
+  },
+  "HabitEdit": {
+    "additionalProperties": false,
+    "properties": {
+      "title": {
+        "maxLength": 160,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "note": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Note",
+        "type": "string"
+      }
+    },
+    "required": [
+      "title"
+    ],
+    "title": "HabitEdit",
+    "type": "object"
+  },
+  "OneOff": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "format": "uuid",
+        "title": "Id",
+        "type": "string"
+      },
+      "goal_id": {
+        "format": "uuid",
+        "title": "Goal Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 160,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "scheduled_date": {
+        "format": "date",
+        "title": "Scheduled Date",
+        "type": "string"
+      },
+      "target_type": {
+        "enum": [
+          "binary",
+          "count",
+          "duration",
+          "quantity"
+        ],
+        "title": "Target Type",
+        "type": "string"
+      },
+      "target": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "unit": {
+        "default": "",
+        "maxLength": 40,
+        "title": "Unit",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "goal_id",
+      "title",
+      "scheduled_date",
+      "target_type",
+      "target"
+    ],
+    "title": "OneOff",
+    "type": "object"
+  },
+  "Confirm": {
+    "$defs": {
+      "OneOff": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "goal_id": {
+            "format": "uuid",
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "scheduled_date": {
+            "format": "date",
+            "title": "Scheduled Date",
+            "type": "string"
+          },
+          "target_type": {
+            "enum": [
+              "binary",
+              "count",
+              "duration",
+              "quantity"
+            ],
+            "title": "Target Type",
+            "type": "string"
+          },
+          "target": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "goal_id",
+          "title",
+          "scheduled_date",
+          "target_type",
+          "target"
+        ],
+        "title": "OneOff",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "one_offs": {
+        "items": {
+          "$ref": "#/$defs/OneOff"
+        },
+        "maxItems": 50,
+        "title": "One Offs",
+        "type": "array"
+      }
+    },
+    "title": "Confirm",
+    "type": "object"
+  },
+  "WeekRevision": {
+    "$defs": {
+      "OneOff": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "goal_id": {
+            "format": "uuid",
+            "title": "Goal Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "scheduled_date": {
+            "format": "date",
+            "title": "Scheduled Date",
+            "type": "string"
+          },
+          "target_type": {
+            "enum": [
+              "binary",
+              "count",
+              "duration",
+              "quantity"
+            ],
+            "title": "Target Type",
+            "type": "string"
+          },
+          "target": {
+            "type": "string",
+            "format": "decimal"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "goal_id",
+          "title",
+          "scheduled_date",
+          "target_type",
+          "target"
+        ],
+        "title": "OneOff",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "one_offs": {
+        "items": {
+          "$ref": "#/$defs/OneOff"
+        },
+        "maxItems": 50,
+        "title": "One Offs",
+        "type": "array"
+      },
+      "reason": {
+        "maxLength": 1000,
+        "minLength": 1,
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "reason"
+    ],
+    "title": "WeekRevision",
+    "type": "object"
+  },
+  "ActivityInput": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "format": "uuid",
+        "title": "Id",
+        "type": "string"
+      },
+      "local_date": {
+        "format": "date",
+        "title": "Local Date",
+        "type": "string"
+      },
+      "value": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "status": {
+        "default": "recorded",
+        "enum": [
+          "recorded",
+          "skipped",
+          "missed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "reason": {
+        "default": "",
+        "maxLength": 1000,
+        "title": "Reason",
+        "type": "string"
+      },
+      "note": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Note",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "local_date",
+      "value"
+    ],
+    "title": "ActivityInput",
+    "type": "object"
+  },
+  "ExtraActivity": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "format": "uuid",
+        "title": "Id",
+        "type": "string"
+      },
+      "local_date": {
+        "format": "date",
+        "title": "Local Date",
+        "type": "string"
+      },
+      "value": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "status": {
+        "default": "recorded",
+        "enum": [
+          "recorded",
+          "skipped",
+          "missed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "reason": {
+        "default": "",
+        "maxLength": 1000,
+        "title": "Reason",
+        "type": "string"
+      },
+      "note": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Note",
+        "type": "string"
+      },
+      "habit_id": {
+        "format": "uuid",
+        "title": "Habit Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "local_date",
+      "value",
+      "habit_id"
+    ],
+    "title": "ExtraActivity",
+    "type": "object"
+  },
+  "Morning": {
+    "additionalProperties": false,
+    "properties": {
+      "mood": {
+        "anyOf": [
+          {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Mood"
+      },
+      "sleep_quality": {
+        "anyOf": [
+          {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Sleep Quality"
+      },
+      "energy": {
+        "anyOf": [
+          {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Energy"
+      },
+      "intention": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Intention",
+        "type": "string"
+      },
+      "obstacle": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Obstacle",
+        "type": "string"
+      },
+      "note": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Note",
+        "type": "string"
+      }
+    },
+    "title": "Morning",
+    "type": "object"
+  },
+  "Evening": {
+    "additionalProperties": false,
+    "properties": {
+      "mood": {
+        "anyOf": [
+          {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Mood"
+      },
+      "energy": {
+        "anyOf": [
+          {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Energy"
+      },
+      "productivity": {
+        "anyOf": [
+          {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Productivity"
+      },
+      "went_well": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Went Well",
+        "type": "string"
+      },
+      "blockers": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Blockers",
+        "type": "string"
+      },
+      "change_tomorrow": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Change Tomorrow",
+        "type": "string"
+      },
+      "reflection": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Reflection",
+        "type": "string"
+      }
+    },
+    "title": "Evening",
+    "type": "object"
+  },
+  "DailyNote": {
+    "additionalProperties": false,
+    "properties": {
+      "note": {
+        "maxLength": 2000,
+        "title": "Note",
+        "type": "string"
+      }
+    },
+    "required": [
+      "note"
+    ],
+    "title": "DailyNote",
+    "type": "object"
+  },
+  "Review": {
+    "additionalProperties": false,
+    "properties": {
+      "wins": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Wins",
+        "type": "string"
+      },
+      "blockers": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Blockers",
+        "type": "string"
+      },
+      "lessons": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Lessons",
+        "type": "string"
+      },
+      "next_adjustments": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Next Adjustments",
+        "type": "string"
+      },
+      "confidence": {
+        "anyOf": [
+          {
+            "maximum": 5,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Confidence"
+      }
+    },
+    "title": "Review",
+    "type": "object"
+  },
+  "Retrospective": {
+    "additionalProperties": false,
+    "properties": {
+      "wins": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Wins",
+        "type": "string"
+      },
+      "unfinished_work": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Unfinished Work",
+        "type": "string"
+      },
+      "lessons": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Lessons",
+        "type": "string"
+      },
+      "next_cycle": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Next Cycle",
+        "type": "string"
+      },
+      "reset_week": {
+        "default": false,
+        "title": "Reset Week",
+        "type": "boolean"
+      }
+    },
+    "title": "Retrospective",
+    "type": "object"
+  },
+  "VisionInput": {
+    "additionalProperties": false,
+    "properties": {
+      "vision": {
+        "maxLength": 4000,
+        "minLength": 1,
+        "title": "Vision",
+        "type": "string"
+      },
+      "annual_direction": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Annual Direction",
+        "type": "string"
+      },
+      "reason": {
+        "default": "",
+        "maxLength": 2000,
+        "title": "Reason",
+        "type": "string"
+      }
+    },
+    "required": [
+      "vision"
+    ],
+    "title": "VisionInput",
+    "type": "object"
+  },
+  "VisionPatch": {
+    "additionalProperties": false,
+    "properties": {
+      "vision": {
+        "anyOf": [
+          {
+            "maxLength": 4000,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Vision"
+      },
+      "annual_direction": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Annual Direction"
+      },
+      "reason": {
+        "anyOf": [
+          {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Reason"
+      }
+    },
+    "title": "VisionPatch",
+    "type": "object"
+  }
+}

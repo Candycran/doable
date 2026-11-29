@@ -5,7 +5,9 @@ import { fileURLToPath } from "node:url";
 import ts from "../frontend/node_modules/typescript/lib/typescript.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const files = ["frontend/src/domain/calculations.ts", "frontend/tests/domain.test.ts"];
+const files = ["frontend/tests/domain.test.ts"];
+files.push(...fs.readdirSync(path.join(root, "frontend/src/domain"))
+  .filter(name => name.endsWith(".ts")).map(name => `frontend/src/domain/${name}`));
 files.push(...fs.readdirSync(path.join(root, "frontend/src/vault"))
   .filter(name => name.endsWith(".ts")).map(name => `frontend/src/vault/${name}`), "frontend/tests/vault/entry.ts");
 let differences = 0;

@@ -9,7 +9,7 @@ export type LocalOperation = {
   operationId: string; deviceId: string; entityId: string; type: string;
   baseRevision: number | null; schemaVersion: 1; dependencies: string[]; payload: unknown;
 };
-type Write = { purpose: Purpose; id: string; expectedRevision: number; value: unknown; };
+export type Write = { purpose: Purpose; id: string; expectedRevision: number; value: unknown; };
 export function capabilities() {
   return {
     secureContext: isSecureContext, indexedDB: typeof indexedDB !== "undefined",
@@ -230,45 +230,83 @@ export class Vault {
     const ticket = this.ticket();
     return this.writer(async () => {
       const h = await this.current(ticket);
-      requireThat(h.recoveryVerified, "RECOVERY_NOT_CONFIRMED");
-      for (const w of writes) {
-        const previous = await this.db.packets.get([h.generation, w.purpose, w.id]);
-        requireThat((previous?.revision ?? 0) === w.expectedRevision, "REVISION_CONFLICT");
-        if (previous) {
-          this.assertPacket(previous, h, w.purpose, w.id);
-          await this.worker!.call("open", previous); // Never silently overwrite damaged ciphertext.
-        }
-      }
-      const prepared: Packet[] = [];
-      const values = writes.map(w => {
-        uuid(w.id); requireThat(Number.isSafeInteger(w.expectedRevision) && w.expectedRevision >= 0);
-        return jsonBytes(w.value);
-      });
-      try {
-        // Permanent reservations survive encryption errors, CAS rejection and failed packet transactions.
-        const nonces = await reserveNonces(this.db, writes.map(w => `${h.keyId}:${w.purpose}`));
-        for (let i = 0; i < writes.length; i++) {
-          this.check(ticket); const w = writes[i]!;
-          const meta: Meta = {
-            format: 1, vaultId: this.vaultId, keyId: h.keyId, generation: h.generation,
-            purpose: w.purpose, id: w.id, revision: w.expectedRevision + 1, schema: h.schema
-          };
-          prepared.push(await this.worker!.call("seal", meta, nonces[i]!, values[i]!));
-        }
-        await this.db.transaction("rw", this.db.meta, this.db.packets, async () => {
-          await this.assertHeader(h, ticket);
-          for (let i = 0; i < writes.length; i++) {
-            const packet = prepared[i]!, w = writes[i]!;
-            const previous = await this.db.packets.get(packetKey(packet));
-            requireThat((previous?.revision ?? 0) === w.expectedRevision, "REVISION_CONFLICT");
-            await this.db.packets.put(packet);
-          }
-          this.check(ticket);
-        });
-        // Callers may announce Saved on device only after this committed result.
-        return { committed: true as const, revision: prepared[0]!.revision };
-      } finally { values.forEach(v => v.fill(0)); }
+      return this.commit(writes, h, ticket);
     });
+  }
+  /** Fresh snapshot and planner run under the same writer lock as every vault mutation.
+   * No IndexedDB transaction spans decryption/planning. Caller must not call another vault method
+   * inside the callback. The callback's transient view is cleared on lock and on completion. */
+  async transact<T>(purposes: Purpose[], planner: (view: { id: string; purpose: Purpose; revision: number; value: unknown; }[]) =>
+    Promise<{ writes: Write[]; result: T; }>, readOnly = false): Promise<T> {
+    const ticket = this.ticket();
+    return this.writer(async () => {
+      const h = await this.current(ticket, readOnly);
+      const view: { id: string; purpose: Purpose; revision: number; value: unknown; }[] = [];
+      const clear = () => { for (const item of view) item.value = null; view.length = 0; };
+      const detach = this.onLock(clear);
+      try {
+        for (const purpose of new Set(purposes)) {
+          const packets = await this.db.packets.where("[generation+purpose]").equals([h.generation, purpose]).toArray();
+          for (const packet of packets) {
+            this.assertPacket(packet, h, purpose, packet.id);
+            const value = await this.worker!.call("open", packet); this.check(ticket);
+            view.push({ id: packet.id, purpose, revision: packet.revision, value });
+          }
+        }
+        const planned = await planner(view); this.check(ticket);
+        requireThat(!readOnly || planned.writes.length === 0, "READ_ONLY");
+        if (planned.writes.length) await this.commit(planned.writes, h, ticket);
+        await this.assertHeader(h, ticket); this.check(ticket);
+        return planned.result;
+      } finally { clear(); detach(); }
+    });
+  }
+  private async commit(writes: Write[], h: Header, ticket: number) {
+    requireThat(h.recoveryVerified, "RECOVERY_NOT_CONFIRMED");
+    for (const w of writes) {
+      const previous = await this.db.packets.get([h.generation, w.purpose, w.id]);
+      requireThat((previous?.revision ?? 0) === w.expectedRevision, "REVISION_CONFLICT");
+      if (previous) {
+        this.assertPacket(previous, h, w.purpose, w.id);
+        await this.worker!.call("open", previous); // Never silently overwrite damaged ciphertext.
+      }
+    }
+    requireThat(writes.length > 0 && writes.length <= 5000, "TRANSACTION_TOO_LARGE");
+    requireThat(new Set(writes.map(w => `${w.purpose}:${w.id}`)).size === writes.length, "DUPLICATE_WRITE");
+    const prepared: Packet[] = [];
+    const values = writes.map(w => {
+      uuid(w.id); requireThat(Number.isSafeInteger(w.expectedRevision) && w.expectedRevision >= 0);
+      return jsonBytes(w.value);
+    });
+    requireThat(values.reduce((n, v) => n + v.length, 0) <= 8 * 1024 * 1024, "TRANSACTION_TOO_LARGE");
+    try {
+      // Permanent reservations survive encryption errors, CAS rejection and failed packet transactions.
+      const nonces: string[] = [];
+      for (let offset = 0; offset < writes.length; offset += 32) {
+        this.check(ticket);
+        nonces.push(...await reserveNonces(this.db, writes.slice(offset, offset + 32).map(w => `${h.keyId}:${w.purpose}`)));
+      }
+      for (let i = 0; i < writes.length; i++) {
+        this.check(ticket); const w = writes[i]!;
+        const meta: Meta = {
+          format: 1, vaultId: this.vaultId, keyId: h.keyId, generation: h.generation,
+          purpose: w.purpose, id: w.id, revision: w.expectedRevision + 1, schema: h.schema
+        };
+        prepared.push(await this.worker!.call("seal", meta, nonces[i]!, values[i]!));
+      }
+      await this.db.transaction("rw", this.db.meta, this.db.packets, async () => {
+        await this.assertHeader(h, ticket);
+        for (let i = 0; i < writes.length; i++) {
+          const packet = prepared[i]!, w = writes[i]!;
+          const previous = await this.db.packets.get(packetKey(packet));
+          requireThat((previous?.revision ?? 0) === w.expectedRevision, "REVISION_CONFLICT");
+          await this.db.packets.put(packet);
+        }
+        this.check(ticket);
+      });
+      // Callers may announce Saved on device only after this committed result.
+      return { committed: true as const, revision: prepared[0]!.revision };
+    } finally { values.forEach(v => v.fill(0)); }
   }
   async storageStatus(requestPersistence = false) {
     const persistent = requestPersistence ? await navigator.storage.persist() : await navigator.storage.persisted();

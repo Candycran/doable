@@ -160,3 +160,39 @@ will use a dedicated development branch.
 - D03B-11: Full actual-PostgreSQL suite 133 passed, frontend 49 passed. Physical Android/iOS,
   password-manager/Google/file-save UI and installed-PWA gates remain. Only B.1 completed;
   B.2 requires owner review. See PHASE_03B1_REPORT.md for exact evidence and limits.
+
+## Phase 03B.2 implementation, 29 November 2026
+
+- D03B-12: Owner approved B.1 checkpoint 7aa1bd8; confirmed local/remote development branch at that
+  checkpoint, approved architecture ancestor 1b044d3 and main at Phase 02 checkpoint 797b72a before
+  edits. Implement B.2 only; no Phase 03 merge, transport, enrolment or feature UI.
+- D03B-13: Add typed local command/query services with fresh transient indexes inside the existing
+  vault writer lock. Extend its transaction primitive minimally for atomic multi-record/audit/outbox/
+  alias/receipt persistence, retaining pre-encryption reservations and epoch/CAS checks.
+- D03B-14: Use random record packet addresses independent of domain IDs. Keep domain UUIDs, natural
+  keys, relationships, dates, revisions, audit content and intent bodies encrypted. Preserve permitted
+  opaque operation UUID/envelope metadata; no plaintext domain indexes or localStorage state.
+- D03B-15: Use an encrypted vault-wide causal head plus explicit predecessors/parent dependencies.
+  This conservatively orders offline mutations and can block unrelated later operations. B.3 must
+  preserve rejected/conflicting parent and child records, and provide explicit audited resolution.
+- D03B-16: Copy manifests contain fresh IDs, bounded immutable staging intents and a final digest;
+  all local definitions/intents commit atomically. B.3 must assemble manifests without partial server
+  copies and return accepted revisions for every affected entity. Never regenerate a committed manifest.
+- D03B-17: Late declarations use a separate **supplemental** intent linked to the original UUID and
+  digest, refining D03B-04's superseding wording. It asserts no server acceptance or replacement.
+  All client timestamps remain untrusted; no rewritten intent, receipt time or denominator deletion.
+- D03B-18: Canonical intent encoding is the Unicode-preserving, UTF-16-key-sorted safe-integer subset
+  of RFC 8785. Decimal strings enforce Numeric(18,6) range/precision; negative zero is normalised.
+  Shared explicit fixtures test Pydantic-backed validation, TypeScript validation, UUID bytes and
+  actual PostgreSQL/browser lifecycle behaviour. Existing 46 calculation fixtures remain unchanged.
+- D03B-19: Enrolment remains explicitly unbound, server revisions/mappings/receipts null. B.3 must bind
+  transport/adoption evidence without rewriting these immutable intents. Local validation cannot
+  prove remote ownership, cross-device uniqueness, server time or current remote revisions.
+- D03B-20: Full-vault decrypted snapshots make validation consistent but need large-history/physical-
+  phone profiling. Current browser tests prove independent data operations after loading/unlocking;
+  they do not prove cold offline application launch, installation, mobile eviction or recovery UI.
+  Keep these gates and non-destructive old-generation cleanup requirements open.
+- D03B-21: B.2 verification: 209 actual-PostgreSQL/Python tests, 121 TypeScript tests, 24 distinct
+  domain browser checks and all 73 B.1 browser regressions pass. Source/format/build/dependency,
+  protected-reference and repository/history checks pass. Repository remains public as authorised;
+  checkpoint only on phase-03-offline-sync. Await owner approval before B.3.

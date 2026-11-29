@@ -5,8 +5,12 @@ import { Vault, capabilities } from "../../src/vault/vault";
 import { VaultDB, reserveNonces } from "../../src/vault/database";
 import { CryptoWorker } from "../../src/vault/worker-client";
 import * as format from "../../src/vault/format";
+import { LocalDomain } from "../../src/domain/commands";
+import { LocalQueries } from "../../src/domain/queries";
+import { canonical, digest } from "../../src/domain/contracts";
 Object.assign(window, {
   vaultTest: { Vault, VaultDB, Dexie, reserveNonces, CryptoWorker, capabilities, argon2id, ...format },
+  domainTest: { LocalDomain, LocalQueries, canonical, digest },
   violations: []
 });
 document.addEventListener("securitypolicyviolation", event => {
