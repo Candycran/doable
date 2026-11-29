@@ -110,3 +110,33 @@ will use a dedicated development branch.
 - Phase 03 remains gated: independent encrypted local data operations, vault KDF/key wrapping,
   recovery and sync-conflict policy need owner approval. Phase 06 separately tests offline launch,
   service workers, installation and updates. All V1.5 visual and anti-vibe-coding rules remain.
+
+## Phase 03A architecture proposal, 29 November 2026
+
+- D03A-01: Owner approved Phase 02. Rechecked its implementation and security; committed
+  797b72a (Complete Phase 02: 12-week execution engine), fast-forward merged main and pushed
+  after confirming authorised public visibility. Remote main matched; created phase-03-offline-sync.
+- D03A-02: Phase 03A is documentation and isolated synthetic feasibility only. Four design/test
+  documents propose Dexie encrypted local records/outbox, server-readable sync, commit-ordered
+  cursors, durable receipts, explicit conflict/dependency preservation and recovery compatibility.
+- D03A-03: Passphrase/KDF/recovery, lock behaviour, late-offline declarations, conflict policy,
+  device/session binding and minimal security-screen changes are proposals awaiting owner approval.
+  They do not replace approved product or security rules until approved. See decisions A1-A8.
+- D03A-04: Desktop Chromium/Firefox/WebKit each passed 16 isolated real-browser API checks.
+  KDF measurements are desktop evidence only. Physical Android/iOS and production worker/CSP
+  verification remain required. No application vault, sync, migration, service worker or UI built.
+- D03A-05: Protected originals, all 54 views, fonts/icons/mascots and integrity hashes unchanged.
+  Phase 03B is gated on explicit owner approval. No Phase 03 merge or Phase 04 work authorised.
+
+## Phase 03A approval and Phase 03B.1 authorisation, 29 November 2026
+
+- D03B-01: Owner approved A1-A8 with conditions recorded in V1.5_OVERRIDES.md. Strong passphrase,
+  independent recovery, conditional Argon2id preference, no PIN/biometrics, explicit PBKDF2 profile.
+- D03B-02: Nonces and encryption budgets must be reserved durably BEFORE encryption. Reservations
+  survive abandoned work; record/audit/outbox still commit together in a later short transaction.
+- D03B-03: Append requested mandatory stack clarification to AGENTS.md; extend prefix-preservation
+  test to AGENTS.md without changing any original bytes or reference hashes.
+- D03B-04: Late declaration uses a new superseding intent linked to original UUID; reconcile unknown
+  server acceptance first. No submitted intent mutation, rewritten timestamp or denominator removal.
+- D03B-05: Only B.1 authorised. B.2 domain, B.3 sync, B.4 combined acceptance have separate gates.
+  OS/browser capability baseline is provisional; physical phones and installed PWA remain unverified.

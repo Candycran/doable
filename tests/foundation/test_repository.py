@@ -18,7 +18,7 @@ def test_approved_source_files_are_preserved():
     manifest = json.loads((ROOT / "docs/APPROVED_FILES.json").read_text())
     for name, record in manifest.items():
         content = (ROOT / name).read_bytes()
-        if name in {"README.md", "docs/DECISIONS.md", "docs/V1.5_OVERRIDES.md"}:
+        if name in {"AGENTS.md", "README.md", "docs/DECISIONS.md", "docs/V1.5_OVERRIDES.md"}:
             content = content[: record["bytes"]]  # New notes may only be appended.
         assert hashlib.sha256(content).hexdigest() == record["sha256"], name
 

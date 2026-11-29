@@ -1,0 +1,200 @@
+{
+  "scope": "Synthetic desktop Windows headless probes; NOT physical-phone evidence",
+  "engines": [
+    {
+      "engine": "chromium",
+      "version": "159.0.8154.6",
+      "checks": {
+        "pbkdf2_known_answer": true,
+        "argon2id_python_crosscheck": true,
+        "aes_gcm_roundtrip": true,
+        "tampered_ciphertext_rejected": true,
+        "wrong_aad_rejected": true,
+        "wrong_key_rejected": true,
+        "nonextractable_key_export_rejected": true,
+        "paired_write_committed": true,
+        "abort_keeps_both_stores_unchanged": true,
+        "connection_reopen_retains_ciphertext": true,
+        "stored_ciphertext_decrypts": true,
+        "unrelated_await_expires_transaction": true,
+        "web_locks_available": true,
+        "no_localstorage_secrets": true,
+        "second_tab_excluded": true,
+        "page_reload_retains_ciphertext": true
+      },
+      "timings": {
+        "pbkdf2_sha256_600000": {
+          "samples_ms": [
+            89.4,
+            89.7,
+            89,
+            91.2,
+            92.4
+          ],
+          "median_ms": 89.7,
+          "max_ms": 92.4
+        },
+        "pbkdf2_sha256_1000000": {
+          "samples_ms": [
+            156.5,
+            153.4,
+            150.6,
+            152.1,
+            157.1
+          ],
+          "median_ms": 153.4,
+          "max_ms": 157.1
+        },
+        "argon2id_64MiB_t3_p1": {
+          "samples_ms": [
+            193.7,
+            193.8,
+            195,
+            194.4,
+            202.1
+          ],
+          "median_ms": 194.4,
+          "max_ms": 202.1
+        }
+      },
+      "capabilities": {
+        "secure_context": true,
+        "indexedDB": true,
+        "webCrypto": true,
+        "webAssembly": true,
+        "persist_api": true,
+        "persisted": false
+      }
+    },
+    {
+      "engine": "firefox",
+      "version": "159.0",
+      "checks": {
+        "pbkdf2_known_answer": true,
+        "argon2id_python_crosscheck": true,
+        "aes_gcm_roundtrip": true,
+        "tampered_ciphertext_rejected": true,
+        "wrong_aad_rejected": true,
+        "wrong_key_rejected": true,
+        "nonextractable_key_export_rejected": true,
+        "paired_write_committed": true,
+        "abort_keeps_both_stores_unchanged": true,
+        "connection_reopen_retains_ciphertext": true,
+        "stored_ciphertext_decrypts": true,
+        "unrelated_await_expires_transaction": true,
+        "web_locks_available": true,
+        "no_localstorage_secrets": true,
+        "second_tab_excluded": true,
+        "page_reload_retains_ciphertext": true
+      },
+      "timings": {
+        "pbkdf2_sha256_600000": {
+          "samples_ms": [
+            169,
+            133,
+            132,
+            128,
+            127
+          ],
+          "median_ms": 132,
+          "max_ms": 169
+        },
+        "pbkdf2_sha256_1000000": {
+          "samples_ms": [
+            218,
+            240,
+            238,
+            238,
+            216
+          ],
+          "median_ms": 238,
+          "max_ms": 240
+        },
+        "argon2id_64MiB_t3_p1": {
+          "samples_ms": [
+            185,
+            174,
+            179,
+            240,
+            206
+          ],
+          "median_ms": 185,
+          "max_ms": 240
+        }
+      },
+      "capabilities": {
+        "secure_context": true,
+        "indexedDB": true,
+        "webCrypto": true,
+        "webAssembly": true,
+        "persist_api": true,
+        "persisted": false
+      }
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "checks": {
+        "pbkdf2_known_answer": true,
+        "argon2id_python_crosscheck": true,
+        "aes_gcm_roundtrip": true,
+        "tampered_ciphertext_rejected": true,
+        "wrong_aad_rejected": true,
+        "wrong_key_rejected": true,
+        "nonextractable_key_export_rejected": true,
+        "paired_write_committed": true,
+        "abort_keeps_both_stores_unchanged": true,
+        "connection_reopen_retains_ciphertext": true,
+        "stored_ciphertext_decrypts": true,
+        "unrelated_await_expires_transaction": true,
+        "web_locks_available": true,
+        "no_localstorage_secrets": true,
+        "second_tab_excluded": true,
+        "page_reload_retains_ciphertext": true
+      },
+      "timings": {
+        "pbkdf2_sha256_600000": {
+          "samples_ms": [
+            492,
+            495,
+            497,
+            495,
+            489
+          ],
+          "median_ms": 495,
+          "max_ms": 497
+        },
+        "pbkdf2_sha256_1000000": {
+          "samples_ms": [
+            1041,
+            1059,
+            1055,
+            1064,
+            1056
+          ],
+          "median_ms": 1056,
+          "max_ms": 1064
+        },
+        "argon2id_64MiB_t3_p1": {
+          "samples_ms": [
+            249,
+            253,
+            250,
+            254,
+            250
+          ],
+          "median_ms": 250,
+          "max_ms": 254
+        }
+      },
+      "capabilities": {
+        "secure_context": true,
+        "indexedDB": true,
+        "webCrypto": true,
+        "webAssembly": true,
+        "persist_api": true,
+        "persisted": false
+      }
+    }
+  ]
+}

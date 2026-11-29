@@ -11,3 +11,13 @@ Read README.md, docs/V1.5_OVERRIDES.md, docs/PRODUCT_BLUEPRINT.md, docs/DESIGN_S
 
 ## Workflow
 Complete only the phase requested. Before edits, report intended files, assumptions, risks and tests. Stop for material product/security decisions, not routine implementation details. Build small vertical slices. After edits, run appropriate tests and report exact commands/results, failing or unrun tests, screenshots/phone viewport evidence and remaining blockers. Do not claim a test passed if not run. Use Git checkpoints when requested; do not commit secrets. Never overwrite approved reference files; log changes in docs/DECISIONS.md. Do not scaffold the whole product at once. Review gate at each phase; wait for explicit approval before advancing.
+
+
+## Mandatory stack clarification approved 29 November 2026
+- The application backend must remain entirely Python using FastAPI.
+- The frontend must remain React Native, Expo, React Native Web and TypeScript.
+- Feature screens must use reusable React Native TSX components.
+- The HTML files under design/ are visual references only.
+- Browser-specific TypeScript/JavaScript required for IndexedDB, Web Crypto, workers and service workers is permitted.
+- Node.js is permitted for development, testing and compilation only, not as an application backend.
+- Do not replace the approved stack without explicit owner approval.

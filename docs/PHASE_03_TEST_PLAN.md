@@ -1,0 +1,227 @@
+# Phase 03 test plan and Phase 03A evidence
+
+Status: architecture review, completed 29 November 2026. This document separates **executed 03A
+checks** from **required, unimplemented 03B tests**. No vault, sync endpoint, product screen or
+service worker is implemented by the feasibility harness. Companion contracts:
+[architecture](PHASE_03_ARCHITECTURE.md), [vault](VAULT_SECURITY_DESIGN.md),
+[sync](SYNC_PROTOCOL.md). Owner decisions A1–A8 remain open.
+
+## Executed checkpoint verification
+
+Before committing Phase 02, reviewed its pending implementation against the approved requirements
+and reran the following from the repository root. This run is distinct from the earlier Phase 02
+report; the database suite took 61.42 seconds here.
+
+| Exact command | Result observed |
+| --- | --- |
+| `uv run --project backend --frozen python scripts/run_postgres_tests.py --pg-bin tmp/postgres-runtime-18.7-2/pgsql/bin` | 133 passed, no skips/failures, actual PostgreSQL 18.7, 61.42 seconds |
+| `uv run --project backend --frozen ruff check --config backend/pyproject.toml backend/app backend/tests backend/migrations tests/foundation scripts` | Passed |
+| `uv run --project backend --frozen ruff format --check --config backend/pyproject.toml backend/app backend/tests backend/migrations tests/foundation scripts` | 32 files formatted correctly |
+| `uv lock --project backend --check` | 66-package resolution valid |
+| `uv run --project backend --frozen pip-audit --progress-spinner off` | No known vulnerabilities |
+| `npm --prefix frontend run typecheck` | Passed |
+| `npm --prefix frontend test` | 49 passed |
+| `node scripts/check_typescript_format.mjs` | Two domain files passed |
+| `npm --prefix frontend run check:expo` | Dependencies compatible |
+| `npm --prefix frontend run doctor` | 20/20 passed |
+| `npm --prefix frontend run build:web` | Static export succeeded |
+| `npm --prefix frontend audit --audit-level=low` | Zero vulnerabilities |
+| `python scripts/check_repository.py` | 226 candidates, zero findings before checkpoint |
+| `python scripts/check_history.py` | 258 reachable historical blobs, zero findings before checkpoint |
+| `git diff --check` | No whitespace errors |
+
+The PostgreSQL run used a disposable local cluster, synthetic fixtures, generated ignored credentials
+and restricted runtime role. It exercised migrations and all 63 Phase 00/01 regressions as part of
+the 133-test suite. The cluster was stopped after testing. No production database was provisioned.
+
+Created `797b72a5c389ddf6bbfb9676897d28599d513657`, **Complete Phase 02: 12-week execution engine**,
+fast-forward merged into main, pushed, and compared remote main to that exact hash. GitHub API
+confirmed public visibility as authorised. Created `phase-03-offline-sync` at that checkpoint.
+Phase 03 has not been merged. Its documents are proposed changes, not approved implementation.
+
+## Executed isolated browser feasibility
+
+Reproduction commands, pinned package artifacts and raw results are in
+[experiments/phase03a/README.md](../experiments/phase03a/README.md) and
+[results.json](../experiments/phase03a/results.json). `node experiments/phase03a/browser-feasibility.mjs`
+ran against actual browser IndexedDB, Web Crypto and Web Locks APIs using new disposable contexts.
+All **16 assertions in each of three engines (48 assertions total)** passed:
+
+- Native PBKDF2 known-answer vector; Argon2id result matched an independently computed locked
+  Python cryptography value.
+- AES-256-GCM roundtrip, changed ciphertext/AAD/wrong-key rejection, nonextractable key export rejection.
+- Paired Dexie writes, forced transaction abort retaining both original stores, connection reopen
+  retaining ciphertext and successful decryption from stored bytes.
+- An unrelated await caused the expected transaction-expiration failure. A previous write may have
+  auto-committed; this negative probe demonstrates why encrypting inside a domain transaction is unsafe.
+- Web Locks availability and exclusion of a second tab while the first holds the same lock.
+- Page reload retained ciphertext; localStorage was empty in the synthetic context.
+
+Desktop engines: Chromium 159.0.8154.6, Firefox 159.0, WebKit 27.2, Windows, headless, Playwright 1.65.1.
+Median/max KDF measurements and limitations are recorded in VAULT_SECURITY_DESIGN.md. Fresh salts
+were used for each timed invocation, one warm-up discarded, five samples retained. An initial Firefox
+identical-input timing anomaly was excluded; the corrected run and cross-checks are the evidence.
+The initial launch also found missing matching browser binaries; installing them under ignored tmp/
+resolved this. No unresolved test failure remains in the recorded final browser results.
+
+The persistence probes show connection/page-reload persistence only. They do **not** establish durable
+survival of OS/browser termination, storage eviction, physical disk failure, installed-PWA behaviour,
+production CSP/worker bundling or mobile memory/latency. `persisted()` was false in all three contexts;
+the presence of the persistence API is not a grant. Checking an empty synthetic localStorage does
+not prove that a future application never leaks secrets. The harness has no real user records.
+
+## Phase 03B test environments and evidence rules
+
+1. Pure domain tests: preserve current Python/TypeScript golden cases; add shared expected command
+   validation/state-transition fixtures with a fixed clock and named IANA zones. Neither language
+   generates the other's expected result. Include independent assertions for boundaries and errors.
+2. Browser tests: Playwright Chromium/Firefox/WebKit, actual Dexie/IndexedDB/Web Crypto/worker code,
+   isolated origins/profiles and synthetic records. Block every API request after initial enrolment;
+   count attempted fetches to ensure local commands have no dependency on a responding server.
+   Node IndexedDB mocks may assist unit tests but are never persistence/security acceptance evidence.
+3. Server tests: existing portable PostgreSQL 18.7 runner with Alembic migrations, a restricted app
+   role and separate real connections for concurrent transactions. Never replace PostgreSQL locking,
+   constraints, receipt durability or cursor tests with SQLite/mocks.
+4. Combined sync tests: actual browser storage/crypto plus FastAPI and real PostgreSQL. Inject network
+   faults at explicit boundaries; authentication fixtures use the Phase 01 verifier seam for synthetic
+   claims, retaining real owner/session/Origin/CSRF enforcement. No production Google credentials.
+5. Physical phones: selected Android Chrome and iOS Safari/browser-installed variants. Real hardware
+   is required for memory pressure, suspension, restart, storage persistence and input/recovery UX.
+   Mobile viewport emulation and desktop WebKit cannot substitute for this evidence.
+
+Every result records command, revision, dependency/browser/OS versions, synthetic fixture version,
+pass/fail/skip counts and failure reason. Screenshots/traces use synthetic data and exclude request
+credentials, passphrases and recovery codes. Test artifacts stay ignored. A skipped required case
+blocks completion of its gate; do not silently convert it to a mock or count it as passed.
+
+## Required local domain and parity tests (not yet run)
+
+| ID | Scenario and acceptance assertion |
+| --- | --- |
+| D01 | Create/edit vision and annual direction fully offline; local UUID and audit survive reopen; no network needed |
+| D02 | Create/manage cycle, goal, outcome and habits/schedules offline; one-active/five-goal/parent constraints enforced atomically within the vault |
+| D03 | Confirm week and add future commitments; frozen denominators/targets remain stable after schedule changes; exact canonical UUIDv5 fixtures match Python byte-for-byte |
+| D04 | Log/correct binary/count/duration/quantity and quota activities; one activity/slot, no excess spillover or duplicate credit; reasoned correction history retained |
+| D05 | Separate morning/evening/note/review/retrospective creation and editing, unique natural keys, alias assignment and chained revisions without any server IDs yet |
+| D06 | Offline insights, historical records, outcome progress, scheduled streaks, seven-pair energy descriptions, Not scored, 85% threshold and aggregate count weighting match Python |
+| D07 | Full offline chain cycle → goals → habits → plan → logs → corrections → review, then reconnect; definitions retain IDs, acceptance maps server-assigned journals without duplication |
+| D08 | Archive/copy lifecycle, immutable original commitments and copied definitions with fresh IDs; no copied completions or restored archived edits |
+| D09 | Shared schema validation: unknown keys, Unicode code points/UTF-8 bounds, decimal six-place precision, enums, nulls, dates/leap/DST/year boundaries and timezone validity |
+| D10 | Before/after midnight and past-week upload; approved late-declaration policy only, otherwise preserved blocked intent; malicious client clock cannot claim server-proven timing |
+
+Reuse all 46 existing golden calculation fixtures, preserve their expected results and expand with
+validation fixtures. Test expected error codes and state as well as successful values. Contrast local
+validity with authoritative concurrency rejection: two disconnected devices may each have one active
+cycle, but only one may be accepted globally and neither local subtree may be silently removed.
+
+## Required real-browser storage and vault tests (not yet run)
+
+| ID | Scenario and acceptance assertion |
+| --- | --- |
+| V01 | Record + outbox + audit + aliases + nonce reservations commit together; abort before/after each write leaves all or none; Saved on device occurs only after transaction completion |
+| V02 | Two tabs change same revision; Web Lock and transaction CAS prevent lost updates; stale generation/lock epoch rejects prepared packets; killed lock holder releases ownership safely |
+| V03 | Correct/wrong passphrase/recovery key, Unicode NFC and password-manager paste; wrong credentials never produce partial plaintext or a destructive reset |
+| V04 | Native/WASM vectors, random salt/key/nonce sizes, bounds, distinct purpose keys and wrappers; inject RNG collision to prove abort/retry, attempt-budget exhaustion to require rotation |
+| V05 | Change ciphertext, tag, nonce, AAD, store identity, operation state, schema or wrapper parameters; reject/quarantine safely; oversized KDF parameters rejected before expensive work |
+| V06 | Manual, five-minute inactivity, background/pagehide and cross-tab explicit locks; trusted input only resets idle; resumed frozen tab locks before revealing records; stale-epoch work cannot publish locally; already-sent uploads reconcile after unlock |
+| V07 | Key handles nonextractable, worker terminated on lock, caches/forms cleared; inspect IndexedDB/localStorage/AsyncStorage/Cache API/logs for synthetic canary plaintext/secrets |
+| V08 | Wrong-secret backoff persists/restarts appropriately, no data wipe; demonstrate offline-copy counter bypass rather than claim brute-force prevention |
+| V09 | Reopen, reload and real browser-process restart retain ciphertext; locked state after restart, no persisted clear key; unsupported Web Locks/Web Crypto/WASM path fails closed |
+| V10 | Quota error before transaction and during writes aborts record and queue together; failed save remains visibly unsaved; actual browser storage pressure tested as well as deterministic fault injection |
+| V11 | Persistence grant/denial, private mode, origin changes and cleared storage; no false durability promise; available backup/server recovery and irrecoverable unsynced case distinguished |
+| V12 | Structural migration with another tab blocking versionchange; authenticated payload migration interrupted at each chunk; old generation intact until fully verified; unknown future version remains untouched |
+| V13 | Passphrase wrapper swap interrupted before/after commit; old/new behaviour matches commit; recovery still valid; old copied wrapper remains a documented risk |
+| V14 | Full root rotation with pending/conflicts, crash and quota failure; resume from checkpoint, validate all stores, activate atomically, new nonce domain and new recovery kit |
+| V15 | CSP/worker/WASM bundling works offline; no remote fonts/CDN/third-party script introduced; XSS payloads rendered as text and no secrets in traces; malicious trusted code remains outside cryptographic protection |
+
+V06/V07 can demonstrate correct application handling; they cannot prove perfect memory zeroisation
+or prevent a malicious OS/browser taking snapshots. Explicitly document those limits in results.
+
+## Required PostgreSQL and end-to-end sync tests (not yet run)
+
+| ID | Scenario and acceptance assertion |
+| --- | --- |
+| S01 | Enrol explicit authorised owner only; bad issuer/sub/session, missing/wrong CSRF/Origin, revoked device, unbound legacy session and owner mismatch denied without revealing records |
+| S02 | Bootstrap includes a consistent complete cut under concurrent writes; page retry/expiry/reorder/corruption never activates partial data; writes after H retrieved after activation |
+| S03 | Hold writer A after allocation, start B on another real connection; B cannot publish ahead; rollback A then proceed B; direct Phase 01/02 writers obey the same ordering contract |
+| S04 | Receipt, domain, audit and every change event roll back together at each injected failure; use restricted runtime role and query DB invariants after commit/restart |
+| S05 | Identical UUID/digest replay before/after response loss and from two devices yields one mutation/credit; same UUID/different body rejected; accepted IDs survive restore/receipt query |
+| S06 | Upload accepted then browser crashes before local ACK; replay/query repairs local status without a second log or copied cycle definitions; quota failure on ACK also recovers |
+| S07 | Multi-page group interruption, wrong digest/count and out-of-order page; cursor advances only with complete atomic apply; ACK cannot advance past unseen earlier changes |
+| S08 | Parent absent/rejected/conflicted, chained local revisions and alias mapping; child remains intact/blocked; cycle in DAG rejected; newly accepted parent unblocks only valid dependencies |
+| S09 | Two devices edit same activity/journal/vision; preserve base/local/server, explicit reviewed correction with reason, race during resolution produces another conflict rather than overwrite |
+| S10 | Sixth goal, duplicate active cycles, different confirmed plans and archived parent; rejected local subtree retained; no silent LWW, denominator union, resurrection or child deletion |
+| S11 | New local edit B while A in flight/ACK/pull; B survives and refers to exact A revision; newer server change produces conflict; older feed group cannot regress an ACKed shadow |
+| S12 | Session expiry/offline logout/reauth/device revocation; local unlock still works, upload stops, no pending erasure; revocation removes bound sessions but cannot remotely wipe offline bytes |
+| S13 | 16 KiB request, 20-op batch/dependency limits, event/group/snapshot bounds and rate budgets; 429 before acceptance, Retry-After honoured, every mutation charged, no rate-helper partial commit |
+| S14 | Interrupted uploads/downloads, retryable 503, terminal 409/422 and schema mismatch; jitter/backoff bounded, no busy loop, state survives restart; upgrade never edits immutable sent intent in place |
+| S15 | Multiple browser tabs: one sync leader, continued local edits, leader crash/election; multiple devices serialized by PostgreSQL; browser locks not mistaken for distributed locks |
+| S16 | Tombstone/revision and archive after-images; stale edits preserved as conflicts, no resurrection; stale epoch triggers safe resnapshot retaining pending work |
+| S17 | Restored backup on new device preserves original UUIDs/digests; fresh enrolment and explicit adoption, accepted receipts reused, old credential excluded, same operation from old/new devices credited once |
+| S18 | Migration from populated Phase 02 head to proposed sync schema; rollback/upgrade where supported, correct indexes/FKs/permissions, existing revisions/UUIDs preserved and feed baseline established |
+
+Use barriers/events to control real transactions in S03 rather than probabilistic sleeps. Test a
+large multi-event week/copy group at the stated 8 MiB bound and rejects just over it. Capture only
+sanitised identifiers/counts. Direct endpoint writes and administrative import paths must have a
+publication audit/test; a new bypass is a correctness regression, even if push/pull tests pass.
+
+## Recovery compatibility and Phase 06 boundary
+
+Phase 03B tests internal recovery/migration primitives with synthetic encrypted data: matching kit,
+wrong kit, damaged wrapper, corrupt record isolation, unknown schema, fresh-key restore generation,
+preservation of every pending/conflicted/rejected dependency, stale receipt reconciliation, and
+interruption/quota failure before activation. Do not build the final backup UI to satisfy these tests.
+
+Phase 06 adds complete archive packaging tests: complete manifest/chunk coverage, truncated/reordered/
+mixed archives, hostile sizes/KDF headers, matching recovery secret independent of Google, data-only
+loss versus key-only loss, old-format adapters, restoring unsynchronised work on another phone and
+replaying accepted receipts exactly once. Test backup cut consistency during concurrent local edits.
+Old passphrases still opening old copies must be documented honestly.
+
+Phase 06 separately owns **offline application launch**, shell/assets/font/service-worker caching,
+installation, update/rollback, recovery after cache eviction and no caching of private API responses.
+Phase 03 independent offline operations use an already-loaded application; do not conflate these gates.
+
+## Physical Android/iOS evidence still required
+
+Owner must select minimum supported phones/OS/browser versions (A8). On both Android Chrome and
+iOS Safari, measure cold/warm KDF median/p95, peak memory, low-memory failure, battery/thermal effects,
+worker suspension, background/foreground locks, browser restart, storage pressure and recovery-code
+entry/password-manager use. Include standalone installed mode at Phase 06. No actual phones were
+tested in 03A, and no screenshots of implemented security/product screens exist yet.
+
+For later screen approval, capture synthetic 390px-class and narrow supported phone viewports,
+keyboard-open states, focus, contrast, 44px targets, reduced motion and long error/recovery text;
+compare the exact approved reference IDs listed in the vault design. All 54 protected views and
+mascot/icon/font integrity tests remain part of regression checks; do not regenerate their hashes.
+
+## Completion gates
+
+- 03A: required documents and bounded feasibility evidence complete; final candidate/history scans,
+  original-asset integrity, syntax and diff checks recorded below. No product code changes.
+- 03B: owner approves A1–A8 and device/session/screen policy, then required local/browser/PostgreSQL
+  tests run with results, documented failures and physical-device gaps. Maintain all Phase 00–02 tests,
+  lint/type/build/dependency audits and repository/history scans. No unexplained skip closes a gate.
+- Stop before later phases: no Phase 03 merge or Phase 04 work without the next explicit approval.
+
+### Final 03A repository checks
+
+Final commands/results after documentation review:
+
+| Command/check | Observed result |
+| --- | --- |
+| `python scripts/check_repository.py` | 233 candidate files, zero findings |
+| `python scripts/check_history.py` | 263 reachable historical blobs, zero findings |
+| `uv run --project backend --frozen pytest tests/foundation -q` | 12 passed in 0.50s, including approved-original/font hashes and empty environment templates |
+| `node --check experiments/phase03a/browser-feasibility.mjs` | JavaScript syntax valid |
+| `git diff --check` | No whitespace errors |
+| `git diff --name-only 797b72a` and untracked-file review | Only DECISIONS.md append, four design documents and three isolated experiment files |
+| `git config --get core.hooksPath` | `.githooks` preserved |
+| `git rev-parse main origin/main` | Both match 797b72a5c389ddf6bbfb9676897d28599d513657 |
+
+The initial sandboxed uv attempt could not access its installed cache; the authorised rerun passed.
+It was an environment access failure, not a skipped or failing foundation test. Candidate/history
+counts increased from Phase 02 because new documents and the approved checkpoint are now included.
+No Phase 03 runtime dependency, database migration or application source file should differ from
+797b72a. The scanner finds known patterns; manual review and hash checks complement it, not a claim
+of absolute absence of every possible secret.
