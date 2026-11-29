@@ -181,3 +181,6 @@ Desktop.ini
 !/frontend/.env.example
 playwright-report/
 test-results/
+
+# Locally bundled vault worker; rebuilt from locked dependencies, never a remote CDN.
+/frontend/public/vault-crypto.js

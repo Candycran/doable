@@ -4,22 +4,29 @@
   "private": true,
   "main": "expo-router/entry",
   "packageManager": "npm@11.19.0",
-  "engines": { "node": ">=24.21.0 <25", "npm": ">=11.19.0 <12" },
+  "engines": {
+    "node": ">=24.21.0 <25",
+    "npm": ">=11.19.0 <12"
+  },
   "scripts": {
-    "start": "expo start --web --localhost",
+    "start": "npm run build:vault && expo start --web --localhost",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build:web": "expo export --platform web",
+    "build:web": "npm run build:vault && expo export --platform web",
     "check:expo": "expo install --check",
-    "doctor": "expo-doctor"
+    "doctor": "expo-doctor",
+    "build:vault": "node scripts/build-vault.mjs",
+    "test:vault": "node tests/vault/run.mjs"
   },
   "dependencies": {
+    "dexie": "4.4.7",
     "expo": "58.1.0",
     "expo-asset": "58.0.21",
     "expo-constants": "58.0.16",
     "expo-font": "58.0.12",
     "expo-linking": "58.0.17",
     "expo-router": "58.0.33",
+    "hash-wasm": "4.13.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -28,9 +35,10 @@
     "react-native-web": "0.21.4"
   },
   "devDependencies": {
-    "@types/node": "24.19.4",
     "@playwright/test": "1.65.1",
+    "@types/node": "24.19.4",
     "@types/react": "19.3.3",
+    "esbuild": "0.28.2",
     "expo-doctor": "1.21.9",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

@@ -140,3 +140,23 @@ will use a dedicated development branch.
   server acceptance first. No submitted intent mutation, rewritten timestamp or denominator removal.
 - D03B-05: Only B.1 authorised. B.2 domain, B.3 sync, B.4 combined acceptance have separate gates.
   OS/browser capability baseline is provisional; physical phones and installed PWA remain unverified.
+
+
+## Phase 03B.1 implementation, 29 November 2026
+
+- D03B-06: Phase 03A checkpoint 1b044d3 pushed to phase-03-offline-sync after public visibility
+  confirmation and repository/history scans. Main remains 797b72a; no Phase 03 merge.
+- D03B-07: Dexie 4.4.7 + hash-wasm 4.13.0 pinned, esbuild 0.28.2 development-only worker bundle.
+  AES-256-GCM packets, Argon2id default, explicit PBKDF2, authenticated header/wrappers and
+  recovery primitives implemented without product screens or Python API changes.
+- D03B-08: Consolidate encrypted purposes in one packet table; encrypt outbox state rather than
+  plaintext scheduling index. Pre-encryption nonce/budget reservations are durable and never reused.
+- D03B-09: Worker termination, local/durable epoch fences, lock signalling and recovery reissue
+  prevent stale writes/onboarding dead ends. Rotation retains old generations/wrappers; no cleanup
+  or revocation-of-old-copies claim. Unknown schemas and corrupted staging fail closed.
+- D03B-10: 73 browser scenarios passed (25 Chromium, 24 Firefox, 24 WebKit); CDP quota case is
+  not applicable in Firefox/WebKit, whose real pressure tests remain outstanding. Antivirus
+  injection in Firefox was blocked in test contexts without changing antivirus settings.
+- D03B-11: Full actual-PostgreSQL suite 133 passed, frontend 49 passed. Physical Android/iOS,
+  password-manager/Google/file-save UI and installed-PWA gates remain. Only B.1 completed;
+  B.2 requires owner review. See PHASE_03B1_REPORT.md for exact evidence and limits.

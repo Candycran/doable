@@ -225,3 +225,35 @@ counts increased from Phase 02 because new documents and the approved checkpoint
 No Phase 03 runtime dependency, database migration or application source file should differ from
 797b72a. The scanner finds known patterns; manual review and hash checks complement it, not a claim
 of absolute absence of every possible secret.
+
+
+## Phase 03B.1 executed evidence, 29 November 2026
+
+The unimplemented-plan labels above describe the Phase 03A baseline. Owner approved A1-A8 with
+conditions and split B.1 vault/persistence, B.2 domain, B.3 sync, B.4 combined testing. Only B.1
+is now implemented. See [PHASE_03B1_REPORT.md](PHASE_03B1_REPORT.md) for exact commands/results.
+
+- V01/V02: real IDB paired writes/abort, stale CAS and actual separate-tab races pass.
+- V03/V04/V05: passphrase/recovery, independent KDF/AES vectors, parameter bounds, nonce
+  collision/attempt limits, ciphertext/AAD/header modification and kit repair pass.
+- V06/V07/V08: worker termination, pagehide/clock-driven idle, persistent fence, plaintext
+  canary inspection and persistent non-destructive throttling pass. Physical memory erasure,
+  mobile app snapshots and real password-manager/auth/file-save UX are not proven.
+- V09: connection/page reload and full persistent-browser-process restart pass in all engines.
+- V10: injected browser-transaction failures pass in all three engines. Chromium also passes
+  real pre-enrolment CDP origin quota rejection; Firefox/WebKit genuine pressure remains pending.
+- V11: persistence/estimate query primitive exists; real mobile eviction/clearing/recovery is
+  still a device/Phase 06 gate, not completed by the IDB tests.
+- V12/V13/V14: structural upgrade, unknown payload schema refusal, header-swap abort, interrupted
+  rotation, source retention on quota failure, corrupted target refusal and recovery-kit resumption
+  pass. Future payload adapters, large-history profiling and final backup restore remain pending.
+- V15: exact local minified worker/WASM passes restricted CSP in actual engines, no CDN or broad
+  unsafe-eval. Final product/Google CSP and feature-text XSS rendering are later UI/deployment tests.
+
+Browser final results: Chromium159.0.8154.6 25 passed; Firefox159.0 24 passed; WebKit27.2 24 passed,
+zero failures. Chromium-only quota override is explicitly not applicable in the other two, not
+counted as passed. Known antivirus injection was isolated with off-origin request blocking; no
+security-tool setting changed. All 133 Python/PostgreSQL and 49 frontend regressions pass.
+
+No D-series independent domain or S-series synchronisation completion is claimed. Physical phones
+and installed-PWA evidence remain absent. Current UI stays blank; original visual assets unchanged.
