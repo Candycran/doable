@@ -40,7 +40,11 @@ async function seed(page) {
   });
 }
 async function weeks(page, from, to) {
-  return page.evaluate(async ({ from, to }) => {
+  let result;
+  for (let current = from; current <= to; current++) {
+    // A real user interacts between weeks; do not disable the production inactivity policy.
+    await page.mouse.click(1, 1);
+    result = await page.evaluate(async ({ from, to }) => {
     for (let week = from; week <= to; week++) {
       at(day(week));
       await execute({ type: "week.confirm", cycle_id: s.cycle, week, payload: {} });
@@ -76,7 +80,9 @@ async function weeks(page, from, to) {
       await execute({ type: "journal.save", kind: "review", cycle_id: s.cycle, week, entity_id: crypto.randomUUID(), expected_revision: 0, payload: { data: { wins: "Synthetic weekly review", confidence: 3 } } });
     }
     return { score: await q.scores(s.cycle), state: s, vaultId: v.vaultId, recordCount: (await q.records()).length, auditCount: (await q.history()).length, pendingCount: (await q.pending()).length };
-  }, { from, to });
+    }, { from: current, to: current });
+  }
+  return result;
 }
 
 test("D01-D08 complete 12-week offline lifecycle with actual browser process restart", async ({ launcher, origin, output, name, restrictNetwork, assert }) => {
@@ -154,8 +160,7 @@ test("D02-D05 lifecycle restrictions, revisions, uniqueness and immutable late s
     await mustReject(() => execute({ ...journal, expected_revision: 1 }), "REASON_REQUIRED");
     const corrected = await execute({ ...journal, expected_revision: 1, payload: { data: { note: "Synthetic correction" }, reason: "Synthetic correction reason" } });
     await execute({ type: "habit.archive", entity_id: s.daily, expected_revision: 1, payload: { reason: "Synthetic habit archive" } });
-    await execute({ type: "habit.edit", entity_id: s.daily, expected_revision: 2, payload: { title: "Synthetic archived description correction" } });
-    if (!(await row(s.daily)).data.archived_at) throw Error("Description edit restored habit");
+    await mustReject(() => execute({ type: "habit.edit", entity_id: s.daily, expected_revision: 2, payload: { title: "Synthetic archived description correction" } }), "ARCHIVED");
     if ((await q.week(s.cycle, 1)).occurrences.find(r => r.id === o.id).data.title !== o.data.title) throw Error("Historical title changed");
     return { saved, replay, corrected, j, history: await q.history(j.entity_id), aliases: await q.aliases() };
   });

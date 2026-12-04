@@ -104,9 +104,13 @@ def changed(db, row, cycle_id, reason):
 
 
 def finish(db, row=None):
+    from app.sync_publication import finish as publish_finish
+
     try:
-        db.commit()
+        publish_finish(db)
     except IntegrityError:
+        if db.info.get("sync_dispatch"):
+            raise
         db.rollback()
         fail("Conflicting identifier, relationship or domain constraint")
     return encoded(row) if row is not None else None
@@ -152,7 +156,7 @@ def create_goal(db, cycle, data):
 
 def prospective(db, cycle, effective_week):
     start = cycle.start_date + timedelta(days=(effective_week - 1) * 7)
-    if cycle.status != "draft" and start <= today(cycle):
+    if cycle.status != "draft" and start <= today(cycle) and not db.info.get("late_declaration"):
         fail("Schedule changes begin at a future cycle-week boundary")
     if cycle.status == "review":
         fail("Cycle is in review")
@@ -299,7 +303,7 @@ def confirm_week(db, cycle, number, payload):
     if cycle.status not in {"draft", "active"}:
         fail("Only draft or active cycles can confirm weeks")
     first = cycle.start_date + timedelta(days=(number - 1) * 7)
-    if first < today(cycle):
+    if first < today(cycle) and not db.info.get("late_declaration"):
         fail("A plan must be confirmed before or on its first day")
     week = Week(
         id=uuid.uuid5(NAMESPACE, f"{cycle.id}:week:{number}"),

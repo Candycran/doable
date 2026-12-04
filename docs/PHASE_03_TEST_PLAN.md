@@ -1,5 +1,8 @@
 # Phase 03 test plan and Phase 03A evidence
 
+Current status: B.1/B.2 approved; B.3 implementation and its executed evidence are recorded in the
+addendum below and PHASE_03B3_REPORT.md. Earlier status paragraphs describe their historical gates.
+
 Status: architecture review, completed 29 November 2026. This document separates **executed 03A
 checks** from **required, unimplemented 03B tests**. No vault, sync endpoint, product screen or
 service worker is implemented by the feasibility harness. Companion contracts:
@@ -295,3 +298,61 @@ plus 3 focused hash/lock race checks, and 73 B.1 browser regression scenarios pa
 archived-habit lifecycle focused rerun passed in all three engines and is not counted twice.
 Two Chromium-specific quota cases remain explicitly not applicable on Firefox/WebKit. Foundation
 integrity, lint/format, Expo build/compatibility, dependency audits and staged/history scans pass.
+
+## Phase 03B.3 test mapping, 3 December 2026
+
+The B.3 report gives final complete-run commands/counts and failures corrected. Tests use actual
+PostgreSQL 18.7, independent database connections for controlled commit-order barriers, and actual
+Chromium/Firefox/WebKit IndexedDB/Web Crypto. Browser transport connects to Python FastAPI and
+PostgreSQL. Synthetic Google certificates replace only public-certificate retrieval. Test fixture
+setup can use the direct HTTP API; that is distinct from browser upload/pull and local persistence.
+
+| Plan case | Executable B.3 evidence |
+| --- | --- |
+| S01 | test_sync enrolment secret/session/Origin/CSRF; test_sync_security recent authentication, restored provenance; test_sync_edges owner/device boundaries |
+| S02 | Snapshot cut precedes later direct write; device-bound page tokens; real-browser corrupt multi-page snapshot fails without activation; retry activates complete data |
+| S03 | test_sync_ordering independent connections/barriers, both commit and rollback; pending writer cannot overtake owner lock; uncommitted counter invisible |
+| S04 | Failure after dispatch, publication or receipt rolls back domain/audit/feed/watermark; publication hook rejects unreported ORM writes; immutable runtime permissions |
+| S05 | Original terminal receipts replay exactly; changed body under same UUID rejected; restored transport uses authorised original receipt; D07 activity score unchanged |
+| S06 | Real server commit/response loss, full browser-process restart and receipt recovery; injected IDB quota ACK rollback; interrupted copied-cycle receipt pages |
+| S07 | Multi-page snapshot/group digest/count/ordinal validation and complete activation; large-copy interruption preserves applied cursor; ACK is not a cursor |
+| S08 | Missing/rejected parent and cycle handling; local aliases, imported canonical edits, 205 accepted predecessors, 350 encrypted queued intents, 1000-node pure scheduling test |
+| S09 | Retained base/local/server conflict, explicit keep-local and keep-server, original receipts and blocked children retained; cross-device journal conflict/alias resolution |
+| S10 | Existing Phase 02 domain/PG constraints rerun through shared dispatch; cross-device journal uniqueness; invalid copy identifiers/parts rollback; broader combined cross-device limits remain B.4 |
+| S11 | Real upload A paused after acceptance while local B commits; A ACK/pull retains B; B later uploads against exact A receipt revision |
+| S12 | Actual server session expiry/resumption and revocation; browser injected 401 and actual revocation retain local access; locking after server acceptance prevents stale local ACK |
+| S13 | 16 KiB request, schema/dependency bounds, rate accounting before any batch commit; exact 8 MiB PostgreSQL group and one-byte-over rollback; real browser Retry-After/no immediate retry |
+| S14 | Injected network response loss and HTTP 429/401, actual 503 rollback, immutable rejected receipts, schema mismatch refusal; encrypted retry/recovery state |
+| S15 | Two actual browser tabs elect one Web Locks leader and hand off; simultaneous PostgreSQL writers use database locks; isolated 350-intent encrypted queue preserves digests |
+| S16 | Existing archive restrictions plus stale-epoch resnapshot response; local inactive staging retains prior data. Combined epoch replacement with long pending subtrees remains B.4 |
+| S17 | Explicit adoption on another enrolled device, including formerly unbound intents; original receipts survive source-device revocation. Final encrypted backup packaging/restore UI remains Phase 06 |
+| S18 | Populated 0003->0004->0003->0004 migration preserves Phase 02 revisions/records; schema metadata/index/FK checks and runtime-role permissions |
+| D07 | Actual network-disabled local creation, definition dependencies, confirmation, activity/correction and reflection; real re-enrolment/adoption/reconnection with canonical aliases and unchanged 1/7 score |
+
+Quota hooks and injected HTTP faults are fault-injection tests over real persistence/transport, not
+claims of physical storage pressure or real Google account expiry. PostgreSQL session-expiry tests
+are separate. Pure Vitest transport/scheduler tests use stubs and make no browser-persistence claim.
+The 350-intent browser queue is an isolated synthetic lower-layer fixture, not 350 complete domain
+commands uploaded; the 205-command predecessor chain is actual server execution. Record these
+distinctions when citing coverage.
+
+### Remaining combined B.4 and release tests
+
+- Combine the full 12-week B.2 scenario with multi-device sync, all daily/reflection/outcome kinds,
+  competing sixth goals/active cycles, different confirmed plans, archived parents and descendants.
+  B.3 separately verifies the existing domain regressions and targeted real D07 path.
+- Expand long-running reconnect/crash/election/reauthentication interleavings, retry budgets over
+  multiple clock windows, explicit per-child supersession and resnapshot with unresolved subtrees.
+- Profile actual maximum 8 MiB client groups and 64 MiB snapshots, retained staging growth, peak
+  browser memory and long-history command cost. The exact 8 MiB server boundary is tested; it does
+  not prove acceptable phone memory/latency or maximum-size browser performance.
+- Physically test Android Chrome/iOS Safari, low-memory suspension, persistent storage/eviction,
+  genuine Firefox/WebKit quota pressure, password-manager/Google/recovery-kit interactions and the
+  owner-confirmed minimum phones. Desktop WebKit is not proof of iOS Safari compatibility.
+- Phase 06 owns packaged encrypted backup/restore, credential exclusion, offline cold launch,
+  service-worker caching/updates and installation. Production TLS/Google/deployment security,
+  database and backup encryption, retention/access and spend controls remain release gates.
+
+All V-series vault and D-series local domain regression suites must be rerun after final source
+corrections. Original 54 views/assets/hash manifests and all approved visual constraints remain
+protected. No screenshot or phone-viewport UI implementation is claimed by this logic-only phase.

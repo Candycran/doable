@@ -152,3 +152,12 @@ Every mutation atomically includes records, history, outbox, necessary aliases a
 The original B.1 `saveRecord` synthetic primitive remains compatible; it is not the B.2 domain entry.
 Snapshots/indexes are transient and lock-cleared; downstream UI must also discard returned values.
 Failed transactions retain previously committed packets; nonce reservations remain consumed.
+
+## Phase 03B.3 integration
+
+The sync coordinator uses this unchanged transaction interface for encrypted credentials, page
+staging, activation/cursors, receipts, aliases and conflicts. It adds no plaintext stores or indexes.
+Network calls stay outside vault transactions. Received pages are invisible until a complete,
+validated generation is atomically activated; acknowledgements do not advance the applied cursor.
+See [sync/README.md](../sync/README.md). Old generations remain intact, including abandoned staging.
+The vault implementation, KDF profiles, crypto worker and nonce-reservation sequence are unchanged.

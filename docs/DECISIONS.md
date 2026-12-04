@@ -196,3 +196,51 @@ will use a dedicated development branch.
   domain browser checks and all 73 B.1 browser regressions pass. Source/format/build/dependency,
   protected-reference and repository/history checks pass. Repository remains public as authorised;
   checkpoint only on phase-03-offline-sync. Await owner approval before B.3.
+
+## Phase 03B.3 implementation, 3 December 2026
+
+- D03B-22: Owner approved B.2 c08ce06 and authorised B.3 only. Initial working tree was clean;
+  local/tracking/live development HEAD matched c08ce069bc4a51f8a79c1c38b71726e797c31d97;
+  local/tracking/live main remained 797b72a5c389ddf6bbfb9676897d28599d513657. Approved 03A/B.1
+  ancestors retained. Continue the public development branch; no main merge or B.4 completion claim.
+- D03B-23: Add explicit non-destructive migration 0004 and twelve owned sync tables. Serialize every
+  authoritative domain transaction with its owner row; direct Phase 01/02 writes also publish.
+  Runtime session hooks reject unpublished ORM commits/bulk domain changes. Rate accounting ends
+  before domain publication. Immutable receipts, submissions, aliases and feed evidence remain
+  account-lifetime records. Temporary download jobs alone have bounded expiry/cleanup.
+- D03B-24: Implement device credential/session binding, explicit unbound/restored adoption and recent
+  reauthentication. Preserve original intent provenance and hashes. Server receives readable intents
+  and domain values; local encryption is not E2EE. Production DB/backup encryption and retention
+  remain deployment requirements. Device revocation cannot remotely erase an offline vault.
+- D03B-25: Encrypt staged download pages, then atomically activate a complete validated generation
+  and cursor. Receipt groups can update shadow state without advancing the pull cursor. Preserve
+  newer local overlays, all rejected/conflicting intent evidence, and unresolved children. Leave old
+  local generations intact; no destructive cleanup or final backup interface in this phase.
+- D03B-26: Replace future vault-wide dependency heads with genuine entity/lifecycle dependencies and
+  bounded immutable dependency-join trees. Existing B.2 edges/UUIDs/digests remain unchanged; only
+  explicit reviewed new-UUID supersession can remove conservative dependencies from future work.
+- D03B-27: New weekly confirmation hashes use decimal-canonical-v1; old intent hashing remains
+  supported. Correct local archived-habit editing to reject all changes, matching the pre-existing
+  Phase 02 database guard. Original 46 golden calculation fixtures and protected references unchanged.
+- D03B-28: Late work without required evidence remains nonterminal awaiting declaration. Linked new
+  supplemental evidence can precede acceptance of the exact original. Terminal receipts never change;
+  later acceptance needs explicit new-UUID supersession. Client clock claims and actual server receive
+  time are distinct. No denominator rewriting or automatic destructive conflict handling.
+- D03B-29: Pre-feed confirmed commitments are published as an explicit initial baseline; retain all
+  historical audits/scores rather than inventing missing original/additive feed classification. New
+  additions retain separate membership. Exact copy manifests assemble and publish atomically.
+- D03B-30: Full evidence, corrections and limitations are recorded in PHASE_03B3_REPORT.md. B.4 still
+  owns the combined acceptance matrix. Physical Android/iOS, minimum hardware, maximum-size memory,
+  cold offline launch/installation, production security and final backup/recovery remain open gates.
+
+### B.3 verification corrections, 4 December 2026
+
+- D03B-31: Audit patched existing tooling overrides to cross-spawn 7.1.2 and minimatch 11.0.10;
+  Expo compatibility required exact Expo 58.1.1 / Router 58.0.34 patches and compatible transitive
+  lock updates. The mandated application stack, Dexie/hash-wasm and Python lock remain unchanged.
+- D03B-32: WebKit profiling justified one authenticated encrypted packet per bounded sync page,
+  retaining earlier single-event staging compatibility. Preserve count/ordinal/digest validation,
+  owner/epoch fencing and atomic activation; no vault/worker/nonce algorithm changes or old-data purge.
+- D03B-33: Test workloads now include real browser interactions between simulated weeks and fresh
+  synthetic signed-owner authentication before recent-auth-only actions. Keep production inactivity
+  and recent-login policies unchanged; record earlier failures and final reruns honestly.

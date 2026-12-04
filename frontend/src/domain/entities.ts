@@ -44,7 +44,7 @@ export type Types = {
 export type Kind = keyof Types;
 export type Entity<K extends Kind = Kind> = {
   id: string; kind: K; data: Types[K]; local_revision: number;
-  server_revision: null; last_operation: string; created_at: string; updated_at: string;
+  server_revision: number | null; last_operation: string | null; created_at: string; updated_at: string;
 };
 export type AnyEntity = { [K in Kind]: Entity<K> }[Kind];
 export type CommandEnvelope = {

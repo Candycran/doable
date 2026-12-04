@@ -181,3 +181,52 @@ def test_checkpoint_upgrade_preserves_execution_rows(migration_engine):
         )
         command.upgrade(config, "head")
         assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []
+
+
+def test_populated_phase02_sync_baseline_preserves_revisions_and_sessions(migration_engine):
+    from app.sync_models import OwnerState
+
+    owner, vision = uuid.uuid4(), uuid.uuid4()
+    config = Config(str(BACKEND / "alembic.ini"))
+    with migration_engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.downgrade(config, "base")
+        command.upgrade(config, "0003")
+        connection.execute(
+            User.__table__.insert().values(
+                id=owner,
+                issuer="https://accounts.google.com",
+                subject="synthetic-sync-migration-owner",
+            )
+        )
+        connection.execute(
+            Vision.__table__.insert().values(
+                id=vision,
+                owner_id=owner,
+                vision="Synthetic preserved vision",
+                annual_direction="",
+                reason="",
+                revision=7,
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO auth_sessions(token_hash,user_id,expires_at) "
+                "VALUES (:token,:owner,now()+interval '1 hour')"
+            ),
+            {"token": uuid.uuid4().hex + uuid.uuid4().hex, "owner": owner},
+        )
+        command.upgrade(config, "head")
+        assert connection.scalar(select(Vision.revision).where(Vision.id == vision)) == 7
+        assert (
+            connection.scalar(select(OwnerState.committed_seq).where(OwnerState.owner_id == owner))
+            == 0
+        )
+        assert connection.execute(text("SELECT device_id,revoked_at FROM auth_sessions")).one() == (
+            None,
+            None,
+        )
+        assert compare_metadata(MigrationContext.configure(connection), Base.metadata) == []
+        command.downgrade(config, "0003")
+        assert connection.scalar(select(Vision.revision).where(Vision.id == vision)) == 7
+        command.upgrade(config, "head")

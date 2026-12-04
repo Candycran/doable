@@ -1,5 +1,9 @@
 # Proposed Phase 03 synchronisation protocol v1
 
+**Implementation status, 3 December 2026:** B.3 implements the v1 services described in the
+implementation addendum below. The original design text is retained as the approval baseline;
+the addendum records concrete names, bounds and compatibility decisions. B.4 is a separate gate.
+
 **Design only; no endpoints or migrations implemented in Phase 03A.** Prepared 28 November 2026.
 This extends, rather than replaces, Phase 01 owner authentication and Phase 02 domain rules.
 The offline architecture and vault design define local encryption; sync receives server-readable
@@ -404,3 +408,161 @@ network transport. The concrete local contract is in `frontend/src/domain/README
 All existing owner verification, session binding, CSRF, cursor transaction ordering, durable receipts,
 conflict preservation and bounded batch requirements still apply. These additions have only local
 preparation tests in B.2. No server acceptance or reconciliation is simulated as a successful sync.
+
+## Phase 03B.3 implementation addendum, 3 December 2026
+
+### Schema and transaction ownership
+
+New explicit Alembic revision **0004**, following unchanged 0001-0003, creates:
+
+| Actual table | Purpose and important constraints |
+| --- | --- |
+| `sync_owner_state` | Owner PK/FK, random epoch, safe-integer committed counter, protocol 1 |
+| `sync_devices` | Owner-scoped device UUID, HMAC of independent 256-bit credential, version 1, revocation time |
+| `sync_submissions` | Immutable `(owner, operation)` key, actual transport device, exact original intent/digest, server receive time |
+| `sync_receipts` | Immutable terminal status/result, composite FK to submission; retained for account lifetime |
+| `sync_change_groups` | `(owner, epoch, seq)` PK, optional submission/device FKs, count/bytes/digest |
+| `sync_change_events` | Ordered indexed JSON after-images, composite group FK |
+| `sync_aliases` | Immutable owner/device/local mapping, creation-submission FK, vision/journal types only |
+| `sync_conflicts` | Unique owner/submission conflict, preserved base/local/server/dependencies, resolution-submission FK |
+| `sync_resolutions` | Immutable reviewed action/reason/evidence, original/new submission FKs, actor-device FK |
+| `sync_adoptions` | Immutable receiving-device/operation/digest record; unbound vs restored source constraints |
+| `sync_bootstraps` | Owner/device snapshot, epoch/cut/count/bytes/digest, one-hour expiry |
+| `sync_bootstrap_items` | Immutable ordinal/after-image rows belonging to one snapshot |
+
+`auth_sessions.device_id` has an owner/device composite FK. Migration seeds existing owners at a
+new epoch/counter zero; their existing data arrives in the initial snapshot, not invented historical
+change events. Populated migration and downgrade/upgrade tests preserve Phase 02 domain data.
+Downgrade is a test/maintenance action, not a supported production rollback after clients use sync.
+
+The runtime uses `PublicationSession`. Every direct domain writer and sync dispatcher enters the
+same owner-row lock before domain locks, collects domain/audit/vision-history changes and publishes
+before committing. Hooks reject unpublished ORM commits, bulk domain writes and domain hard deletes.
+Rate-limit/authentication accounting commits before this unit of work. A failed dispatched operation
+rolls back its savepoint before recording its retained rejection/conflict; a failed root transaction
+has no accepted receipt or published group. PostgreSQL owner-row counters, not sequences/timestamps,
+serialize commit order. A crashed/rolled-back writer does not advance the visible counter.
+
+Approved existing migrations and domain uniqueness/archive guards are unchanged. New publication
+also rejects cross-kind UUID collisions because the local domain namespace is global. Runtime DML
+cannot update/delete immutable receipts/feed/submission/adoption/alias/resolution evidence. Only
+expired temporary bootstrap items can be deleted, enforced by a trigger as well as runtime code.
+
+Full submitted intents are retained server-side to enforce immutable retry identity, late evidence,
+manifest assembly and reviewed supersession. This is personal data under the existing owner model;
+it must be covered by production storage encryption, backups, access and retention review. It is not
+an application log and is not encrypted end-to-end. No device bearer secret is stored there.
+
+### Implemented HTTP contracts
+
+All paths below start with `/api/v1/sync`. Session owner checks apply throughout; unsafe requests
+also require exact Origin and session CSRF. Device headers additionally apply after enrolment.
+Errors never echo submitted values. Requests remain limited to 16 KiB, including framing.
+
+| Method/path | Request and result |
+| --- | --- |
+| `POST /devices` | Empty object; recent owner login (five minutes), register/bind device, return credential once |
+| `POST /devices/resume` | Empty object plus existing credential; recent new session binds to that device |
+| `POST /devices/{id}/revoke` | Empty object; recent login, revoke owned device and its sessions; `offline_erasure: false` |
+| `GET /status` | Protocol/schema 1, owner/device/epoch and informational committed watermark |
+| `POST /adoptions` | Reason plus 1-20 operation UUID/digest/provenance/source entries; explicit audited association |
+| `POST /bootstrap` | Empty object; immutable snapshot descriptor, cut cursor and page token |
+| `GET /bootstrap/page?page_token=...` | Snapshot ID, start ordinal, bounded items and next-page token |
+| `POST /bootstrap/{id}/cancel` | Expire this device's temporary snapshot job, never erase local data or receipts |
+| `POST /push` | `protocol_version: 1`, 1-20 original immutable intents; individually committed receipts |
+| `POST /receipts/query` | 1-20 operation IDs; authorised original terminal receipt or unknown/pending status |
+| `GET /receipts/{id}/events` | Accepted operation's complete group over bounded pages; all IDs/revisions, no applied cursor |
+| `GET /pull?applied_cursor=...` | Next ordered group; continuation token for pages; completed cursor only on final page |
+| `GET /conflicts/{id}` | Authorised preserved versions and resolution reference |
+| `POST /conflicts/{id}/resolve` | New immutable resolution intent plus matching reviewed revision/action/reason/child policy |
+| `POST /operations/supersede` | New immutable supersession intent plus matching original/reason/child policy |
+
+Resolution/supersession intents may also travel through ordinary push. Wrapper fields must exactly
+match the immutable envelope. Enrolment/adoption never retroactively inserts a device ID into a
+B.2 intent. A null origin already submitted on a different transport device requires restored
+provenance referencing that original device, not a new unbound claim. Device credentials alone,
+IDs alone, another device's snapshot/cursor, or receipt UUID knowledge do not grant access.
+
+Default per-minute limits remain 60 new mutations, with sync request budgets of 30/device and
+120/owner. Configurable test ceilings are bounded. Every new attempted mutation is charged before
+domain work; identical terminal replay avoids another mutation charge but consumes request budget.
+Batches are not all-or-nothing: each operation commits independently and returns its stable receipt.
+The coordinator currently sends one intent per request, never exceeding the 20-op/16-KiB boundary.
+
+Bounds: 12 KiB canonical intent; 20 direct dependency references; 100 unresolved traversal nodes;
+accepted ancestors terminate traversal; 30 entries/manifest part, four parts and 100 selected habits;
+64 KiB/event; 5,000 events and 8 MiB/group; 64 MiB/snapshot; 64 events and 256 KiB/response page.
+The submission JSONB storage constraint is 24 KiB because PostgreSQL's textual JSONB adds spaces;
+this does not widen the canonical intent or HTTP limits. Oversize data is rejected, never truncated.
+
+Temporary snapshots have a one-hour TTL and at most three live jobs per owner. After a download
+attempt the coordinator best-effort expires its job. The next bootstrap purges only expired server
+staging. Immutable account-lifetime receipts/feed evidence and all local generations remain intact.
+
+### Receipts, projection and cursor application
+
+A terminal receipt contains `operation_id`, canonical `digest`, status and result. Results include
+the separate `server_received_at`, primary identity/revision mapping when applicable, and optional
+group `{epoch, seq, count, digest}`. Paginated group after-images contain every affected entity,
+including copy definitions, confirmed occurrences, audits and canonical aliases. An accepted
+manifest part/dependency join is metadata-only and has no domain group/primary record.
+
+The client stages encrypted pages and verifies count, order, digest, schemas, owner binding and
+record relationships. Activation and the applied cursor commit atomically. ACKs can activate a
+server shadow but cannot advance the pull cursor. A new local edit B remains overlaid when A's
+receipt or older feed group arrives. Subsequent B uses A's exact accepted revision, not a later
+server revision guessed from a watermark. Conflict/rejection receipts preserve local versions.
+
+The final B.3 storage representation uses one authenticated packet per page, with at most 248 KiB
+of event JSON and metadata headroom inside the existing 256 KiB packet limit. Earlier isolated
+single-event staging is readable. This reduces WebKit worker/decryption overhead without changing
+the vault crypto, nonce reservations, cursor rules or retained generations.
+
+Archive after-images are the implemented tombstone-equivalent lifecycle marker; physical domain
+deletion is still prohibited. A real deletion/tombstone policy remains a future reviewed change.
+For pre-feed confirmed weeks, snapshot publication marks all existing commitments as an initial
+confirmed baseline: original-versus-additive classification cannot be reconstructed retroactively
+from missing feed events. All commitments, scores and historical audit records are retained. Future
+additions carry distinct IDs and never reduce that baseline denominator.
+
+### Dependencies, declarations and explicit resolution
+
+New commands omit the conservative vault-wide head but retain real predecessor, parent and lifecycle
+dependencies. Immutable `dependency.join` nodes form a bounded fan-in tree, including all inputs
+without truncation. Old B.2 bodies/edges remain unchanged. A reviewed replacement with a new UUID,
+current revision and genuine dependencies can explicitly supersede an unaccepted legacy operation;
+an accepted operation cannot be superseded into duplicate credit. Blocked children stay intact.
+
+New weekly-plan proposal hashes use `decimal-canonical-v1`, normalising equivalent decimal strings
+before hashing. Old intents still use their original proposal profile, including original accepted
+schedule target spelling. UUIDv5 namespaces/naming and the 46 calculation fixtures are unchanged.
+
+Past planning without adequate late evidence returns nonterminal `awaiting_declaration`. A new
+`late.declare` references the exact original UUID/digest and explicit reason; retrying the unchanged
+original can then undergo authoritative validation. A terminal rejection remains immutable, so later
+acceptance requires reviewed supersession under a new UUID. Server receipt time and untrusted client
+time stay separate; no claim of proof of offline entry time, historical rewriting or denominator loss.
+
+Conflict resolution preserves base/local/server/dependencies and original terminal receipts.
+`keep_local` validates the replacement against the observed current revision; `keep_server` and
+`retain_draft` explicitly supersede the local intent while retaining evidence and blocked children.
+Canonical aliases are recorded when a reviewed journal resolution selects an existing server record.
+A race during resolution creates a new conflict. No automatic child reassignment, union of confirmed
+plans, deletion of rejected work, archive resurrection or last-write-wins is performed.
+
+### Coordinator and verification boundary
+
+One Web Locks leader per vault; foreground/reconnection/manual passes only, at most 100 uploads and
+100 groups per pass. Exponential full jitter starts at one second, caps at sixty seconds, with a
+100 ms minimum and honoured Retry-After (bounded to a day). Retry state is encrypted. Session/device
+failure preserves local access; a stale epoch returns `resnapshot_required`. Unsupported schema
+data fails validation without activation. The caller must present compatibility/recovery choices.
+
+Locking aborts client requests and increments the local epoch. A server request already received may
+still commit; the next unlock queries its original receipt. Replacing a revoked device credential in
+an existing vault is not automatic: fresh-device enrolment/adoption primitives are implemented,
+while the final restore/recovery interface and credential-free backup packaging remain Phase 06.
+
+See [PHASE_03B3_REPORT.md](PHASE_03B3_REPORT.md), [PHASE_03_TEST_PLAN.md](PHASE_03_TEST_PLAN.md) and
+the [client integration guide](../frontend/src/sync/README.md) for actual evidence and remaining B.4/
+physical-device gates. No product screens, service worker, hosting or production credentials added.

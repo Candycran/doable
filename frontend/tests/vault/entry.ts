@@ -7,10 +7,14 @@ import { CryptoWorker } from "../../src/vault/worker-client";
 import * as format from "../../src/vault/format";
 import { LocalDomain } from "../../src/domain/commands";
 import { LocalQueries } from "../../src/domain/queries";
-import { canonical, digest } from "../../src/domain/contracts";
+import { canonical, digest, orderPending } from "../../src/domain/contracts";
+import { SyncCoordinator } from "../../src/sync/coordinator";
+import { SyncStorage } from "../../src/sync/storage";
+import { SyncTransport, sessionCsrf } from "../../src/sync/transport";
 Object.assign(window, {
   vaultTest: { Vault, VaultDB, Dexie, reserveNonces, CryptoWorker, capabilities, argon2id, ...format },
-  domainTest: { LocalDomain, LocalQueries, canonical, digest },
+  domainTest: { LocalDomain, LocalQueries, canonical, digest, orderPending },
+  syncTest: { SyncCoordinator, SyncStorage, SyncTransport, sessionCsrf },
   violations: []
 });
 document.addEventListener("securitypolicyviolation", event => {

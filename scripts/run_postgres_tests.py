@@ -7,6 +7,7 @@ Generated passwords stay in memory (and an ignored initdb password file briefly)
 
 import argparse
 import os
+import re
 import secrets
 import socket
 import subprocess
@@ -156,6 +157,28 @@ def main():
                         sql.Identifier(name)
                     )
                 )
+            for name in ["sync_devices", "sync_owner_state", "sync_conflicts", "sync_bootstraps"]:
+                db.execute(
+                    sql.SQL("GRANT SELECT, INSERT, UPDATE ON {} TO doable_test_app").format(
+                        sql.Identifier(name)
+                    )
+                )
+            for name in [
+                "sync_submissions",
+                "sync_receipts",
+                "sync_change_groups",
+                "sync_change_events",
+                "sync_aliases",
+                "sync_resolutions",
+                "sync_adoptions",
+                "sync_bootstrap_items",
+            ]:
+                db.execute(
+                    sql.SQL("GRANT SELECT, INSERT ON {} TO doable_test_app").format(
+                        sql.Identifier(name)
+                    )
+                )
+            db.execute("GRANT DELETE ON sync_bootstraps,sync_bootstrap_items TO doable_test_app")
         environment.pop("DOABLE_DATABASE_URL", None)
         environment.update(
             {
@@ -192,6 +215,8 @@ def main():
             .replace(admin_password, "[redacted]")
             .replace(app_password, "[redacted]")
         )
+        # Pytest can abbreviate fixture representations before the full-password replacement.
+        output = re.sub(r"postgresql\+psycopg://[^\s'\"]+", "[redacted database URL]", output)
         print(output, flush=True)
         (folder / "pytest.log").write_text(output, encoding="utf-8")
         return result.returncode

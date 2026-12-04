@@ -4,12 +4,13 @@ import { AnyEntity, Entity } from "./entities";
 import { DomainState, proposals } from "./planning";
 import { orderPending, Pending } from "./contracts";
 import { date, decimal } from "./validation";
+import { DOMAIN_PURPOSES, domainRecords, activeEvents } from "./server-state";
 
 export class LocalQueries {
   constructor(private vault: Vault, private clock: () => string = () => new Date().toISOString()) { }
   private async snapshot<T>(query: (s: DomainState) => T | Promise<T>) {
-    return this.vault.transact(["records"], async rows => {
-      const s = new DomainState(rows.map(r => r.value as AnyEntity)); const detach = this.vault.onLock(() => s.clear());
+    return this.vault.transact(DOMAIN_PURPOSES, async rows => {
+      const s = new DomainState(domainRecords(rows)); const detach = this.vault.onLock(() => s.clear());
       try { return { writes: [], result: await query(s) }; } finally { s.clear(); detach(); }
     }, true);
   }
@@ -105,8 +106,8 @@ export class LocalQueries {
     });
   }
   async history(entityId?: string) {
-    return this.vault.transact(["history"], async rows => ({
-      writes: [], result: rows.map(r => r.value as Record<string, unknown>)
+    return this.vault.transact([...DOMAIN_PURPOSES, "history"], async rows => ({
+      writes: [], result: [...rows.filter(r => r.purpose === "history").map(r => r.value as Record<string, unknown>), ...activeEvents(rows).filter(e => ["history", "vision_history", "sync_evidence", "resolution_history"].includes(e.event.kind)).map(e => e.event.data)]
         .filter(v => !entityId || v.entity_id === entityId)
     }), true);
   }

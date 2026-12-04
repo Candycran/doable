@@ -131,3 +131,18 @@ The implementation decrypts snapshots per command/query. This makes concurrency 
 but costs time proportional to local history. Large archives/physical phones require profiling before
 release; do not infer phone responsiveness from desktop engines. Offline launching/installation and
 packaged encrypted backup remain Phase 06; local at-rest encryption is not end-to-end encryption.
+
+## Phase 03B.3 integration
+
+The preceding B.2-only status is historical. See [sync/README.md](../sync/README.md) for implemented
+transport and reconciliation. Commands/queries remain network-independent and use the same vault.
+They now project validated encrypted server generations, retain canonical IDs on imported records,
+use real accepted revisions and overlay newer pending local edits. Journals/visions created locally
+retain encrypted aliases; aliases are never fabricated from a presumed server acknowledgement.
+
+New commands depend on actual parents/predecessors and required lifecycle definitions, not the old
+vault-wide head. Immutable bounded dependency-join trees preserve large fan-in. Existing old intents
+are untouched and can only lose a conservative edge through explicit new-UUID supersession.
+New weekly confirmation intents specify `proposal_encoding: decimal-canonical-v1` to avoid SQL
+decimal-padding differences. The server still verifies the original B.2 digest profile for old intents.
+Archived habit edits are now refused, matching the existing Phase 02 PostgreSQL archive trigger.

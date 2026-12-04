@@ -1,5 +1,4 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import Session
 
 from app.config import Settings
 
@@ -16,4 +15,6 @@ def make_engine(settings: Settings):
 
 
 def session_for(engine):
-    return Session(engine, expire_on_commit=False)
+    from app.sync_publication import PublicationSession
+
+    return PublicationSession(engine, expire_on_commit=False)

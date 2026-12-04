@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     session_seconds: int = Field(default=28800, ge=900, le=86400)
     auth_rate_limit: int = Field(default=10, ge=1, le=60)
     mutation_rate_limit: int = Field(default=60, ge=1, le=300)
+    sync_device_rate_limit: int = Field(default=30, ge=1, le=300)
+    sync_owner_rate_limit: int = Field(default=120, ge=1, le=600)
 
     @model_validator(mode="after")
     def validate_security(self):

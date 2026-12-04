@@ -33,15 +33,34 @@ export async function digest(value: unknown) {
 }
 export type Intent = {
   protocol_version: 1; record_schema_version: 1; operation_id: string;
-  origin_device_id: null; enrolment_state: "unbound";
+  origin_device_id: string | null; enrolment_state: "unbound" | "bound";
   entity_type: string; entity_ref: { id: string; } | { local_ref: string; };
   operation_type: string; base_revision: number | null; base_from_operation: string | null;
   depends_on: string[]; client_recorded_at: string; local_date: string | null; payload: unknown;
 };
 export type Pending = {
-  intent: Intent; digest: string; state: "queued" | "blocked_dependency" | "awaiting_enrolment";
-  blocked_by: string[]; receipt: null;
+  intent: Intent; digest: string; state: "queued" | "blocked_dependency" | "awaiting_enrolment" | "awaiting_auth" | "in_flight" | "acknowledged" | "conflict" | "rejected" | "resolved_superseded" | "awaiting_declaration";
+  blocked_by: string[]; receipt: SyncReceipt | null;
 };
+export type SyncReceipt = {
+  operation_id: string; digest: string; status: "accepted" | "conflict" | "rejected" | "blocked" | "awaiting_declaration";
+  result: {
+    primary?: { id: string; local_id: string | null; kind: string; revision: number; } | null;
+    group?: { epoch: string; seq: number; count: number; digest: string; } | null;
+    blocked_by?: string[]; conflict_id?: string; code?: string; resolution?: string | null; server_received_at?: string;
+  };
+};
+export const SYNC_CREDENTIALS = "dbb503b3-1845-4871-8c46-bdf2be6ff031";
+export function validateReceipt(receipt: SyncReceipt) {
+  const id = (value: unknown) => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value);
+  check(receipt && id(receipt.operation_id) && /^[0-9a-f]{64}$/.test(receipt.digest) && ["accepted", "conflict", "rejected", "blocked", "awaiting_declaration"].includes(receipt.status) && receipt.result && typeof receipt.result === "object", "INVALID_SYNC_RECEIPT");
+  const { primary, group, blocked_by, conflict_id, server_received_at } = receipt.result;
+  if (primary) check(id(primary.id) && (primary.local_id === null || id(primary.local_id)) && Number.isSafeInteger(primary.revision) && primary.revision > 0, "INVALID_RECEIPT_MAPPING");
+  if (group) check(id(group.epoch) && Number.isSafeInteger(group.seq) && group.seq > 0 && group.seq < Number.MAX_SAFE_INTEGER && Number.isInteger(group.count) && group.count > 0 && group.count <= 5000 && /^[0-9a-f]{64}$/.test(group.digest), "INVALID_RECEIPT_GROUP");
+  if (blocked_by) check(Array.isArray(blocked_by) && blocked_by.length <= 100 && blocked_by.every(id), "INVALID_RECEIPT_DEPENDENCIES");
+  if (receipt.status === "conflict") check(id(conflict_id), "INVALID_CONFLICT_REFERENCE");
+  if (["accepted", "conflict", "rejected"].includes(receipt.status)) check(typeof server_received_at === "string" && Number.isFinite(Date.parse(server_received_at)), "MISSING_SERVER_RECEIPT_TIME");
+}
 export function orderPending(pending: Pending[]) {
   const byId = new Map(pending.map(p => [p.intent.operation_id, p]));
   check(byId.size === pending.length, "DUPLICATE_ID");
@@ -54,8 +73,9 @@ export function orderPending(pending: Pending[]) {
   }
   for (let i = 0; i < ready.length; i++) {
     const id = ready[i]!, p = byId.get(id)!;
-    const missing = p.intent.depends_on.filter(d => !byId.has(d) || done.get(d)!.blocked_by.length > 0);
-    const result: Pending = { ...p, state: missing.length ? "blocked_dependency" : "awaiting_enrolment", blocked_by: missing };
+    const missing = p.intent.depends_on.filter(d => !byId.has(d) || done.get(d)!.blocked_by.length > 0 || ["conflict", "rejected", "resolved_superseded", "awaiting_declaration"].includes(done.get(d)!.state));
+    const terminal = ["acknowledged", "conflict", "rejected", "resolved_superseded"].includes(p.state);
+    const result: Pending = terminal ? p : { ...p, state: missing.length ? "blocked_dependency" : p.state ?? "awaiting_enrolment", blocked_by: missing };
     ordered.push(result); done.set(id, result);
     for (const child of children.get(id) ?? []) { const left = indegree.get(child)! - 1; indegree.set(child, left); if (!left) ready.push(child); }
   }

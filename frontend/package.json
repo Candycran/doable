@@ -21,12 +21,12 @@
   },
   "dependencies": {
     "dexie": "4.4.7",
-    "expo": "58.1.0",
+    "expo": "58.1.1",
     "expo-asset": "58.0.21",
     "expo-constants": "58.0.16",
     "expo-font": "58.0.12",
     "expo-linking": "58.0.17",
-    "expo-router": "58.0.33",
+    "expo-router": "58.0.34",
     "hash-wasm": "4.13.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -45,8 +45,9 @@
     "vitest": "5.1.2"
   },
   "overrides": {
+    "cross-spawn": "7.1.2",
     "@expo/fingerprint": {
-      "minimatch": "11.0.1"
+      "minimatch": "11.0.10"
     }
   }
 }

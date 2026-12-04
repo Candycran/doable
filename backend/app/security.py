@@ -64,15 +64,19 @@ def verify_google(credential: str, settings: Settings) -> dict:
     return claims
 
 
-def rate_limit(db, settings: Settings, category: str, identifier: str, limit: int):
+def rate_limit(db, settings: Settings, category: str, identifier: str, limit: int, units: int = 1):
+    if not 0 <= units <= 20:
+        raise ValueError("Invalid rate accounting units")
+    if units == 0:
+        return
     current = now()
     cutoff = current - timedelta(seconds=60)
     key = digest(settings, "rate:" + category, identifier)
-    statement = insert(RateLimit).values(bucket_hash=key, window_start=current, count=1)
+    statement = insert(RateLimit).values(bucket_hash=key, window_start=current, count=units)
     statement = statement.on_conflict_do_update(
         index_elements=[RateLimit.bucket_hash],
         set_={
-            "count": case((RateLimit.window_start <= cutoff, 1), else_=RateLimit.count + 1),
+            "count": case((RateLimit.window_start <= cutoff, units), else_=RateLimit.count + units),
             "window_start": case(
                 (RateLimit.window_start <= cutoff, current), else_=RateLimit.window_start
             ),

@@ -1,16 +1,17 @@
 import { Vault, Write } from "../vault/vault";
 import { jsonBytes } from "../vault/format";
 import { boundaries, localDate } from "./calculations";
-import { canonical, check, digest, Intent, Pending, uuid5 } from "./contracts";
+import { canonical, check, digest, Intent, Pending, SYNC_CREDENTIALS, uuid5 } from "./contracts";
 import {
   ActivityData, ActivityInput, AnyEntity, Audit, Command, CycleData, CycleInput, Entity, GoalInput,
   CommandEnvelope, HabitInput, JournalData, Kind, OneOff, OutcomeInput, ScheduleInput, Types, VisionData
 } from "./entities";
 import { date, decimal, identifier, reason, SchemaName, validate } from "./validation";
 import { DomainState, proposals, within } from "./planning";
+import { DOMAIN_PURPOSES, domainRecords } from "./server-state";
 
 const HEAD = "dbb503b2-1845-4871-8c46-bdf2be6ff031";
-export type CommandResult = { entity_id: string; operation_id: string; local_revision: number; manifest?: unknown; };
+export type CommandResult = { entity_id: string; operation_id: string | null; local_revision: number; manifest?: unknown; };
 type Receipt = { request_digest: string; result: CommandResult; };
 type Change = { before: AnyEntity | null; after: AnyEntity; };
 
@@ -24,12 +25,12 @@ export class LocalDomain {
     if (cmd.expected_revision !== undefined) check(Number.isSafeInteger(cmd.expected_revision) && cmd.expected_revision >= 0, "INVALID_INPUT");
     if (cmd.week !== undefined) check(Number.isInteger(cmd.week) && cmd.week >= 1 && cmd.week <= 12, "INVALID_INPUT");
     if (cmd.day !== undefined) date(cmd.day);
-    return this.vault.transact(["records", "control", ...(cmd.type === "late.declare" ? ["outbox" as const] : [])], async view => {
+    return this.vault.transact(DOMAIN_PURPOSES, async view => {
       // Capture the vault epoch before the first asynchronous step, including canonical hashing.
       const requestDigest = await digest(cmd);
       const receipt = view.find(v => v.purpose === "control" && v.id === cmd.command_id)?.value as Receipt | undefined;
       if (receipt) { check(receipt.request_digest === requestDigest, "ID_REUSE"); return { writes: [], result: receipt.result }; }
-      const state = new DomainState(view.filter(v => v.purpose === "records").map(v => v.value as AnyEntity));
+      const state = new DomainState(domainRecords(view));
       let clearSensitive = () => state.clear();
       const detach = this.vault.onLock(() => clearSensitive());
       try {
@@ -49,8 +50,8 @@ export class LocalDomain {
         if (cmd.type === "cycle.start") check(payload && typeof payload === "object" && Object.keys(payload).length === 0, "INVALID_INPUT");
         const head = view.find(v => v.purpose === "control" && v.id === HEAD);
         const dependencies = new Set<string>();
-        if (head) dependencies.add((head.value as { operation_id: string; }).operation_id);
-        const remember = <K extends Kind>(row: Entity<K>) => { dependencies.add(row.last_operation); return row; };
+        // Existing B.2 intents retain their conservative head. New intents name actual dependencies.
+        const remember = <K extends Kind>(row: Entity<K>) => { if (row.last_operation) dependencies.add(row.last_operation); return row; };
         const get = <K extends Kind>(kind: K, id = cmd.entity_id!) => remember(state.get(kind, id));
         const cycle = (id = cmd.cycle_id!) => remember(state.cycle(id));
         const today = (c: CycleData) => localDate(at, c.timezone);
@@ -60,7 +61,7 @@ export class LocalDomain {
           check(create ? !before : before?.kind === kind, create ? "DUPLICATE_ID" : "NOT_FOUND");
           const after = {
             id, kind, data: structuredClone(data), local_revision: (before?.local_revision ?? 0) + 1,
-            server_revision: null, last_operation: cmd.command_id, created_at: before?.created_at ?? at, updated_at: at
+            server_revision: before?.server_revision ?? null, last_operation: cmd.command_id, created_at: before?.created_at ?? at, updated_at: at
           } as Entity<K>;
           changes.set(id, { before, after: after as AnyEntity }); state.records.set(id, after as AnyEntity); return after;
         };
@@ -124,6 +125,7 @@ export class LocalDomain {
             if (cmd.type === "cycle.start") {
               check(data.status === "draft" && today(data) <= data.end_date, "INVALID_STATE");
               check(state.all("goal").some(g => g.data.cycle_id === row.id && g.data.active), "GOAL_REQUIRED");
+              for (const definition of state.records.values()) if (["goal", "habit", "schedule"].includes(definition.kind) && "cycle_id" in definition.data && definition.data.cycle_id === row.id) remember(definition);
               check(!state.all("cycle").some(c => c.data.status === "active"), "ACTIVE_CYCLE_LIMIT"); data.status = "active";
             }
             if (cmd.type === "cycle.end") {
@@ -131,6 +133,7 @@ export class LocalDomain {
               check(data.status === "active", "INVALID_STATE"); data.status = "review"; data.end_reason = why;
             }
             if (cmd.type === "cycle.archive") {
+              for (const child of state.records.values()) if ("cycle_id" in child.data && child.data.cycle_id === row.id) remember(child);
               why = validate<{ reason: string; }>("ReasonInput", payload).reason;
               check(data.status === "draft" || data.status === "review", "INVALID_STATE"); data.status = "archived"; data.archived_at = at;
             }
@@ -148,6 +151,7 @@ export class LocalDomain {
           case "habit.create": primary = habitCreate(cycle(), payload as HabitInput); break;
           case "habit.edit": case "habit.archive": case "schedule.append": {
             const row = get("habit"), c = cycle(row.data.cycle_id); match(row);
+            check(!row.data.archived_at, "ARCHIVED");
             if (cmd.type === "habit.edit") primary = put("habit", row.id, { ...row.data, ...validate("HabitEdit", payload) }, false);
             else if (cmd.type === "habit.archive") {
               check(!row.data.archived_at, "ARCHIVED"); why = validate<{ reason: string; }>("ReasonInput", payload).reason;
@@ -170,9 +174,11 @@ export class LocalDomain {
               check(["draft", "active"].includes(c.data.status), "INVALID_STATE");
               if (b.week_start < today(c.data)) check(!!late, "LATE_DECLARATION_REQUIRED");
               const proposed = await proposals(state, c.id, n);
+              for (const item of state.records.values()) if (["goal", "habit", "schedule"].includes(item.kind) && "cycle_id" in item.data && item.data.cycle_id === c.id) remember(item);
               for (const item of proposed) put("occurrence", item.id, item.data);
               primary = put("week", id, { cycle_id: c.id, number: n, original_ids: [...proposed.map(o => o.id), ...p.one_offs.map(o => o.id)], addition_ids: [] });
-              payload = { ...p, number: n, cycle_id: c.id, proposal_digest: await digest(proposed) };
+              const normalised = proposed.map(item => ({ ...item, data: { ...item.data, target: item.data.target.includes(".") ? item.data.target.replace(/0+$/, "").replace(/\.$/, "") : item.data.target } }));
+              payload = { ...p, number: n, cycle_id: c.id, proposal_digest: await digest(normalised), proposal_encoding: "decimal-canonical-v1" };
             } else {
               check(existing, "PLAN_REQUIRED"); remember(existing); match(existing); why = p.reason!;
               check(p.one_offs.length > 0, "INVALID_INPUT");
@@ -258,6 +264,7 @@ export class LocalDomain {
                 goalMap.set(g.id, goalId);
               }
               const schedule = state.all("schedule").filter(s => s.data.habit_id === id).sort((a, b) => b.data.effective_week - a.data.effective_week)[0]!;
+              remember(schedule);
               const habitId = crypto.randomUUID(), scheduleId = crypto.randomUUID();
               const { habit_id: _h, cycle_id: _c, ...fields } = schedule.data;
               habitCreate(destination, { id: habitId, goal_id: goalId, title: h.data.title, note: h.data.note!, schedule: { ...fields, id: scheduleId, effective_week: 1, start_date: null, end_date: null } });
@@ -280,21 +287,19 @@ export class LocalDomain {
         check(primary, "INVALID_COMMAND");
         const writes: Write[] = [];
         const previous = changes.get(primary.id)?.before ?? (cmd.type === "late.declare" ? primary : null);
-        if (previous) dependencies.add(previous.last_operation);
+        if (previous?.last_operation) dependencies.add(previous.last_operation);
         dependencies.delete(cmd.command_id);
-        // The encrypted vault-wide causal head transitively includes all older local mutations.
-        // Keep explicit primary predecessors; no fake acknowledgement or enrolment credential.
-        const deps = [...dependencies].filter(x => x !== cmd.command_id);
-        const bounded = [...new Set([...(head ? [(head.value as { operation_id: string; }).operation_id] : []), ...(previous ? [previous.last_operation] : []), ...deps])].slice(0, 20);
+        const bounded = [...dependencies];
         const calendarCycle = primary.kind === "cycle" ? primary : "cycle_id" in primary.data ? state.get("cycle", primary.data.cycle_id) : null;
         const recordedDay = cmd.day ?? ((payload as Record<string, unknown>)?.local_date as string | undefined) ??
           (calendarCycle ? today(calendarCycle.data) : null);
         const wrapIntent = async (opId: string, type: string, data: unknown, depends: string[], base = previous): Promise<Pending> => {
+          const binding = view.find(v => v.purpose === "control" && v.id === SYNC_CREDENTIALS)?.value as { device_id: string; } | undefined;
           const intent: Intent = {
-            protocol_version: 1, record_schema_version: 1, operation_id: opId, origin_device_id: null,
-            enrolment_state: "unbound", entity_type: primary!.kind,
-            entity_ref: ["vision", "journal"].includes(primary!.kind) ? { local_ref: primary!.id } : { id: primary!.id },
-            operation_type: type, base_revision: base ? null : 0, base_from_operation: base?.last_operation ?? null,
+            protocol_version: 1, record_schema_version: 1, operation_id: opId, origin_device_id: binding?.device_id ?? null,
+            enrolment_state: binding ? "bound" : "unbound", entity_type: primary!.kind,
+            entity_ref: ["vision", "journal"].includes(primary!.kind) && (changes.get(primary!.id)?.before === null || view.some(v => v.purpose === "aliases" && (v.value as { local_id: string; }).local_id === primary!.id)) ? { local_ref: primary!.id } : { id: primary!.id },
+            operation_type: type, base_revision: base?.last_operation ? null : base?.server_revision ?? 0, base_from_operation: base?.last_operation ?? null,
             depends_on: [...depends], client_recorded_at: at, local_date: recordedDay,
             payload: {
               command: data, context: {
@@ -304,8 +309,25 @@ export class LocalDomain {
             }
           };
           check(jsonBytes(intent).length <= 12 * 1024, "INTENT_TOO_LARGE");
-          return { intent, digest: await digest(intent), state: "awaiting_enrolment", blocked_by: [], receipt: null };
+          return { intent, digest: await digest(intent), state: binding ? "queued" : "awaiting_enrolment", blocked_by: [], receipt: null };
         };
+        // Join intents preserve every dependency without truncating long manifests or plan graphs.
+        // The primary predecessor remains a direct edge for the immutable base selector.
+        const predecessor = previous?.last_operation;
+        let other = bounded.filter(id => id !== predecessor);
+        if (bounded.length > 19) {
+          let ordinal = 0;
+          while (other.length + (predecessor ? 1 : 0) > 19) {
+            const joins: string[] = [];
+            for (let offset = 0; offset < other.length; offset += 20) {
+              const id = await uuid5(`${cmd.command_id}:dependencies:${ordinal++}`), deps = other.slice(offset, offset + 20);
+              const pending = await wrapIntent(id, "dependency.join", { dependencies: deps }, deps, null);
+              writes.push({ purpose: "outbox", id, expectedRevision: 0, value: pending }); joins.push(id);
+            }
+            other = joins;
+          }
+          bounded.splice(0, bounded.length, ...(predecessor ? [predecessor] : []), ...other);
+        }
         if (extraManifest) {
           // Bounded immutable copy-manifest staging intents; final copy consumes the entire digest.
           const manifest = extraManifest as unknown[], parts: string[] = [];
@@ -324,7 +346,8 @@ export class LocalDomain {
           const row = change.after;
           // Packet addresses are independent random UUIDs, never predictable canonical occurrence IDs.
           const address = view.find(v => v.purpose === "records" && (v.value as AnyEntity).id === row.id)?.id ?? crypto.randomUUID();
-          writes.push({ purpose: "records", id: address, expectedRevision: change.before?.local_revision ?? 0, value: row });
+          const stored = view.find(v => v.purpose === "records" && v.id === address);
+          writes.push({ purpose: "records", id: address, expectedRevision: stored?.revision ?? 0, value: row });
           const audit: Audit = {
             entity_id: row.id, kind: row.kind, before: change.before, after: row, command_id: cmd.command_id,
             operation_id: cmd.command_id, reason: why, client_recorded_at: at, server_received_at: null, late_offline_declaration: late

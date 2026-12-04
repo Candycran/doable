@@ -107,3 +107,33 @@ use `--write` only when intentionally formatting its two declared domain files.
 
 No new environment variables, populated examples or dependency versions were introduced in
 Phase 02. Production configuration and the offline vault remain subject to their approval gates.
+
+## Phase 03B.3 synchronisation checks and database permissions
+
+The current migration head is **0004**. Never run the API as the migration/DDL owner. The disposable
+runner grants the runtime role SELECT/INSERT/UPDATE on mutable sync owner/device/conflict/bootstrap
+tables, SELECT/INSERT only on immutable submissions/receipts/groups/events/aliases/resolutions/
+adoptions/items, and DELETE only on temporary bootstrap tables (the item trigger permits expired
+jobs only). Existing Phase 01/02 ownership and archive/history constraints remain. Replicate reviewed
+least-privilege grants at a future deployment gate; no production database was provisioned.
+
+The full PostgreSQL runner now also invokes real Chromium/Firefox/WebKit against an isolated FastAPI
+server and synthetic signed Google identities. Only the public certificate fetch is substituted;
+signature/issuer/audience/nonce validation still runs. Installed Playwright engines must match the
+locked version. This workspace uses ignored `tmp/phase03a/browsers`; the runner supplies that path.
+
+```powershell
+uv run --project backend --frozen python scripts/run_postgres_tests.py --pg-bin tmp/postgres-runtime-18.7-2/pgsql/bin -- -q --tb=short
+$env:PLAYWRIGHT_BROWSERS_PATH = Join-Path (Get-Location) 'tmp/phase03a/browsers'
+npm --prefix frontend run test:vault
+npm --prefix frontend run test:offline
+npm --prefix frontend test
+npm --prefix frontend run typecheck
+node scripts/check_typescript_format.mjs
+```
+
+Do not publish temporary browser profiles, PostgreSQL clusters, generated credentials or test logs.
+All are under ignored tmp paths; the runner redacts database URLs and stops its own instance.
+Browser tests are desktop engines, not evidence for physical Android/iOS or installed PWA support.
+The TypeScript formatter now covers declared domain, sync, vault and related test sources.
+See the [sync integration guide](../frontend/src/sync/README.md) and B.3 report before wiring future UI.

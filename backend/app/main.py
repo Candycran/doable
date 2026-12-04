@@ -23,6 +23,9 @@ from app.domain_api import router as domain_router
 from app.models import AuthSession, LoginChallenge, User, Vision, VisionRevision
 from app.schemas import GoogleLogin, RevisionOutput, VisionInput, VisionOutput, VisionPatch
 from app.security import digest, now, random_token, rate_limit, require_csrf, verify_google
+from app.sync_models import Device
+from app.sync_publication import begin as begin_publication
+from app.sync_publication import finish as finish_publication
 
 
 class SecurityBoundary(BaseHTTPMiddleware):
@@ -92,7 +95,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_origins=settings.allowed_origins,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Content-Type", "X-CSRF-Token", "If-Match"],
+        allow_headers=[
+            "Content-Type",
+            "X-CSRF-Token",
+            "If-Match",
+            "X-Doable-Device",
+            "X-Doable-Device-Secret",
+        ],
     )
     app.add_middleware(
         TrustedHostMiddleware,
@@ -135,10 +144,28 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             settings.owner_google_sub.get_secret_value(),
         ):
             raise HTTPException(403, "This identity is not authorised")
+        if session.device_id is not None:
+            device = db.scalar(
+                select(Device).where(
+                    Device.id == session.device_id,
+                    Device.owner_id == user.id,
+                    Device.revoked_at.is_(None),
+                )
+            )
+            if device is None:
+                raise HTTPException(403, "DEVICE_REVOKED")
+        request.state.session_hash = session.token_hash
         if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
             require_csrf(request, settings, "session-csrf", raw)
-            if request.url.path != "/api/v1/auth/logout":
+            if request.url.path != "/api/v1/auth/logout" and not request.url.path.startswith(
+                "/api/v1/sync/"
+            ):
                 rate_limit(db, settings, "mutation", str(user.id), settings.mutation_rate_limit)
+            if not request.url.path.startswith(("/api/v1/auth/", "/api/v1/sync/")):
+                begin_publication(db, user.id)
+                db.refresh(session)
+                if session.revoked_at or session.expires_at <= now():
+                    raise HTTPException(401, "Authentication required")
         return user
 
     def set_cookie(response, name, value, age):
@@ -303,7 +330,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         db.add(record)
         db.flush()
         snapshot(db, record)
-        db.commit()
+        finish_publication(db)
         response.headers["ETag"] = f'"{record.revision}"'
         return record
 
@@ -346,7 +373,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         record.revision += 1
         record.updated_at = now()
         snapshot(db, record)
-        db.commit()
+        finish_publication(db)
         response.headers["ETag"] = f'"{record.revision}"'
         return record
 
@@ -359,7 +386,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         record.archived_at = record.updated_at = now()
         record.revision += 1
         snapshot(db, record)
-        db.commit()
+        finish_publication(db)
 
     @app.get("/api/v1/visions/{identifier}/history", response_model=list[RevisionOutput])
     def vision_history(
@@ -378,5 +405,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             .offset(offset)
         ).all()
 
-    app.include_router(domain_router(owner, database))
+    domain = domain_router(owner, database)
+    app.include_router(domain)
+    from app.sync_api import router as sync_router
+
+    handlers = {route.name: route.endpoint for route in domain.routes}
+    handlers.update(
+        create_vision=create_vision, change_vision=change_vision, archive_vision=archive_vision
+    )
+    app.include_router(sync_router(owner, database, settings, handlers))
     return app
