@@ -356,3 +356,12 @@ distinctions when citing coverage.
 All V-series vault and D-series local domain regression suites must be rerun after final source
 corrections. Original 54 views/assets/hash manifests and all approved visual constraints remain
 protected. No screenshot or phone-viewport UI implementation is claimed by this logic-only phase.
+
+### Evidence reconciled 10 December 2026
+
+The final 4 December run completed: 254 PostgreSQL/Python tests, 125 TypeScript tests, 73 vault,
+24 offline-domain and 45 sync browser scenarios passed. The 45 scenarios execute inside three
+pytest cases, not 45 additional pytest tests. Machine-readable summaries and unchanged source hashes
+are in `docs/verification/PHASE_03B3_RESULTS.json`. Fresh foundation checks: 12 passed. The archived-
+habit behaviour conflict between the approved B.2 report and Phase 02 trigger awaits owner resolution;
+any resulting source change requires affected regression verification before the final checkpoint.

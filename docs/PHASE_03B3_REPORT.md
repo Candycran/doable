@@ -113,8 +113,9 @@ resolution; rejected dependency chains alongside unrelated work; and lost ACK re
 - New weekly proposals use `decimal-canonical-v1` so SQL Numeric padding does not change a logical
   target's hash. Old B.2 intents retain their original digest profile. UUIDv5 namespace/naming and all
   46 golden calculation fixtures are unchanged.
-- Archived local habit edits now fail, matching the existing Phase 02 PostgreSQL archive trigger.
-  The earlier B.2 allowance was a parity defect, not permission to mutate archived definitions.
+- Archived local habit edits currently fail, matching the Phase 02 PostgreSQL archive trigger.
+  The approved B.2 report describes a different rule. Owner resolution is recorded in the continuation
+  section; neither the earlier report nor the existing database restriction is silently overridden.
 - Canonical imported visions/journals use canonical references; only locally created records need
   local aliases. ACKs therefore do not demand an invented alias for downloaded data.
 - Pre-feed confirmed weeks use an explicit initial-confirmed baseline containing all existing
@@ -166,7 +167,7 @@ or not-applicable case is counted as passed.
 
 | Command | Final result |
 | --- | --- |
-| `uv run --project backend --frozen python scripts/run_postgres_tests.py --pg-bin tmp/postgres-runtime-18.7-2/pgsql/bin -- -q --tb=short` | Final complete run in progress; replace before committing |
+| `uv run --project backend --frozen python scripts/run_postgres_tests.py --pg-bin tmp/postgres-runtime-18.7-2/pgsql/bin -- -q --tb=short` | 254 passed in 953.13 seconds; disposable PostgreSQL stopped successfully |
 | `npm --prefix frontend test` | 125 tests in 4 files passed |
 | `npm --prefix frontend run typecheck` | Passed, no TypeScript diagnostics |
 | `npm --prefix frontend run test:vault` | 73 passed: Chromium 25, Firefox 24, WebKit 24; zero failures |
@@ -222,8 +223,10 @@ physical-device and maximum-workload profiling requirement.
 Live unauthenticated GitHub HTML on 4 December returned HTTP 200 and the Public visibility label.
 `git ls-remote origin refs/heads/main refs/heads/phase-03-offline-sync` confirmed the approved starting
 checkpoints. `git config --get core.hooksPath` returned `.githooks`; its pre-commit scan remains active.
-Final staged diff review, commit, post-commit history scan and remote/clean-tree verification follow
-successful completion of the remaining full browser runs.
+The complete final run finished successfully on 4 December. Its result had not yet been transferred
+to this report when the WIP checkpoint was saved. Machine-readable evidence and source hashes are
+preserved in `docs/verification/PHASE_03B3_RESULTS.json`; local browser profiles and databases remain
+excluded. These results are reused for unchanged code, rather than rerunning completed suites.
 
 ## Failures encountered and corrected
 
@@ -275,3 +278,17 @@ operations and excluding old device credentials. Revoked-credential replacement 
 fresh enrolment/adoption primitives precede a future explicit recovery workflow.
 
 Stop at the B.3 checkpoint for owner review. Do not merge to main or begin B.4 without approval.
+
+## Continuation checkpoint, 10 December 2026
+
+- Resumed clean local/remote `8e9ceb9`; main remains `797b72a`. No application source changed.
+- Reconciled the saved final evidence: 254 PostgreSQL/Python, 125 TypeScript, 73 vault, 24 offline
+  domain and 45 sync browser scenarios passed. The sync scenarios are included in three pytest cases.
+- Rechecked protected-reference/configuration safeguards: 12 foundation tests passed.
+- Current npm and Python dependency audits report zero known vulnerabilities; no dependencies changed.
+- Outstanding owner decision: B.2's approved report describes audited archived-habit title/note
+  corrections, whereas approved Phase 02 migration 0003 rejects every archived-habit update. B.3
+  currently follows the database restriction. Do not silently treat that contradiction as resolved.
+- Next action: record the owner's selected rule, make only any necessary corresponding correction,
+  run affected verification if code changes, then staged/history scans and the final authorised
+  B.3 commit/push. Physical devices and the combined B.4 gate remain outside this checkpoint.

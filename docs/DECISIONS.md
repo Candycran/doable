@@ -244,3 +244,13 @@ will use a dedicated development branch.
 - D03B-33: Test workloads now include real browser interactions between simulated weeks and fresh
   synthetic signed-owner authentication before recent-auth-only actions. Keep production inactivity
   and recent-login policies unchanged; record earlier failures and final reruns honestly.
+
+### B.3 evidence reconciliation, 10 December 2026
+
+- D03B-34: Resume clean local/remote WIP 8e9ceb9 and preserve its implementation. Saved final evidence
+  confirms 254 PostgreSQL/Python, 125 TypeScript, 73 vault, 24 offline-domain and 45 sync browser
+  scenario passes. Reuse unchanged suites; preserve machine-readable results and source hashes in
+  docs/verification/PHASE_03B3_RESULTS.json. Fresh foundation tests and dependency audits pass.
+- D03B-35: D03B-27's archived-habit restriction conflicts with the description-correction allowance
+  in the approved B.2 report. Phase 02 migration 0003 rejects all archived-habit updates. Requested
+  explicit owner resolution before declaring B.3 complete; application behaviour remains unchanged.

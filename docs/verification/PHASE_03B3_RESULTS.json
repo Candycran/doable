@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "phase": "03B.3",
+  "source_checkpoint": "8e9ceb9b16fa85c1d876c23f2953230c8010f87f",
+  "executed_on": "2026-12-04",
+  "evidence_reconciled_on": "2026-12-10",
+  "postgres": {
+    "version": "18.7",
+    "passed": 254,
+    "failed": 0,
+    "seconds": 953.13,
+    "log": "tmp/postgres-tests-kzu2ba88/pytest.log"
+  },
+  "typescript": {
+    "passed": 125,
+    "files": 4
+  },
+  "browser_artifacts": [
+    {
+      "path": "tmp/phase03b1/results.json",
+      "sha256": "132d76f567617b6796a3af736e510abdb9f73a4552b5e47b300a2d4e59878dc3",
+      "engines": [
+        {
+          "engine": "chromium",
+          "passed": 25,
+          "failed": 0,
+          "not_applicable": 0
+        },
+        {
+          "engine": "firefox",
+          "passed": 24,
+          "failed": 0,
+          "not_applicable": 1
+        },
+        {
+          "engine": "webkit",
+          "passed": 24,
+          "failed": 0,
+          "not_applicable": 1
+        }
+      ]
+    },
+    {
+      "path": "tmp/phase03b2/results.json",
+      "sha256": "1483007c6d760d210ea72128f8d19da1e2b73796a4b7c3e92a40ed4fe0d3456a",
+      "engines": [
+        {
+          "engine": "chromium",
+          "passed": 8,
+          "failed": 0,
+          "not_applicable": 0
+        },
+        {
+          "engine": "firefox",
+          "passed": 8,
+          "failed": 0,
+          "not_applicable": 0
+        },
+        {
+          "engine": "webkit",
+          "passed": 8,
+          "failed": 0,
+          "not_applicable": 0
+        }
+      ]
+    },
+    {
+      "path": "tmp/phase03b3/results-chromium.json",
+      "sha256": "5899d10802763747139a41ae2f0c813237a1ae2c889c4dab06f71adecd8a4bda",
+      "engines": [
+        {
+          "engine": "chromium",
+          "passed": 15,
+          "failed": 0,
+          "not_applicable": 0
+        }
+      ]
+    },
+    {
+      "path": "tmp/phase03b3/results-firefox.json",
+      "sha256": "9079c6c23aa09d88e225517874d93d03c78c0a4dad1fb8867c32b4cc1e999206",
+      "engines": [
+        {
+          "engine": "firefox",
+          "passed": 15,
+          "failed": 0,
+          "not_applicable": 0
+        }
+      ]
+    },
+    {
+      "path": "tmp/phase03b3/results-webkit.json",
+      "sha256": "1ff4a421afe95fb7694c5982c7a1b08102abbef6dab93f3b415305c43dd54b3a",
+      "engines": [
+        {
+          "engine": "webkit",
+          "passed": 15,
+          "failed": 0,
+          "not_applicable": 0
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "backend/.env.example": "fb3d4d25679676074d3ff323a4c71929822a8ec9935bb6e8af1b6f1dc49b6a7c",
+    "backend/alembic.ini": "95c3e734d597d2745a922dd10845b24c062d58e5fda7ca5b1bda9820642ba70f",
+    "backend/app/__init__.py": "3b34d989549caf61fee998646f759f56f85fc0ad7910c0cd0aed92d2004c9bdc",
+    "backend/app/calculations.py": "85b1a7f18c464ce7fd0c013122f22a9758b20ae08aea8a93f8b39f72283c03e7",
+    "backend/app/config.py": "f4167d35d02239e8f9b21a67d54a320eee038c14f6d544c0a216068312866aa0",
+    "backend/app/db.py": "470d95e6364f26d62b657d066926c5c9359eff06cb0e6b467b2099b17be705b8",
+    "backend/app/domain_api.py": "622668a2bc4bc114eab36cbe35e1de1dd997ace55446a705b002c3ab04e4a5f4",
+    "backend/app/domain_models.py": "29658e0cfff9578f94836a238a658fce85d2964308f25cb7ba059b85243227bd",
+    "backend/app/domain_schemas.py": "8e6994c23689bd3e255ce496e568e6f8d520b663fa1ca83f8aa5c9023a13810f",
+    "backend/app/domain_service.py": "cd5c5e1da77cf0936b953e6a7797134d4e1327aead53b1bf6c5c6ef6cb481498",
+    "backend/app/main.py": "61015efeef9a480797af25a9d20d2d5f35295b2c4879f24730a25b8a227b044e",
+    "backend/app/models.py": "44c2f613e059178d08cd746d6eeb4f29888d8a876c29514e3caf56d2ca1197d7",
+    "backend/app/offline_contracts.py": "99a5e5714ba0e5e8c10a51fa14596f5520663d5dda49c7775bb73f5b7fb1181c",
+    "backend/app/schemas.py": "5cb36601f5b30762b823d654aecba9decaa565a16054da19f2b75c1fa64a4a75",
+    "backend/app/security.py": "944da12b4369ff0fcc6290bfa7433baf261c500891a6fbb95795c07dcdabc50e",
+    "backend/app/sync_api.py": "c4d51ca4cfa51940b82fefdf204563a7ac6e21caf57bccd2979b11171256d43c",
+    "backend/app/sync_dispatch.py": "58a744008000785380eccad986fcc842e208fcb0cbac2e131c88aaa9967243e0",
+    "backend/app/sync_models.py": "d03c67504ecafbc45282e7c908f82e79f27a62dfd0907b6864ca7026dad13050",
+    "backend/app/sync_operations.py": "821c95943ff467f8523500a1060aed1d1cfd6fc5e70135515103ffe243e27fdc",
+    "backend/app/sync_publication.py": "39475fc86142d5ba653d9f392ae8ed2298e74d0d894f223b7181b5120d1bbb11",
+    "backend/app/sync_schemas.py": "1184229467db85adfa1ca0e788073d7754532415119ffc1e33cc37fbf8b376a2",
+    "backend/app/sync_transport.py": "418f90afe3b093771020bc25dfb2a9a0238828a49368f32121ae64c4cd5d81e5",
+    "backend/migrations/README.md": "8fb49f25a998cc6d321573e95a209d9a434e134ac9a6aafd10d15ada8a46342e",
+    "backend/migrations/env.py": "2cc9660668b918e316a7b99fcee5dd852dcd09d6a6f289e06bdbef48bc7d2ec8",
+    "backend/migrations/script.py.mako": "6483fdd24396d707ce5f072065e2bf66305dd3b5a80e4642a733a02a6089e313",
+    "backend/migrations/versions/0001_identity_and_visions.py": "c7da8ad92350e547f7f9335f7ffb4f0eda07bac50d2dd6c7e48223bfbe23117b",
+    "backend/migrations/versions/0002_execution_engine.py": "1bda568557461c16b2bf35f131f483f15458484fa757b1bf518f891ad3073730",
+    "backend/migrations/versions/0003_execution_integrity.py": "8c4ff3887d8ec114c1b5d62484e46e178690137825fa372eb6f7f25ebbf5e32b",
+    "backend/migrations/versions/0004_offline_sync.py": "750628fcb0cd8d893d169cd9c4443b8f2dce256d5351e96aa47728327b571fbe",
+    "backend/pyproject.toml": "438cd4b1c88b173eb8461ac1c8d180b1d22e1237fedd753efafef86c3c8d98aa",
+    "backend/tests/__init__.py": "e657ab318b8081804ac65f6d1b1855c8529976c16eb38586a43768ed0a64a1e4",
+    "backend/tests/conftest.py": "59166edeb5d147c6fa4ddf8342c1016fcac0c749eda61740ac7289bbba19d307",
+    "backend/tests/test_auth.py": "11ea1049f19d59cb985d4438b49c0a5274c4107638de690420c42b547ab53fcc",
+    "backend/tests/test_calculations.py": "45b1b1e01ff4f9cd1ac08a69cd5f774262a8805a6e2aa067fdaadbff4d372200",
+    "backend/tests/test_config.py": "ce1a74d1dbfcf4e6cbb47a4d39156c0c8200daa79a8a8ed145ca04c08f43d886",
+    "backend/tests/test_environment.py": "66b1f29c0e3c7dac03ecd97d3709bcc00b5840d63a92b054a98e3dadbcc360a5",
+    "backend/tests/test_execution.py": "a4be95ebf7ad4de078e4c8eaa00c21a7c064d5558e8b0cc1a943c4a01336d513",
+    "backend/tests/test_execution_integrity.py": "5e65f0212d21237fcb841ba7b9ed3f35f448cf7001bb45ec466612d88c5f8355",
+    "backend/tests/test_http_security.py": "235e6a10cbc328183ab3b6b742b5d50927c5ec0ec1c117f5ee0e277d88a14e98",
+    "backend/tests/test_migrations.py": "6c6017e82c445af7100b4b32c1a8baec87e0b02e60e30964ecf6b6e8d8f79772",
+    "backend/tests/test_offline_contracts.py": "e5fec86d9cf7a3363b161e002c2e12ef8fbe1ed5d3239f636c0b085a1632b974",
+    "backend/tests/test_offline_lifecycle.py": "0a985d7b48ea4bfc6e4deadec7a8bfab329dc878535087b5599a74abe4c81d18",
+    "backend/tests/test_sync.py": "721ab489baec3c14b9440b9fa546ed847fa04e3c056375434806b9ae4e8b4f64",
+    "backend/tests/test_sync_browser.py": "f726e4813ff0d63633c1d715946228dc2bea7794c43b64d3edc381bcf7db5bf4",
+    "backend/tests/test_sync_domain.py": "543ce2a5b7d778611e85303e52b9c5b07927cfaec259169b729f3a27d15d227a",
+    "backend/tests/test_sync_edges.py": "885dc3d1dc7b498f7137cce439ce61531745be0addbacc36f0789f0b2b58a58e",
+    "backend/tests/test_sync_ordering.py": "06707bb48beca624fb6119971045ab8bcb042c2ef3ff298c1175f21b68af2ef2",
+    "backend/tests/test_sync_security.py": "7f3abfd6aef33e06f58ed0fb0ff6a1eb0fcea38afb2ce36ac5bdc3842b4e3093",
+    "backend/tests/test_visions.py": "24d9385cf71e5d6b06027363fe035bd782e81dc8b88df219c84f1bc4669740ed",
+    "backend/uv.lock": "be1fcefc5eeece519d984ecf52a08b9443255fb5bb6b3574d619e353af6a9c72",
+    "frontend/.env.example": "b805035f7c8792baf2debf4600030031ad6079b2357d8f910ed6db2b201e1774",
+    "frontend/app.json": "e6a3a1728729ed9786d79d052f958ef49757cad0671a65a53c30db0ca8c8f44b",
+    "frontend/app/_layout.tsx": "e2a6bd02941d12f6ed0573ea82096939c1b251780c8be545b5056393728bd282",
+    "frontend/app/index.tsx": "d1b9dc19a674ca76715783663ec0bcea2945c797e745270b88a762debd20b0e6",
+    "frontend/assets/fonts/Fredoka-OFL.txt": "5c9e7eee5c6b25f4b05b8d53b2e470ea4962f9ced742d044a98f7d95d1375bab",
+    "frontend/assets/fonts/Fredoka-Variable.ttf": "2ba02e68b152868aef9ba28e24b3648c7d457fe6f25c761f2c2c53fb61a73fc8",
+    "frontend/assets/fonts/PlusJakartaSans-OFL.txt": "995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99",
+    "frontend/assets/fonts/PlusJakartaSans-Variable.ttf": "89b3fb38aa0d275d7a731d0d817a4f1622b316b4d7fbdedcf02ee9099ff68bc8",
+    "frontend/assets/fonts/README.md": "d3dffcc9c3e5781af9fd01190cea3b0cde42014d4ff04266f542ef6725593cc5",
+    "frontend/assets/fonts/provenance.json": "4b7c31edbfbc689c461276f318c53cec502925d3bab708a47d2aec8a6c20bfea",
+    "frontend/package-lock.json": "737d122b6db35769b4c1a196801b72904b6b1c1f5edfabf2e1412dfc024e6556",
+    "frontend/package.json": "187a0097db8683dd3f0cd8f4505b71b69c449faa3e335b71011ca76bd9a00b64",
+    "frontend/packaging/README.md": "bc6f111b1dbbd4d8fdb78a609eaed6646b7ac7083eb47f78e96cb07d63bf881d",
+    "frontend/public/licenses/dexie.txt": "a8ad31b1c3f40dca5a84119351b8fa8ddc868edd77fad8a8ebf6d8f2d16fa4ae",
+    "frontend/public/licenses/hash-wasm.txt": "c14dea172f72f2714284a0ac2ab1b00b5352a01409d58255a46227ffc541debd",
+    "frontend/scripts/build-vault.mjs": "0bb282bff8cba5dcc063749af27d4914d39d5382d2587ee931105af0cb36a597",
+    "frontend/src/README.md": "5be51efbbd888d0c19a1ba477fc5802b8e5aa8c6b0ae91ad0c9ebf4836ad7ec7",
+    "frontend/src/domain/README.md": "f8cf15299040440b1217e3dc1ff173ce1e33e9cb587ddaea07c3e3a9681df795",
+    "frontend/src/domain/calculations.ts": "9286ac66117fdda25d75bb87ba6d69ed9fb6dba15ce62dfa8d3be3e1431fbaad",
+    "frontend/src/domain/commands.ts": "a034ce3668b6384e0a9ca2ccbb73c6fb653ab1eca2544581dbf874307530d72e",
+    "frontend/src/domain/contracts.test.ts": "d92d25fe31159b2d79660cda6f01051165fc7197f8efc771f2168ed798372d3b",
+    "frontend/src/domain/contracts.ts": "5452d9dafae4f0147964b8e05bc6c09a6478239cf40a992e0a93230f77067a1b",
+    "frontend/src/domain/entities.ts": "e0f2289a16438126cb88ce55d01dcbccac7cc20cde272faa9e16eee0c39c4ee2",
+    "frontend/src/domain/planning.ts": "f26a92d177dbdd04d011b036c72bcbd5963b7977c16830bd918548476629e1c4",
+    "frontend/src/domain/queries.ts": "9ea0e833b53982ee367d0dccc3b231066d8532a283d4388098fb28c82825d17c",
+    "frontend/src/domain/server-state.ts": "1b46d0d9db5f4513f4e4a0090a83cb431c52dba037a5161a7664b3258de5f44e",
+    "frontend/src/domain/validation.ts": "48c416043b05f0afa67f4de06facb6e6589c9dba6da5b35677ad68a2e452932c",
+    "frontend/src/sync/README.md": "6f7cd9d4a28e1af2646bf78aab082fc849a120415e37c4fe362dfd0f5d5b8bc6",
+    "frontend/src/sync/coordinator.ts": "0170e02ef7bcca40b8446f4bf9c0f8884f55e36e5dbc097a76ebc5ef13243e3f",
+    "frontend/src/sync/storage.ts": "a5ed1d7f57f4e854690bce2a303d4e341c906e678c3db98f65084a3d6896a149",
+    "frontend/src/sync/transport.ts": "ed00982675e1f94348ef9133524aa1858a08b80db36687594f037adb45a9c576",
+    "frontend/src/vault/README.md": "70faa4ba4a03c5c970486bd47079a0f5e264c4af1f64eb8059bac100ab56a3e2",
+    "frontend/src/vault/crypto.ts": "50b3fd8f9d6c0eb7dfc1e867af470bc20ad0f83510aef79aba3780a82f83c8ab",
+    "frontend/src/vault/database.ts": "22259df3f28ea2395d648df018d49d6b7505ae0db3e5589f1c43f560d2cf734e",
+    "frontend/src/vault/format.ts": "cbedda15bc93a0a8bb08e3e240b37a4c7e45a9abf56830d05d7953a13263811d",
+    "frontend/src/vault/vault.ts": "7f9dd57fbc95aa72da276a5b7b0fa8acd476f3094e62752a8f5a043359f07535",
+    "frontend/src/vault/worker-client.ts": "f871d72a34882f6efb83ad2c1ca88b2db751e3f68fd3c4cd41d1d06789594cce",
+    "frontend/src/vault/worker.ts": "0310fea4579810fdc30827e1183cf0feeb748c35d7aae4f6961ecf7267e0e8e1",
+    "frontend/tests/domain.test.ts": "891e5d5c290d455af0d5dc41803097e19662c0906dd4c1825e7849af95771ff7",
+    "frontend/tests/foundation.test.ts": "7a2816c32864e9305893ca7ff6bc7f682e61e02ae62115c1f2d270ee3344a5c5",
+    "frontend/tests/offline/scenarios.mjs": "8980764f10457e67a90244afdb369dcfafc72438abd4ea3e22f5cacb9daff805",
+    "frontend/tests/sync.test.ts": "8d7ee3fef5ff91bfc000b4ddf23ea47999acd614c327e03900d167b1f03e9431",
+    "frontend/tests/sync/build.mjs": "e5b7564059c54de1ba51b412717a6fab96cfd083a3713f3c9f7beae335dfbe63",
+    "frontend/tests/sync/run.mjs": "482a3d6bbf37cc46629863b3eb2caf12b4cc689d1ed18b96715bc3e33ddff79c",
+    "frontend/tests/sync/scenarios.mjs": "58bb4f318cdc7be5316f091329e62ceb7980eda48602a3d151be8c70a7ddd4cf",
+    "frontend/tests/vault/entry.ts": "9d32cafe41889cd0f45c57d0343b8ee6553e89c0d9571299d496e0d545d993cb",
+    "frontend/tests/vault/run.mjs": "82ae582f06bac112d8636e1efae01632511e9334762d9d7e4986a7f8c954fa45",
+    "frontend/tests/vault/scenarios.mjs": "6e741abfedce31dd68424b89582ee92f77fab28dd305d2df1781050ea4d8d2ee",
+    "frontend/tsconfig.json": "6a11f7aa4de73a7b296431ba718f4863caa1884354ccd60525b7b5c46ea8ad5c",
+    "scripts/check_history.py": "53aedaae0215e4c2a159383f7ee2bfac9c5094b5642e961ba785d0290889a9c5",
+    "scripts/check_repository.py": "7b73ec0e476aecd863f287c5e0463edc2799d5bc20ae1ce71de11520e05da521",
+    "scripts/check_typescript_format.mjs": "7b2672d22d570338124599ea4b2d7938d7bced05116198c1bc2f27314fc1229a",
+    "scripts/create_contract_fixtures.py": "ec77397a7b9d8a88b77daebc1e2c533ffb420c15487bd2dac9106ffb7eb302a5",
+    "scripts/run_postgres_tests.py": "2227d68525c8ddb2b89cdd84220e7c4bae69e458430029007da80271ca09a7da",
+    "shared/contracts/domain-inputs.json": "bda0af05199ff2a3e355e89129424e5a5c257b0cb744fbfe25b3ab19a7aea26c",
+    "shared/contracts/lifecycle.json": "ff20ba78cf45327c1c8cb915521e56ec239fecccd7a129affada5f17152ab64b",
+    "shared/contracts/timezones.json": "d7852214ebf65f40e689461feb7bb0a284052676638abf73782b4b33ea2a9291",
+    "shared/contracts/validation.json": "9a96a24128d47cf8a21006bc2a6826a8fbf0423d0231dfafaa90749f05dbf4f5",
+    "shared/fixtures/README.md": "663282f4e36c81f806cf0c1de73565f273951862cbbf069a6815e2a8911a3ba6",
+    "shared/fixtures/execution.json": "b741e3fd90b88c21a26ac324ba1a36fde3ff44e29cc64d624a68f9adef2d11cd",
+    "tests/ACCEPTANCE_TESTS.md": "484872dbdf82b75da7a70b5d6c82a277f32c1a35a1ead7e921e8abbe840559c8",
+    "tests/foundation/test_repository.py": "9e983e6fdd42812c39f01ae03ad799596ae10ee8de161671fd466abdbc59c7c8"
+  },
+  "limitations": [
+    "Desktop Chromium/Firefox/WebKit only; no physical-phone compatibility claim.",
+    "Two Chromium CDP quota cases are not applicable on Firefox/WebKit.",
+    "45 sync browser scenarios execute within three of the 254 pytest cases; do not count them twice.",
+    "B.4 combined acceptance and release gates remain open."
+  ]
+}
