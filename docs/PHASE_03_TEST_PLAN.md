@@ -362,6 +362,7 @@ protected. No screenshot or phone-viewport UI implementation is claimed by this 
 The final 4 December run completed: 254 PostgreSQL/Python tests, 125 TypeScript tests, 73 vault,
 24 offline-domain and 45 sync browser scenarios passed. The 45 scenarios execute inside three
 pytest cases, not 45 additional pytest tests. Machine-readable summaries and unchanged source hashes
-are in `docs/verification/PHASE_03B3_RESULTS.json`. Fresh foundation checks: 12 passed. The archived-
-habit behaviour conflict between the approved B.2 report and Phase 02 trigger awaits owner resolution;
-any resulting source change requires affected regression verification before the final checkpoint.
+are in `docs/verification/PHASE_03B3_RESULTS.json`. Fresh foundation checks: 12 passed. The owner resolved
+the archived-habit discrepancy on 10 December: retain the Phase 02/B.3 entirely read-only rule. No
+application source changed. Supplement the unchanged full suites with a focused PostgreSQL regression
+covering direct/sync rejection, durable replay and preserved records, history, scores and watermark.

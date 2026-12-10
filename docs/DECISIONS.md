@@ -254,3 +254,9 @@ will use a dedicated development branch.
 - D03B-35: D03B-27's archived-habit restriction conflicts with the description-correction allowance
   in the approved B.2 report. Phase 02 migration 0003 rejects all archived-habit updates. Requested
   explicit owner resolution before declaring B.3 complete; application behaviour remains unchanged.
+- D03B-36: Owner explicitly resolved D03B-35 on 10 December: archived habits remain entirely read-only
+  even while their parent cycle is editable. Preserve migration 0003 and current B.3 validation and
+  behaviour. Correct the B.2 report's contradictory allowance; no new migration is authorised or
+  needed. Keep historical commitments, activity records, audit evidence and execution scores intact.
+  Add a focused direct-API/sync PostgreSQL regression; reuse full evidence for unchanged application
+  code and the existing three-engine local rejection test.

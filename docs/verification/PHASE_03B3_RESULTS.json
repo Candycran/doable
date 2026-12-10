@@ -220,5 +220,23 @@
     "Two Chromium CDP quota cases are not applicable on Firefox/WebKit.",
     "45 sync browser scenarios execute within three of the 254 pytest cases; do not count them twice.",
     "B.4 combined acceptance and release gates remain open."
-  ]
+  ],
+  "supplemental_verification": {
+    "executed_on": "2026-12-10",
+    "command": "uv run --project backend --frozen python scripts/run_postgres_tests.py --pg-bin tmp/postgres-runtime-18.7-2/pgsql/bin -- -q --tb=short -k archived_habit_read_only",
+    "passed": 1,
+    "deselected": 254,
+    "seconds": 3.45,
+    "application_source_unchanged": true,
+    "changed_test_sha256": {
+      "backend/tests/test_sync_domain.py": "1e287d22ea317a6d5549b58dffa7b2e80b831ade35b785bf9732900144c4e8a5"
+    },
+    "owner_decision": "Archived habits remain entirely read-only, even in editable parent cycles."
+  },
+  "fresh_checks": {
+    "date": "2026-12-10",
+    "foundation_passed": 12,
+    "npm_audit_vulnerabilities": 0,
+    "python_audit_vulnerabilities": 0
+  }
 }

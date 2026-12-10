@@ -1,6 +1,7 @@
 # Phase 03B.3: Server synchronisation and conflict resolution
 
-Prepared 3 December, final verification 4 December 2026. Scope: authorised B.3 implementation on `phase-03-offline-sync`, following
+Prepared 3 December, full verification 4 December, checkpoint finalisation 10 December 2026.
+Scope: authorised B.3 implementation on `phase-03-offline-sync`, following
 approved B.2 `c08ce06`. This report does not approve or complete B.4, merge Phase 03, or begin Phase 04.
 
 ## Repository and scope
@@ -114,8 +115,9 @@ resolution; rejected dependency chains alongside unrelated work; and lost ACK re
   target's hash. Old B.2 intents retain their original digest profile. UUIDv5 namespace/naming and all
   46 golden calculation fixtures are unchanged.
 - Archived local habit edits currently fail, matching the Phase 02 PostgreSQL archive trigger.
-  The approved B.2 report describes a different rule. Owner resolution is recorded in the continuation
-  section; neither the earlier report nor the existing database restriction is silently overridden.
+  On 10 December the owner explicitly approved this rule: archived habits remain entirely read-only,
+  even in editable cycles. The contradictory B.2 report is corrected. The existing local validator,
+  Python API/database enforcement and browser regression already match; no new migration is needed.
 - Canonical imported visions/journals use canonical references; only locally created records need
   local aliases. ACKs therefore do not demand an invented alias for downloaded data.
 - Pre-feed confirmed weeks use an explicit initial-confirmed baseline containing all existing
@@ -184,6 +186,7 @@ or not-applicable case is counted as passed.
 | `node --check frontend/tests/sync/run.mjs`, `node --check frontend/tests/sync/scenarios.mjs`, `node --check frontend/tests/offline/scenarios.mjs` | Passed |
 | `python scripts/check_repository.py --staged` | 289 file candidates, zero findings; final restaged review required |
 | `python scripts/check_history.py` | 364 reachable historical blobs, zero findings before checkpoint |
+| `uv run --project backend --frozen python scripts/run_postgres_tests.py --pg-bin tmp/postgres-runtime-18.7-2/pgsql/bin -- -q --tb=short -k archived_habit_read_only` | 10 December: 1 passed, 254 deselected in 3.45 seconds; supplemental test, not another full run |
 
 For the vault/domain browser commands, set
 `$env:PLAYWRIGHT_BROWSERS_PATH = Join-Path (Get-Location) 'tmp/phase03a/browsers'` first.
@@ -286,9 +289,13 @@ Stop at the B.3 checkpoint for owner review. Do not merge to main or begin B.4 w
   domain and 45 sync browser scenarios passed. The sync scenarios are included in three pytest cases.
 - Rechecked protected-reference/configuration safeguards: 12 foundation tests passed.
 - Current npm and Python dependency audits report zero known vulnerabilities; no dependencies changed.
-- Outstanding owner decision: B.2's approved report describes audited archived-habit title/note
-  corrections, whereas approved Phase 02 migration 0003 rejects every archived-habit update. B.3
-  currently follows the database restriction. Do not silently treat that contradiction as resolved.
-- Next action: record the owner's selected rule, make only any necessary corresponding correction,
-  run affected verification if code changes, then staged/history scans and the final authorised
-  B.3 commit/push. Physical devices and the combined B.4 gate remain outside this checkpoint.
+- Owner explicitly approved keeping archived habits entirely read-only, including title/note edits
+  in editable parent cycles. Corrected the B.2 report and recorded the decision; no application code,
+  dependencies or migrations changed. Existing full-run evidence remains applicable.
+- Added a focused real-PostgreSQL regression for direct and sync rejection, immutable replay,
+  unchanged habit/audit/activity/commitment records, unchanged scores and unchanged feed watermark.
+  Result: 1 passed in 3.45 seconds; 254 unchanged cases deliberately deselected. The earlier full
+  254-case run plus this supplemental case cover 255 distinct PostgreSQL/Python cases, without
+  representing the focused run as a full-suite rerun.
+- Next action: final staged/history scans and the authorised B.3 commit/push; verify matching local
+  and remote HEAD and clean tree. Stop before B.4. Physical devices remain at their approved gate.

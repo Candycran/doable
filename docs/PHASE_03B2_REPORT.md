@@ -215,9 +215,12 @@ $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path (Get-Location) 'tmp/phase03a/browsers'
   hash/lock race passed in **all three engines**. Clear `VAULT_TEST` for a full run. The standard suite
   now includes this test; focused-run output uses its own subdirectory to preserve full-run evidence.
 - `$env:VAULT_TEST = 'lifecycle restrictions'; npm --prefix frontend run test:offline`: the final
-  lifecycle recheck passed in all three engines, including the existing Python rule allowing an
-  audited archived-habit description correction while its cycle is editable. It neither restores
-  the habit nor alters historical occurrence snapshots. Archived cycles still reject all such edits.
+  B.2 local lifecycle recheck passed in all three engines. That local test then permitted archived-
+  habit description corrections. The earlier claim that Python permitted them was incorrect:
+  Phase 02 migration 0003 rejects every archived-habit update. On 10 December 2026 the owner explicitly
+  resolved this discrepancy: archived habits are entirely read-only, even in editable cycles.
+  B.3's TypeScript rejection and existing Python/PostgreSQL restriction implement that decision;
+  no new migration or alteration of commitments, activity history or scores is authorised.
   These three repeat checks are not counted again in the 97 distinct checks above.
 
 Browser engines: Chromium 159.0.8154.6, Firefox 159.0, WebKit 27.2. Desktop engines only; no claim of

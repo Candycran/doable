@@ -6,13 +6,52 @@ import pytest
 from app.domain_models import Cycle, Habit, Occurrence
 from app.domain_service import NAMESPACE
 from app.offline_contracts import intent_digest
-from app.sync_models import Receipt, Submission
+from app.sync_models import OwnerState, Receipt, Submission
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tests.test_execution import confirmed, expect, log_payload, revision, setup, totals
 from tests.test_sync import enrol, intent, push
 
 pytestmark = pytest.mark.postgres
+
+
+def test_archived_habit_read_only_preserves_history_and_publication(api, admin_engine):
+    cycle, _, habit = setup(api)
+    cid, hid = cycle["id"], habit["id"]
+    occurrences = confirmed(api, cid)
+    expect(api.post(f"/api/v1/occurrences/{occurrences[0]['id']}/log", json=log_payload()), 201)
+    expect(
+        api.post(
+            f"/api/v1/habits/{hid}/archive",
+            json={"reason": "Synthetic archive"},
+            headers=revision(),
+        )
+    )
+    device = enrol(api)
+
+    def preserved():
+        paths = [
+            f"/api/v1/cycles/{cid}/records/habits",
+            f"/api/v1/cycles/{cid}/records/activities",
+            f"/api/v1/cycles/{cid}/history/{hid}",
+            f"/api/v1/weeks/{cid}/1",
+        ]
+        with Session(admin_engine) as db:
+            watermark = db.scalar(select(OwnerState.committed_seq))
+        return [expect(api.get(path)) for path in paths], totals(api, cid), watermark
+
+    before = preserved()
+    patch = {"title": "Synthetic forbidden correction", "note": "Synthetic changed note"}
+    assert api.patch(f"/api/v1/habits/{hid}", json=patch, headers=revision(2)).status_code == 409
+    assert preserved() == before
+    raw = domain_intent(device, "habit", "habit.edit", hid, patch, context={"entity_id": hid})
+    raw["base_revision"] = 2
+    receipt = expect(push(api, raw))["receipts"][0]
+    assert receipt["status"] == "conflict"
+    assert receipt["result"]["code"] == "AUTHORITATIVE_DOMAIN_CONFLICT"
+    assert expect(push(api, raw))["receipts"][0] == receipt
+    assert preserved() == before
 
 
 def domain_intent(device, kind, operation, identifier, command, context=None, dependencies=None):
