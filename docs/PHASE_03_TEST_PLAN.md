@@ -366,3 +366,16 @@ are in `docs/verification/PHASE_03B3_RESULTS.json`. Fresh foundation checks: 12 
 the archived-habit discrepancy on 10 December: retain the Phase 02/B.3 entirely read-only rule. No
 application source changed. Supplement the unchanged full suites with a focused PostgreSQL regression
 covering direct/sync rejection, durable replay and preserved records, history, scores and watermark.
+
+## Phase 03B.4 in progress, 11 December 2026
+
+Owner approved B.3 def9621. Combined browser suites extend `test_sync_browser.run_browser`
+using isolated synthetic fixture controls, actual FastAPI/PostgreSQL and independently
+enrolled persistent browser profiles. `test_sync_acceptance.py` selects twelve-week,
+recovery, concurrency and maximum-size suites for Chromium/Firefox/WebKit. The exact
+64 MiB server boundary is in `test_sync_limits.py`; preserve the existing 8 MiB test.
+
+Incremental results, failures, performance observations and remaining actions are in
+[PHASE_03B4_REPORT.md](PHASE_03B4_REPORT.md). Embedded browser scenarios are not added
+to pytest totals. Existing B.3 evidence is a baseline, not final evidence for modified
+sources. No physical-phone, production or Phase 06 completion is implied.

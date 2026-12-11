@@ -129,10 +129,20 @@ export function domainRecords(view: View): AnyEntity[] {
     const local = packet.value as AnyEntity, base = remote.get(local.id);
     const operation = local.last_operation ? pending.get(local.last_operation) : undefined;
     const accepted = operation?.receipt?.result.primary;
+    // Explicit supersession removes an unaccepted definition from the active view only.
+    // Its encrypted record, immutable intent, audit and dependent operations remain intact.
+    if (!base && operation?.state === "resolved_superseded") continue;
     if (!base || operation && !["acknowledged", "resolved_superseded"].includes(operation.state) || accepted && base.server_revision! < accepted.revision) remote.set(local.id, local);
     else base.local_revision = Math.max(base.local_revision, local.local_revision + 1);
   }
-  return [...remote.values()];
+  const records = [...remote.values()];
+  const membership = new Map(records.filter(r => r.kind === "week").map(r => {
+    const d = r.data as { original_ids: string[]; addition_ids: string[]; };
+    return [r.id, new Set([...d.original_ids, ...d.addition_ids])] as const;
+  }));
+  // A pending local plan or a reviewed server plan defines its own immutable membership.
+  // Never union competing snapshots just because their retained occurrence packets coexist.
+  return records.filter(r => r.kind !== "occurrence" || membership.get((r.data as { week_id: string; }).week_id)?.has(r.id));
 }
 
 export const DOMAIN_PURPOSES: Purpose[] = ["records", "control", "shadow", "outbox", "aliases"];

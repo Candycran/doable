@@ -5,15 +5,20 @@ import socket
 import subprocess
 import threading
 import time
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 import uvicorn
 from app.config import Settings
 from app.main import create_app
+from app.models import AuthSession
+from app.security import now
+from app.sync_models import OwnerState
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.testclient import TestClient
+from sqlalchemy import update
 
 ROOT = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.postgres
@@ -21,6 +26,12 @@ pytestmark = pytest.mark.postgres
 
 @pytest.mark.parametrize("browser_engine", ["chromium", "firefox", "webkit"])
 def test_real_browser_reconnection(settings, admin_engine, signed_token, clock, browser_engine):
+    run_browser(settings, admin_engine, signed_token, clock, browser_engine)
+
+
+def run_browser(
+    settings, admin_engine, signed_token, clock, browser_engine, script="run.mjs", timeout=900
+):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -87,6 +98,81 @@ def test_real_browser_reconnection(settings, admin_engine, signed_token, clock, 
         assert set(payload) == {"nonce"} and len(payload["nonce"]) == 43
         return {"credential": signed_token(payload["nonce"])}
 
+    if script != "run.mjs":
+        # Isolated B.4 fixture controls, never installed in the production application.
+        @outer.post("/synthetic-clock")
+        def fixture_clock(payload: dict):
+            clock(date.fromisoformat(payload["day"]))
+            return {"ok": True}
+
+        @outer.post("/synthetic-expiry")
+        def fixture_expiry():
+            with admin_engine.begin() as connection:
+                connection.execute(
+                    update(AuthSession).values(expires_at=now() - timedelta(seconds=1))
+                )
+            return {"ok": True}
+
+        @outer.post("/synthetic-epoch")
+        def fixture_epoch():
+            import uuid
+
+            with admin_engine.begin() as connection:
+                connection.execute(
+                    update(OwnerState).values(stream_epoch=uuid.uuid4(), committed_seq=0)
+                )
+            return {"ok": True}
+
+        if script == "limits.mjs":
+            from app.db import session_for
+            from app.models import Vision
+            from app.offline_contracts import canonical
+            from app.sync_publication import begin, publish
+            from sqlalchemy import insert, select
+
+            from tests.test_sync_limits import snapshot_rows
+
+            seeded = 0
+
+            @outer.post("/synthetic-workload")
+            def fixture_workload(payload: dict):
+                import uuid
+
+                nonlocal seeded
+                with admin_engine.connect() as connection:
+                    owner = connection.scalar(select(OwnerState.owner_id))
+                if payload["kind"] == "snapshot":
+                    size = payload["bytes"]
+                    assert seeded < size <= 64 * 1024 * 1024
+                    rows = snapshot_rows(owner, size - seeded + (1 if seeded else 0))
+                    with admin_engine.begin() as connection:
+                        connection.execute(insert(Vision), rows)
+                    seeded = size
+                    return {"bytes": size}
+                assert payload["kind"] == "group"
+                events = [
+                    {
+                        "schema_version": 1,
+                        "kind": "history",
+                        "id": str(uuid.uuid4()),
+                        "revision": 1,
+                        "event_kind": "upsert",
+                        "data": {"synthetic": ""},
+                    }
+                    for _ in range(129)
+                ]
+                remaining = 8 * 1024 * 1024 - len(canonical(events).encode())
+                for index, event in enumerate(events):
+                    width = remaining // (len(events) - index)
+                    event["data"]["synthetic"] = "x" * width
+                    remaining -= width
+                with session_for(admin_engine) as db:
+                    begin(db, owner)
+                    group, _ = publish(db, extra=events)
+                    size = group.byte_count
+                    db.commit()
+                return {"bytes": size}
+
     outer.mount("/", api)
     with TestClient(api, base_url=origin, headers={"Origin": origin}) as client:
         challenge = client.get("/api/v1/auth/challenge").json()
@@ -117,12 +203,12 @@ def test_real_browser_reconnection(settings, admin_engine, signed_token, clock, 
                 PLAYWRIGHT_BROWSERS_PATH=str(ROOT / "tmp/phase03a/browsers"),
             )
             result = subprocess.run(
-                [node, "frontend/tests/sync/run.mjs"],
+                [node, f"frontend/tests/sync/{script}"],
                 cwd=ROOT,
                 env=environment,
                 capture_output=True,
                 text=True,
-                timeout=900,
+                timeout=timeout,
                 creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
             )
             assert result.returncode == 0, (result.stdout + result.stderr).replace(

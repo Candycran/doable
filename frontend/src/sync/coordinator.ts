@@ -137,6 +137,26 @@ export class SyncCoordinator {
             const late = pending.intent.operation_type === "late.declare";
             const blocked = pending.intent.depends_on.filter(id => terminal.get(id) !== "acknowledged");
             if (blocked.length && !late) continue;
+            if (["operation.supersede", "conflict.resolve"].includes(pending.intent.operation_type)) {
+              const originalId = (pending.intent.payload as { command: { original_operation_id: string; }; }).command.original_operation_id;
+              const original = queue.find(p => p.intent.operation_id === originalId); check(original, "ORIGINAL_INTENT_REQUIRED");
+              // Locally blocked children may never have reached the server. Register their
+              // unchanged intent before explicit supersession; recover uncertain acceptance first.
+              if (!original.receipt) {
+                if (sent >= 99) continue;
+                check(original.digest === await digest(original.intent), "IMMUTABLE_INTENT_CHANGED"); this.guard(ticket);
+                const recovered = await request<ReceiptResponse>("/api/v1/sync/receipts/query", { operation_ids: [originalId] });
+                check(recovered.receipts.length === 1 && recovered.receipts[0]!.operation_id === originalId, "INVALID_RECEIPT_QUERY");
+                let receipt = recovered.receipts[0]!;
+                if (receipt.status === "unknown" || receipt.status === "pending") {
+                  await this.storage.mark(originalId, "in_flight");
+                  const registered = await request<{ receipts: SyncReceipt[]; }>("/api/v1/sync/push", { protocol_version: 1, operations: [original.intent] });
+                  check(registered.receipts.length === 1, "INVALID_PUSH_RESPONSE"); receipt = registered.receipts[0]!; sent++;
+                }
+                check(receipt.operation_id === originalId && receipt.digest === original.digest, "RECEIPT_IDENTITY_MISMATCH");
+                await this.accept(receipt as SyncReceipt, request, ticket);
+              }
+            }
             check(pending.digest === await digest(pending.intent), "IMMUTABLE_INTENT_CHANGED"); this.guard(ticket);
             await this.storage.mark(pending.intent.operation_id, "in_flight");
             const response = await request<{ receipts: SyncReceipt[]; }>("/api/v1/sync/push", { protocol_version: 1, operations: [pending.intent] });

@@ -237,7 +237,7 @@ export class Vault {
    * No IndexedDB transaction spans decryption/planning. Caller must not call another vault method
    * inside the callback. The callback's transient view is cleared on lock and on completion. */
   async transact<T>(purposes: Purpose[], planner: (view: { id: string; purpose: Purpose; revision: number; value: unknown; }[]) =>
-    Promise<{ writes: Write[]; result: T; }>, readOnly = false): Promise<T> {
+    Promise<{ writes: Write[]; result: T; }>, readOnly = false, addresses: Partial<Record<Purpose, readonly string[]>> = {}): Promise<T> {
     const ticket = this.ticket();
     return this.writer(async () => {
       const h = await this.current(ticket, readOnly);
@@ -246,7 +246,12 @@ export class Vault {
       const detach = this.onLock(clear);
       try {
         for (const purpose of new Set(purposes)) {
-          const packets = await this.db.packets.where("[generation+purpose]").equals([h.generation, purpose]).toArray();
+          // Opaque packet addresses only. Selected packets undergo the same authenticated
+          // decryption, writer lock, epoch/header fencing and commit checks as a full view.
+          const selected = addresses[purpose];
+          const packets = selected === undefined
+            ? await this.db.packets.where("[generation+purpose]").equals([h.generation, purpose]).toArray()
+            : (await this.db.packets.bulkGet([...new Set(selected)].map(id => { uuid(id); return [h.generation, purpose, id]; }))).filter((p): p is Packet => p !== undefined);
           for (const packet of packets) {
             this.assertPacket(packet, h, purpose, packet.id);
             const value = await this.worker!.call("open", packet); this.check(ticket);

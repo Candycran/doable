@@ -250,16 +250,20 @@ def snapshot_events(db, owner_id):
     events, size = [], 2
     # Same owner lock as writers. Materialise immutable rows, never paginate live data.
     for model in DOMAIN:
-        for row in db.scalars(
+        rows = db.scalars(
             select(model).where(model.owner_id == owner_id).execution_options(yield_per=128)
-        ):
-            item = event_body(row)
-            size += len(canonical(item).encode()) + 1
-            if size > MAX_SNAPSHOT:
-                raise HTTPException(422, "SYNC_SNAPSHOT_TOO_LARGE")
-            events.append(item)
+        )
+        try:
+            for row in rows:
+                item = event_body(row)
+                size += len(canonical(item).encode()) + bool(events)
+                if size > MAX_SNAPSHOT:
+                    raise HTTPException(422, "SYNC_SNAPSHOT_TOO_LARGE")
+                events.append(item)
+        finally:
+            rows.close()
     for item in metadata_events(db, owner_id):
-        size += len(canonical(item).encode()) + 1
+        size += len(canonical(item).encode()) + bool(events)
         if size > MAX_SNAPSHOT:
             raise HTTPException(422, "SYNC_SNAPSHOT_TOO_LARGE")
         events.append(item)

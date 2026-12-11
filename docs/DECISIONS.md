@@ -260,3 +260,28 @@ will use a dedicated development branch.
   needed. Keep historical commitments, activity records, audit evidence and execution scores intact.
   Add a focused direct-API/sync PostgreSQL regression; reuse full evidence for unchanged application
   code and the existing three-engine local rejection test.
+
+## Phase 03B.4 integration, 11 December 2026
+
+- D03B-37: Owner approved B.3 def9621 and authorised combined B.4 acceptance only, including
+  incremental commits/pushes to phase-03-offline-sync. Preserve main, all protected assets,
+  the approved stack, archive semantics and physical-device/Phase 06 gates.
+- D03B-38: Competing weekly plans select one plan's immutable occurrence membership in the
+  active local projection. Rejected/superseded encrypted records and intent/history remain
+  available; never union competing denominators or delete losing evidence.
+- D03B-39: A locally blocked original may be unknown to the server. Before reviewed
+  supersession, reconcile its receipt and, if necessary, submit its unchanged original body
+  through normal authentication/validation. Retain immutable IDs/digests and count that
+  request within the coordinator's bounded upload pass. Accepted work cannot be superseded
+  into duplicate credit.
+- D03B-40: Exact snapshot byte accounting includes canonical array delimiters correctly;
+  close server-side streaming results on rejection. Bound cumulative staged client bytes
+  before another page commits, retaining final digest/schema/relationship validation and
+  atomic activation. B.4 measurements and final evidence remain in PHASE_03B4_REPORT.md.
+- D03B-41: The maximum-size baseline exposed repeated full staged-shadow decryption per
+  page. Add encrypted per-stage page metadata and optional opaque packet-address selection
+  within the existing vault transaction API. Preserve the same authenticated packet checks,
+  writer lock, nonce reservation, epoch/header fencing and atomic commits; no plaintext
+  domain index, persistent plaintext/key cache, old-data cleanup or cryptographic change.
+  Legacy stages remain readable. Final activation still validates complete content and
+  relationships. Performance and security regressions must pass before B.4 acceptance.

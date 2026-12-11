@@ -1,10 +1,11 @@
 /** Staging is invisible until a single encrypted activation/cursor transaction commits. */
 import { Vault, Write } from "../vault/vault";
-import { canonical, check, digest, Pending, SyncReceipt, SYNC_CREDENTIALS, validateReceipt } from "../domain/contracts";
+import { canonical, check, digest, Pending, SyncReceipt, SYNC_CREDENTIALS, uuid5, validateReceipt } from "../domain/contracts";
 import { Activation, activeEvents, DOMAIN_PURPOSES, project, ServerEvent, stageEvents, StageRecord, SyncState, SYNC_STATE, validateEvent, View } from "../domain/server-state";
 import { Credentials } from "./transport";
 import { identifier } from "../domain/validation";
 export type Stage = { id: string; source: "bootstrap" | "group" | "ack"; epoch: string; seq: number; count: number; digest: string; };
+type StageLedger = { kind: "sync_staging"; stage: Stage; pages: { id: string; index: number; count: number; bytes: number; }[]; };
 const put = (view: View, purpose: Write["purpose"], id: string, value: unknown): Write => ({ purpose, id, expectedRevision: view.find(p => p.purpose === purpose && p.id === id)?.revision ?? 0, value });
 export class SyncStorage {
   constructor(readonly vault: Vault) { }
@@ -36,15 +37,39 @@ export class SyncStorage {
     for (const event of items) { validateEvent(event); check(new TextEncoder().encode(canonical(event)).length <= 64 * 1024, "EVENT_TOO_LARGE"); }
     // Reserve room for page metadata within the existing 256 KiB encrypted packet limit.
     check(new TextEncoder().encode(canonical(items)).length <= 248 * 1024, "PAGE_TOO_LARGE");
-    await this.vault.transact(["shadow"], async view => {
-      const existing = view.map(p => p.value as StageRecord).filter(p => p.stage_id === stage.id);
-      const prior = existing.find(p => p.index === start);
-      if (prior) { check(canonical(stageEvents(prior)) === canonical(items), "STAGE_PAGE_CHANGED"); return { writes: [], result: undefined }; }
-      check(existing.every(p => p.index + stageEvents(p).length <= start || p.index >= start + items.length), "OVERLAPPING_STAGE_PAGE");
-      if (!items.length) return { writes: [], result: undefined };
-      const value: StageRecord = { kind: "sync_stage", stage_id: stage.id, source: stage.source, epoch: stage.epoch, seq: stage.seq, index: start, events: items };
-      return { writes: [{ purpose: "shadow", id: crypto.randomUUID(), expectedRevision: 0, value }], result: undefined };
-    });
+    let cancelled = false;
+    const detach = this.vault.onLock(() => { cancelled = true; });
+    try {
+      const pageId = await uuid5(`sync-page:${stage.id}:${start}`);
+      check(!cancelled, "SYNC_LOCKED");
+      const known = await this.vault.read("control", stage.id) as StageLedger | undefined;
+      check(!cancelled, "SYNC_LOCKED");
+      // Earlier B.3 random-address pages remain readable. Scan them once when adopting
+      // an old stage; subsequent pages use an encrypted ledger and opaque page addresses.
+      await this.vault.transact(["shadow", "control"], async view => {
+        check(!cancelled, "SYNC_LOCKED");
+        const ledger = view.find(p => p.purpose === "control" && p.id === stage.id)?.value as StageLedger | undefined;
+        check(!ledger || ledger.kind === "sync_staging" && canonical(ledger.stage) === canonical(stage), "STAGE_CHANGED");
+        const pages = ledger?.pages ?? view.filter(p => p.purpose === "shadow" && (p.value as StageRecord).stage_id === stage.id).map(p => {
+          const row = p.value as StageRecord;
+          check(row.source === stage.source && row.epoch === stage.epoch && row.seq === stage.seq, "STAGE_CHANGED");
+          return { id: p.id, index: row.index, count: stageEvents(row).length, bytes: new TextEncoder().encode(canonical(stageEvents(row))).length };
+        });
+        const prior = pages.find(p => p.index === start);
+        if (prior) {
+          const packet = view.find(p => p.purpose === "shadow" && p.id === prior.id); check(packet, "INCOMPLETE_STAGE");
+          check(canonical(stageEvents(packet.value as StageRecord)) === canonical(items), "STAGE_PAGE_CHANGED"); return { writes: [], result: undefined };
+        }
+        check(pages.every(p => p.index + p.count <= start || p.index >= start + items.length), "OVERLAPPING_STAGE_PAGE");
+        if (!items.length) return { writes: [], result: undefined };
+        const pageBytes = new TextEncoder().encode(canonical(items)).length;
+        const bytes = 1 + pages.reduce((size, p) => size + p.bytes - 1, 0) + pageBytes - 1;
+        check(bytes <= (stage.source === "bootstrap" ? 64 : 8) * 1024 * 1024, "STAGE_TOO_LARGE");
+        const value: StageRecord = { kind: "sync_stage", stage_id: stage.id, source: stage.source, epoch: stage.epoch, seq: stage.seq, index: start, events: items };
+        const next: StageLedger = { kind: "sync_staging", stage, pages: [...pages, { id: pageId, index: start, count: items.length, bytes: pageBytes }] };
+        return { writes: [{ purpose: "shadow", id: pageId, expectedRevision: 0, value }, put(view, "control", stage.id, next)], result: undefined };
+      }, false, known ? { control: [stage.id], shadow: [known.pages.find(p => p.index === start)?.id ?? pageId] } : { control: [stage.id] });
+    } finally { detach(); }
   }
   private async complete(view: View, stage: Stage) {
     const records = view.filter(p => p.purpose === "shadow" && (p.value as StageRecord).stage_id === stage.id).map(p => p.value as StageRecord).sort((a, b) => a.index - b.index);
