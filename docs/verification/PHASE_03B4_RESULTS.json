@@ -1,0 +1,577 @@
+{
+  "phase": "03B.4",
+  "status": "in_progress",
+  "updated": "2026-12-14",
+  "checkpoint": "e13f1c51b468ece41c41b4c4b2b0dd3251ee915a",
+  "physical_devices_tested": false,
+  "pre_framework_hashes": {
+    "backend/app/__init__.py": "3b34d989549caf61fee998646f759f56f85fc0ad7910c0cd0aed92d2004c9bdc",
+    "backend/app/calculations.py": "85b1a7f18c464ce7fd0c013122f22a9758b20ae08aea8a93f8b39f72283c03e7",
+    "backend/app/config.py": "f4167d35d02239e8f9b21a67d54a320eee038c14f6d544c0a216068312866aa0",
+    "backend/app/db.py": "470d95e6364f26d62b657d066926c5c9359eff06cb0e6b467b2099b17be705b8",
+    "backend/app/domain_api.py": "622668a2bc4bc114eab36cbe35e1de1dd997ace55446a705b002c3ab04e4a5f4",
+    "backend/app/domain_models.py": "29658e0cfff9578f94836a238a658fce85d2964308f25cb7ba059b85243227bd",
+    "backend/app/domain_schemas.py": "8e6994c23689bd3e255ce496e568e6f8d520b663fa1ca83f8aa5c9023a13810f",
+    "backend/app/domain_service.py": "cd5c5e1da77cf0936b953e6a7797134d4e1327aead53b1bf6c5c6ef6cb481498",
+    "backend/app/main.py": "61015efeef9a480797af25a9d20d2d5f35295b2c4879f24730a25b8a227b044e",
+    "backend/app/models.py": "44c2f613e059178d08cd746d6eeb4f29888d8a876c29514e3caf56d2ca1197d7",
+    "backend/app/offline_contracts.py": "99a5e5714ba0e5e8c10a51fa14596f5520663d5dda49c7775bb73f5b7fb1181c",
+    "backend/app/schemas.py": "5cb36601f5b30762b823d654aecba9decaa565a16054da19f2b75c1fa64a4a75",
+    "backend/app/security.py": "944da12b4369ff0fcc6290bfa7433baf261c500891a6fbb95795c07dcdabc50e",
+    "backend/app/sync_api.py": "c4d51ca4cfa51940b82fefdf204563a7ac6e21caf57bccd2979b11171256d43c",
+    "backend/app/sync_dispatch.py": "58a744008000785380eccad986fcc842e208fcb0cbac2e131c88aaa9967243e0",
+    "backend/app/sync_models.py": "d03c67504ecafbc45282e7c908f82e79f27a62dfd0907b6864ca7026dad13050",
+    "backend/app/sync_operations.py": "821c95943ff467f8523500a1060aed1d1cfd6fc5e70135515103ffe243e27fdc",
+    "backend/app/sync_publication.py": "82f1ebfcf48f1498a683069b512397ff870cd815a85adf926ffd04ff7143c103",
+    "backend/app/sync_schemas.py": "1184229467db85adfa1ca0e788073d7754532415119ffc1e33cc37fbf8b376a2",
+    "backend/app/sync_transport.py": "418f90afe3b093771020bc25dfb2a9a0238828a49368f32121ae64c4cd5d81e5",
+    "backend/uv.lock": "be1fcefc5eeece519d984ecf52a08b9443255fb5bb6b3574d619e353af6a9c72",
+    "frontend/package-lock.json": "b98a2c742a2b329cc70fccc86f3de0522ce20fa7df37ab27829219c72bde59a7",
+    "frontend/public/vault-crypto.js": "041fececc1a122de1db702f43112e498c5a1024e47e9e61d7343deefaee3f96c",
+    "frontend/src/domain/calculations.ts": "9286ac66117fdda25d75bb87ba6d69ed9fb6dba15ce62dfa8d3be3e1431fbaad",
+    "frontend/src/domain/commands.ts": "a034ce3668b6384e0a9ca2ccbb73c6fb653ab1eca2544581dbf874307530d72e",
+    "frontend/src/domain/contracts.test.ts": "d92d25fe31159b2d79660cda6f01051165fc7197f8efc771f2168ed798372d3b",
+    "frontend/src/domain/contracts.ts": "5452d9dafae4f0147964b8e05bc6c09a6478239cf40a992e0a93230f77067a1b",
+    "frontend/src/domain/entities.ts": "e0f2289a16438126cb88ce55d01dcbccac7cc20cde272faa9e16eee0c39c4ee2",
+    "frontend/src/domain/planning.ts": "f26a92d177dbdd04d011b036c72bcbd5963b7977c16830bd918548476629e1c4",
+    "frontend/src/domain/queries.ts": "9ea0e833b53982ee367d0dccc3b231066d8532a283d4388098fb28c82825d17c",
+    "frontend/src/domain/server-state.ts": "07e8550af7eea073ddfca2c069621fe16befccbdd8c7a5b5b6b26bee16502c32",
+    "frontend/src/domain/validation.ts": "48c416043b05f0afa67f4de06facb6e6589c9dba6da5b35677ad68a2e452932c",
+    "frontend/src/sync/coordinator.ts": "a06b5c8a52c660c6d72b0a2e658dfaeda2916b48d8362ef37e85a51e1d76306e",
+    "frontend/src/sync/storage.ts": "b2830a329883c9b5e125d57b844c7010e0e63f840fe41567069fc4d6cad98f88",
+    "frontend/src/sync/transport.ts": "ed00982675e1f94348ef9133524aa1858a08b80db36687594f037adb45a9c576",
+    "frontend/src/vault/crypto.ts": "50b3fd8f9d6c0eb7dfc1e867af470bc20ad0f83510aef79aba3780a82f83c8ab",
+    "frontend/src/vault/database.ts": "22259df3f28ea2395d648df018d49d6b7505ae0db3e5589f1c43f560d2cf734e",
+    "frontend/src/vault/format.ts": "cbedda15bc93a0a8bb08e3e240b37a4c7e45a9abf56830d05d7953a13263811d",
+    "frontend/src/vault/vault.ts": "81f103555d838e5c2505ce6176f0ca7e0033bb47b801530b61347e7e9c9d3ffa",
+    "frontend/src/vault/worker-client.ts": "f871d72a34882f6efb83ad2c1ca88b2db751e3f68fd3c4cd41d1d06789594cce",
+    "frontend/src/vault/worker.ts": "0310fea4579810fdc30827e1183cf0feeb748c35d7aae4f6961ecf7267e0e8e1",
+    "tmp/phase03b3/client.js": "592e6c67ee7b954f08740e8f144d0db9d369371140cfcf3f672a993d8c5c95ab"
+  },
+  "current_hashes": {
+    "backend/app/__init__.py": "3b34d989549caf61fee998646f759f56f85fc0ad7910c0cd0aed92d2004c9bdc",
+    "backend/app/calculations.py": "85b1a7f18c464ce7fd0c013122f22a9758b20ae08aea8a93f8b39f72283c03e7",
+    "backend/app/config.py": "f4167d35d02239e8f9b21a67d54a320eee038c14f6d544c0a216068312866aa0",
+    "backend/app/db.py": "470d95e6364f26d62b657d066926c5c9359eff06cb0e6b467b2099b17be705b8",
+    "backend/app/domain_api.py": "622668a2bc4bc114eab36cbe35e1de1dd997ace55446a705b002c3ab04e4a5f4",
+    "backend/app/domain_models.py": "29658e0cfff9578f94836a238a658fce85d2964308f25cb7ba059b85243227bd",
+    "backend/app/domain_schemas.py": "8e6994c23689bd3e255ce496e568e6f8d520b663fa1ca83f8aa5c9023a13810f",
+    "backend/app/domain_service.py": "cd5c5e1da77cf0936b953e6a7797134d4e1327aead53b1bf6c5c6ef6cb481498",
+    "backend/app/main.py": "61015efeef9a480797af25a9d20d2d5f35295b2c4879f24730a25b8a227b044e",
+    "backend/app/models.py": "44c2f613e059178d08cd746d6eeb4f29888d8a876c29514e3caf56d2ca1197d7",
+    "backend/app/offline_contracts.py": "99a5e5714ba0e5e8c10a51fa14596f5520663d5dda49c7775bb73f5b7fb1181c",
+    "backend/app/schemas.py": "5cb36601f5b30762b823d654aecba9decaa565a16054da19f2b75c1fa64a4a75",
+    "backend/app/security.py": "944da12b4369ff0fcc6290bfa7433baf261c500891a6fbb95795c07dcdabc50e",
+    "backend/app/sync_api.py": "c4d51ca4cfa51940b82fefdf204563a7ac6e21caf57bccd2979b11171256d43c",
+    "backend/app/sync_dispatch.py": "58a744008000785380eccad986fcc842e208fcb0cbac2e131c88aaa9967243e0",
+    "backend/app/sync_models.py": "d03c67504ecafbc45282e7c908f82e79f27a62dfd0907b6864ca7026dad13050",
+    "backend/app/sync_operations.py": "821c95943ff467f8523500a1060aed1d1cfd6fc5e70135515103ffe243e27fdc",
+    "backend/app/sync_publication.py": "82f1ebfcf48f1498a683069b512397ff870cd815a85adf926ffd04ff7143c103",
+    "backend/app/sync_schemas.py": "1184229467db85adfa1ca0e788073d7754532415119ffc1e33cc37fbf8b376a2",
+    "backend/app/sync_transport.py": "418f90afe3b093771020bc25dfb2a9a0238828a49368f32121ae64c4cd5d81e5",
+    "backend/uv.lock": "be1fcefc5eeece519d984ecf52a08b9443255fb5bb6b3574d619e353af6a9c72",
+    "frontend/package-lock.json": "e715ea225f650aa2a8e8989f9263a9b6328d9e0e0e2a03aa7d0b05c2ab44d899",
+    "frontend/public/vault-crypto.js": "041fececc1a122de1db702f43112e498c5a1024e47e9e61d7343deefaee3f96c",
+    "frontend/src/domain/calculations.ts": "9286ac66117fdda25d75bb87ba6d69ed9fb6dba15ce62dfa8d3be3e1431fbaad",
+    "frontend/src/domain/commands.ts": "a034ce3668b6384e0a9ca2ccbb73c6fb653ab1eca2544581dbf874307530d72e",
+    "frontend/src/domain/contracts.test.ts": "d92d25fe31159b2d79660cda6f01051165fc7197f8efc771f2168ed798372d3b",
+    "frontend/src/domain/contracts.ts": "5452d9dafae4f0147964b8e05bc6c09a6478239cf40a992e0a93230f77067a1b",
+    "frontend/src/domain/entities.ts": "e0f2289a16438126cb88ce55d01dcbccac7cc20cde272faa9e16eee0c39c4ee2",
+    "frontend/src/domain/planning.ts": "f26a92d177dbdd04d011b036c72bcbd5963b7977c16830bd918548476629e1c4",
+    "frontend/src/domain/queries.ts": "9ea0e833b53982ee367d0dccc3b231066d8532a283d4388098fb28c82825d17c",
+    "frontend/src/domain/server-state.ts": "07e8550af7eea073ddfca2c069621fe16befccbdd8c7a5b5b6b26bee16502c32",
+    "frontend/src/domain/validation.ts": "48c416043b05f0afa67f4de06facb6e6589c9dba6da5b35677ad68a2e452932c",
+    "frontend/src/sync/coordinator.ts": "a06b5c8a52c660c6d72b0a2e658dfaeda2916b48d8362ef37e85a51e1d76306e",
+    "frontend/src/sync/storage.ts": "b2830a329883c9b5e125d57b844c7010e0e63f840fe41567069fc4d6cad98f88",
+    "frontend/src/sync/transport.ts": "ed00982675e1f94348ef9133524aa1858a08b80db36687594f037adb45a9c576",
+    "frontend/src/vault/crypto.ts": "50b3fd8f9d6c0eb7dfc1e867af470bc20ad0f83510aef79aba3780a82f83c8ab",
+    "frontend/src/vault/database.ts": "22259df3f28ea2395d648df018d49d6b7505ae0db3e5589f1c43f560d2cf734e",
+    "frontend/src/vault/format.ts": "cbedda15bc93a0a8bb08e3e240b37a4c7e45a9abf56830d05d7953a13263811d",
+    "frontend/src/vault/vault.ts": "81f103555d838e5c2505ce6176f0ca7e0033bb47b801530b61347e7e9c9d3ffa",
+    "frontend/src/vault/worker-client.ts": "f871d72a34882f6efb83ad2c1ca88b2db751e3f68fd3c4cd41d1d06789594cce",
+    "frontend/src/vault/worker.ts": "0310fea4579810fdc30827e1183cf0feeb748c35d7aae4f6961ecf7267e0e8e1",
+    "tmp/phase03b3/client.js": "592e6c67ee7b954f08740e8f144d0db9d369371140cfcf3f672a993d8c5c95ab"
+  },
+  "framework_refresh_changed_files": [
+    "frontend/package-lock.json"
+  ],
+  "completed_final_checks": {
+    "typescript_tests": 127,
+    "vault_browser_scenarios": 73,
+    "expo_doctor_checks": 20,
+    "web_build": "passed",
+    "typecheck": "passed",
+    "npm_vulnerabilities": 0,
+    "python_audit": "no known vulnerabilities",
+    "ruff": "passed"
+  },
+  "running": [
+    "PostgreSQL baseline plus snapshot limit",
+    "combined acceptance/recovery/concurrency",
+    "maximum workload browser suites",
+    "offline-domain browser regressions"
+  ],
+  "diagnostic_results": {
+    "acceptance-chromium.json": {
+      "engine": "chromium",
+      "physicalDevice": false,
+      "passed": [
+        "Competing confirmed plans preserve original denominator and rejected local evidence",
+        "Two independently enrolled devices complete twelve weeks, extended offline periods and process restart with Python/TypeScript score parity",
+        "Final retrospective, archive and atomic definition-only copy preserve historical scores"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 6588,
+          "queue": 11
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1183,
+          "queue": 12
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 444,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 435,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 93681,
+          "queue": 63
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 13766,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 87257,
+          "queue": 51
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 48955,
+          "queue": 63
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 11719,
+          "queue": 68
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 4905,
+          "queue": 51
+        }
+      ],
+      "current": "Final retrospective, archive and atomic definition-only copy preserve historical scores",
+      "complete": true
+    },
+    "acceptance-firefox.json": {
+      "engine": "firefox",
+      "physicalDevice": false,
+      "passed": [
+        "Competing confirmed plans preserve original denominator and rejected local evidence",
+        "Two independently enrolled devices complete twelve weeks, extended offline periods and process restart with Python/TypeScript score parity",
+        "Final retrospective, archive and atomic definition-only copy preserve historical scores"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 8540,
+          "queue": 11
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1927,
+          "queue": 12
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 509,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 547,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 133870,
+          "queue": 63
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 24435,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 157095,
+          "queue": 51
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 77013,
+          "queue": 63
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 19243,
+          "queue": 68
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 8193,
+          "queue": 51
+        }
+      ],
+      "current": "Final retrospective, archive and atomic definition-only copy preserve historical scores",
+      "complete": true
+    },
+    "acceptance-webkit.json": {
+      "engine": "webkit",
+      "physicalDevice": false,
+      "startedAt": "2026-12-11T10:45:26.236Z",
+      "passed": [
+        "Competing confirmed plans preserve original denominator and rejected local evidence"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 65876,
+          "queue": 11
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 11638,
+          "queue": 12
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 3320,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 4598,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1127180,
+          "queue": 63
+        }
+      ],
+      "current": "offline week 6",
+      "browserVersion": "27.2",
+      "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'locked'\n- 'completed'\n\n    at sync (file:///C:/Users/DELL/Desktop/PRAISE/Projects/doable/frontend/tests/sync/acceptance.mjs:63:12)\n    at async file:///C:/Users/DELL/Desktop/PRAISE/Projects/doable/frontend/tests/sync/acceptance.mjs:142:25"
+    },
+    "conflicts-chromium.json": {
+      "engine": "chromium",
+      "physicalDevice": false,
+      "startedAt": "2026-12-11T10:39:56.590Z",
+      "passed": [
+        "Simultaneous fifth-goal proposals serialize to five authoritative goals and retain the rejected sixth locally",
+        "Concurrent independently enrolled cycle starts preserve the single-active-cycle constraint and losing intent"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 6671,
+          "queue": 9
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 666,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1177,
+          "queue": 10
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 715,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1012,
+          "queue": 11
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 175,
+          "queue": 0
+        }
+      ],
+      "current": "Concurrent independently enrolled cycle starts preserve the single-active-cycle constraint and losing intent",
+      "browserVersion": "159.0.8154.6",
+      "complete": true
+    },
+    "conflicts-firefox.json": {
+      "engine": "firefox",
+      "physicalDevice": false,
+      "startedAt": "2026-12-11T10:40:17.927Z",
+      "passed": [
+        "Simultaneous fifth-goal proposals serialize to five authoritative goals and retain the rejected sixth locally",
+        "Concurrent independently enrolled cycle starts preserve the single-active-cycle constraint and losing intent"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 7234,
+          "queue": 9
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 918,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1718,
+          "queue": 10
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1174,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1582,
+          "queue": 11
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 356,
+          "queue": 0
+        }
+      ],
+      "current": "Concurrent independently enrolled cycle starts preserve the single-active-cycle constraint and losing intent",
+      "browserVersion": "159.0",
+      "complete": true
+    },
+    "conflicts-webkit.json": {
+      "engine": "webkit",
+      "physicalDevice": false,
+      "startedAt": "2026-12-11T10:41:03.414Z",
+      "passed": [
+        "Simultaneous fifth-goal proposals serialize to five authoritative goals and retain the rejected sixth locally",
+        "Concurrent independently enrolled cycle starts preserve the single-active-cycle constraint and losing intent"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 44853,
+          "queue": 9
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 4723,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 9318,
+          "queue": 10
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 5319,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 9758,
+          "queue": 11
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1995,
+          "queue": 0
+        }
+      ],
+      "current": "Concurrent independently enrolled cycle starts preserve the single-active-cycle constraint and losing intent",
+      "browserVersion": "27.2",
+      "complete": true
+    },
+    "limits-baseline-chromium.json": {
+      "engine": "chromium",
+      "physicalDevice": false,
+      "passed": [
+        "1048576-byte snapshot activates with bounded pages and retained earlier staging"
+      ],
+      "measurements": [
+        {
+          "task": "snapshot",
+          "bytes": 1048576,
+          "milliseconds": 3888,
+          "activationMilliseconds": 346.90000009536743,
+          "pages": 5,
+          "maximumPageBytes": 250263,
+          "count": 126,
+          "packets": 7,
+          "storage": {
+            "persistent": false,
+            "usage": 2150947,
+            "quota": 10739569187
+          },
+          "heap": 19300000
+        }
+      ],
+      "current": "snapshot 67108864 bytes"
+    },
+    "limits-chromium.json": {
+      "engine": "chromium",
+      "physicalDevice": false,
+      "startedAt": "2026-12-11T10:39:29.298Z",
+      "passed": [
+        "1048576-byte snapshot activates with bounded pages and retained earlier staging",
+        "67108864-byte snapshot activates with bounded pages and retained earlier staging",
+        "Maximum snapshot activation quota failure preserves prior records and applied cursor",
+        "Exact 8-MiB PostgreSQL group reconciles over retained maximum snapshot history",
+        "8-MiB plus one byte is rejected during staging while existing encrypted records survive",
+        "64-MiB plus one byte is rejected during staging while existing encrypted records survive"
+      ],
+      "measurements": [
+        {
+          "task": "snapshot",
+          "bytes": 1048576,
+          "milliseconds": 6250,
+          "activationMilliseconds": 970.2999999523163,
+          "pages": 5,
+          "maximumPageBytes": 250264,
+          "count": 126,
+          "packets": 8,
+          "storage": {
+            "persistent": false,
+            "usage": 2183761,
+            "quota": 10739602001
+          },
+          "heap": 24500000
+        },
+        {
+          "task": "snapshot",
+          "bytes": 67108864,
+          "milliseconds": 253357,
+          "activationMilliseconds": 39900.09999990463,
+          "pages": 269,
+          "maximumPageBytes": 253256,
+          "count": 8058,
+          "packets": 278,
+          "storage": {
+            "persistent": false,
+            "usage": 140029915,
+            "quota": 10877448155
+          },
+          "heap": 24500000
+        },
+        {
+          "task": "8-MiB-group-with-retained-maximum-snapshots",
+          "milliseconds": 66641
+        }
+      ],
+      "current": "64-MiB plus one byte is rejected during staging while existing encrypted records survive",
+      "browserVersion": "159.0.8154.6",
+      "complete": true,
+      "memory": {
+        "sampledBrowserWorkingSetPeakBytes": 869052416,
+        "samples": 57,
+        "intervalMilliseconds": 10000
+      }
+    },
+    "recovery-chromium.json": {
+      "engine": "chromium",
+      "physicalDevice": false,
+      "passed": [
+        "Conflicting parent preserves blocked child while independent branch commits",
+        "Explicit reviewed child supersession uses a fresh UUID without changing original intent or parent",
+        "Archived parent rejects offline child correction without deleting local evidence or resurrecting archive",
+        "110-operation chain and audit history survive actual session expiry, authorised reauthentication and epoch resnapshot",
+        "Repeated post-commit response loss and browser restart recover the original chain receipts",
+        "Revoked device retains local access; new authorised device adopts original intent and preserves its revision conflict"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 293,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 281,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 534,
+          "queue": 3
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 287,
+          "queue": 4
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 567,
+          "queue": 5
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 486,
+          "queue": 6
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 444,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 393,
+          "queue": 3
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 364,
+          "queue": 7
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 84,
+          "queue": 3
+        },
+        {
+          "task": "resnapshot-with-110-pending-commands",
+          "milliseconds": 1130
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 213290,
+          "queue": 113
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 259,
+          "queue": 1
+        }
+      ],
+      "current": "Revoked device retains local access; new authorised device adopts original intent and preserves its revision conflict",
+      "complete": true
+    }
+  }
+}

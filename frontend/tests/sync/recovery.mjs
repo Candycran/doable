@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { origin, devices, results, record, pass, interact, login, open, device, command, sync, read, edit, day } from "./acceptance.mjs";
+import { origin, devices, results, record, pass, interact, returnToDevice, login, open, device, command, sync, read, edit, day } from "./acceptance.mjs";
 try {
   const a = await device(), vision = crypto.randomUUID();
   await command(a, { type: "vision.create", entity_id: vision, payload: { vision: "Synthetic concurrent baseline" } }); await sync(a);
@@ -70,6 +70,7 @@ try {
   await pass("Repeated post-commit response loss and browser restart recover the original chain receipts");
   // Explicit revoked-device recovery on a newly enrolled device; credentials are never copied.
   await login(a, true);
+  await returnToDevice(b);
   const source = await b.page.evaluate(async () => (await coordinator.storage.credentials()).device_id);
   await a.page.evaluate(id => coordinator.revoke(id), source);
   const retained = await edit(b, "vision", bVision, { vision: "Synthetic pending work after revocation" });

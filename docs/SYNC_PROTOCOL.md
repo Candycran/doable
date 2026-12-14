@@ -566,3 +566,31 @@ while the final restore/recovery interface and credential-free backup packaging 
 See [PHASE_03B3_REPORT.md](PHASE_03B3_REPORT.md), [PHASE_03_TEST_PLAN.md](PHASE_03_TEST_PLAN.md) and
 the [client integration guide](../frontend/src/sync/README.md) for actual evidence and remaining B.4/
 physical-device gates. No product screens, service worker, hosting or production credentials added.
+
+### B.4 integration refinements, 11 December 2026
+
+The client projects occurrences from the selected week's explicit original/addition ID lists.
+Competing retained local packets are not automatically unioned into an authoritative denominator.
+Explicitly superseded unaccepted definitions leave the active projection, while encrypted source
+packets, immutable intents, audit evidence and blocked children remain available.
+
+A locally blocked child may have no server submission. Before sending reviewed supersession,
+the coordinator queries its original receipt and, when necessary, registers the unchanged original
+through the normal authenticated push route. Registration counts toward the 100-upload pass limit.
+Uncertain acceptance is reconciled first; an accepted original cannot be superseded into new credit.
+
+New staging pages also maintain a small encrypted control ledger containing the stage descriptor,
+opaque packet addresses, ranges and canonical byte counts. Subsequent pages read selected addresses
+inside the existing vault writer lock instead of decrypting all prior shadow pages. All selected
+packets still undergo authenticated decryption and header/epoch checks; page and ledger commit
+atomically with durable pre-encryption nonce reservations. A lock cancels the entire multi-step
+staging call, including its metadata lookup. Legacy random-address/single-event pages remain readable.
+Final activation independently validates the complete staged content, digest, schema and relationships.
+The ledger is not an alternative source of truth for activation or a plaintext domain index.
+
+Canonical array sizes accept exactly 8 MiB per change group and 64 MiB per snapshot. Client staging
+rejects additional pages that would exceed those bounds, without activating them or deleting prior
+data. Server snapshot accounting includes array delimiters exactly and closes streamed results on
+overflow. Retained inactive stages and old generations are not garbage-collected in this phase.
+Full-view validation and retained-history memory/latency remain measured limitations; no change to
+cryptography, lock timing, transaction atomicity or approved physical-device gates is implied.

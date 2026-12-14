@@ -1,5 +1,6 @@
 """Real browsers connect to real FastAPI/PostgreSQL. Google certificates alone are synthetic."""
 
+import hashlib
 import os
 import socket
 import subprocess
@@ -60,6 +61,15 @@ def run_browser(
         creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
     )
     assert built.returncode == 0, built.stdout + built.stderr
+    source_files = sorted(
+        list((ROOT / "frontend/src").rglob("*.ts"))
+        + list((ROOT / "backend/app").rglob("*.py"))
+        + [ROOT / "frontend/package-lock.json", ROOT / "backend/uv.lock"]
+    )
+    source_hash = hashlib.sha256()
+    for source in source_files:
+        source_hash.update(source.relative_to(ROOT).as_posix().encode())
+        source_hash.update(source.read_bytes().replace(b"\r\n", b"\n"))
     outer = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     headers = {
         "Cache-Control": "no-store",
@@ -201,6 +211,7 @@ def run_browser(
                 DOABLE_BROWSER_COOKIE=cookie,
                 DOABLE_BROWSER_ENGINE=browser_engine,
                 PLAYWRIGHT_BROWSERS_PATH=str(ROOT / "tmp/phase03a/browsers"),
+                DOABLE_TEST_SOURCE_DIGEST=source_hash.hexdigest(),
             )
             result = subprocess.run(
                 [node, f"frontend/tests/sync/{script}"],

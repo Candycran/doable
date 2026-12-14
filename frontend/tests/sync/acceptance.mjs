@@ -8,14 +8,23 @@ delete process.env.DOABLE_BROWSER_COOKIE;
 const output = path.resolve("tmp/phase03b4"); await mkdir(output, { recursive: true });
 const launcher = { chromium, firefox, webkit }[engine], devices = [];
 const suite = path.basename(process.argv[1], ".mjs");
-const results = { engine, physicalDevice: false, startedAt: new Date().toISOString(), passed: [], measurements: [], current: "initialising" };
+const results = { engine, physicalDevice: false, sourceDigest: process.env.DOABLE_TEST_SOURCE_DIGEST, startedAt: new Date().toISOString(), passed: [], measurements: [], current: "initialising" };
 const record = async label => { results.current = label; await writeFile(path.join(output, `${suite}-${engine}.json`), JSON.stringify(results, null, 2)); };
 const pass = async label => { results.passed.push(label); await record(label); };
 const phrase = "synthetic orchard cobalt otter meadow lantern";
 const day = (week, offset = 0) => new Date(Date.UTC(2028, 2, 24 + (week - 1) * 7 + offset)).toISOString().slice(0, 10);
 async function interact(d) { await d.page.mouse.click(1, 1); }
-async function login(d, resume = false) {
+async function returnToDevice(d) {
   await interact(d);
+  // Another independently enrolled device may have been idle for over five minutes.
+  // Returning requires the real passphrase unlock; never extend the production idle policy.
+  if (!await d.page.evaluate(() => vault.isUnlocked)) {
+    await d.page.evaluate(value => vault.unlock(value), phrase);
+    results.measurements.push({ task: "returning-device-passphrase-unlock" });
+  }
+}
+async function login(d, resume = false) {
+  await returnToDevice(d);
   await d.page.evaluate(async resume => {
     const challenge = await fetch("/api/v1/auth/challenge").then(r => r.json());
     const credential = await fetch("/synthetic-owner-credential", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nonce: challenge.nonce }) }).then(r => r.json());
@@ -48,11 +57,11 @@ async function device() {
   await d.page.evaluate(async () => { await coordinator.enrol(); await coordinator.bootstrap(); }); return d;
 }
 async function command(d, value) {
-  await interact(d);
+  await returnToDevice(d);
   return d.page.evaluate(async value => domain.execute({ command_id: crypto.randomUUID(), late_reason: "Synthetic extended offline declaration", ...value }), value);
 }
 async function sync(d) {
-  await interact(d);
+  await returnToDevice(d);
   const started = Date.now();
   for (let i = 0; i < 12; i++) {
     const interaction = setInterval(() => interact(d).catch(() => {}), 10000);
@@ -70,10 +79,11 @@ async function sync(d) {
   }
   throw Error("Bounded sync did not settle");
 }
-async function read(d, kind, id) { return d.page.evaluate(async ({ kind, id }) => (await queries.records(kind)).find(r => r.id === id), { kind, id }); }
+async function read(d, kind, id) { await returnToDevice(d); return d.page.evaluate(async ({ kind, id }) => (await queries.records(kind)).find(r => r.id === id), { kind, id }); }
 async function edit(d, kind, id, payload) { const row = await read(d, kind, id); return command(d, { type: `${kind}.edit`, entity_id: id, expected_revision: row.local_revision, payload }); }
 async function serverDay(d, value) { assert.ok((await d.context.request.post(origin + "/synthetic-clock", { data: { day: value } })).ok()); }
 async function scores(d, cycle) {
+  await returnToDevice(d);
   const local = await d.page.evaluate(id => queries.scores(id), cycle);
   const response = await d.context.request.get(`${origin}/api/v1/scores?cycle_id=${cycle}`);
   assert.ok(response.ok()); const remote = await response.json();
@@ -159,4 +169,4 @@ if (suite === "acceptance") try {
   results.complete = true;
 } catch (error) { results.failure = String(error.stack).slice(0, 2500); throw error; }
 finally { for (const d of devices) await d.context?.close(); await record(results.current); }
-export { origin, engine, devices, results, record, pass, interact, login, open, device, command, sync, read, edit, serverDay, scores, day };
+export { origin, engine, devices, results, record, pass, interact, returnToDevice, login, open, device, command, sync, read, edit, serverDay, scores, day };

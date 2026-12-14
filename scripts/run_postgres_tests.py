@@ -34,6 +34,7 @@ def run(args, **kwargs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pg-bin", type=Path, required=True)
+    parser.add_argument("--timeout", type=int, default=7200)
     parser.add_argument("pytest_args", nargs="*")
     args = parser.parse_args()
     pg_bin = args.pg_bin.resolve()
@@ -208,6 +209,7 @@ def main():
             env=environment,
             capture_output=True,
             text=True,
+            timeout=args.timeout,
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
         output = (

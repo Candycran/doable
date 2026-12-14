@@ -285,3 +285,18 @@ will use a dedicated development branch.
   domain index, persistent plaintext/key cache, old-data cleanup or cryptographic change.
   Legacy stages remain readable. Final activation still validates complete content and
   relationships. Performance and security regressions must pass before B.4 acceptance.
+- D03B-42: Expo's compatibility check required exact Expo 58.1.2, Router 58.0.35,
+  React Native 0.88.2 and Screens 4.31.0 on 11 December. On resumption on 14 December,
+  its updated supported-version list requires Expo 58.1.3 and Router 58.1.0. Verify peer
+  compatibility and pin only those existing dependencies. Dexie/hash-wasm, cryptographic
+  algorithms and the Python lock remain unchanged. Recheck audit, build and compatibility;
+  compare compiled vault/sync bundles and source hashes before reusing browser evidence
+  from the framework-only refresh. Never suppress dependency validation to obtain a pass.
+- D03B-43: Combined tests must explicitly passphrase-unlock a device left idle while another
+  device runs a lengthy scenario. The observed WebKit `locked` outcome was the enforced
+  five-minute policy, not permission to extend it. Test-driver interaction applies only
+  while actively operating the tested device; returning-device unlock uses the real vault.
+- D03B-44: Preserve incremental checkpoint e13f1c5 on phase-03-offline-sync. Automatic approval
+  review hit a usage limit on 11 December before final regression commands executed; owner
+  resumed on 14 December. Keep diagnostic runs separate from final-source evidence and
+  record bounded test timeouts. Main and all later-phase gates remain unchanged.

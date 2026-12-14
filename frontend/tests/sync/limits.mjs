@@ -43,6 +43,7 @@ try {
     const observe = async route => {
       const response = await route.fetch(); const body = await response.body();
       pages++; pageMax = Math.max(pageMax, body.length);
+      if (pages % 32 === 0) await record(`snapshot ${bytes} bytes: downloaded ${pages} pages`);
       await route.fulfill({ response, body });
     };
     await d.context.route("**/api/v1/sync/bootstrap/page?*", observe);
@@ -55,20 +56,23 @@ try {
       });
     } finally { clearInterval(timer); await d.context.unroute("**/api/v1/sync/bootstrap/page?*", observe); }
     assert.ok(pageMax <= 256 * 1024);
-    const retained = await d.page.evaluate(async () => ({ count: (await queries.records("vision")).length, packets: await vault.db.packets.count(), storage: await vault.storageStatus(), heap: performance.memory?.usedJSHeapSize ?? null }));
+    const retained = await d.page.evaluate(async () => { const start = performance.now(); const count = (await queries.records("vision")).length; return { count, queryMilliseconds: performance.now() - start, packets: await vault.db.packets.count(), storage: await vault.storageStatus(), heap: performance.memory?.usedJSHeapSize ?? null }; });
     results.measurements.push({ task: "snapshot", bytes, milliseconds: Date.now() - started, activationMilliseconds: activation, pages, maximumPageBytes: pageMax, ...retained });
     assert.ok(retained.count > 0);
     await pass(`${bytes}-byte snapshot activates with bounded pages and retained earlier staging`);
   }
   const before = await d.page.evaluate(() => coordinator.storage.state());
-  // Fail the activation transaction after complete staging; old active data/cursor must survive.
+  // Reuse the exact fully staged maximum snapshot, failing its activation transaction.
+  // Avoid a second identical server materialisation; the same complete validation still runs.
   const interaction = setInterval(() => interact(d).catch(() => {}), 10000);
   let failed;
   try { failed = await d.page.evaluate(async () => {
-    const reject = (_mods, _key, row) => { if (row.purpose === "control") throw new DOMException("Synthetic full storage", "QuotaExceededError"); };
+    const state = await coordinator.storage.state(), credentials = await coordinator.storage.credentials();
+    const { stage } = await vault.read("control", state.base_stage);
+    const reject = (_mods, _key, row) => { if (row.purpose === "control" && row.id === "dbb503b3-2845-4871-8c46-bdf2be6ff031") throw new DOMException("Synthetic full storage", "QuotaExceededError"); };
     vault.db.packets.hook("updating", reject);
-    try { await coordinator.bootstrap(); return "unexpected_success"; } catch (e) { return e.code; }
-    finally { vault.db.packets.hook("updating").unsubscribe(reject); }
+    try { await coordinator.storage.activate(stage, state.applied_cursor, credentials); return "unexpected_success"; } catch (e) { return e.code; }
+    finally { vault.db.packets.hook("updating").unsubscribe(reject); credentials.device_secret = ""; }
   }); } finally { clearInterval(interaction); }
   assert.equal(failed, "STORAGE_FULL_NOT_SAVED");
   assert.deepEqual(await d.page.evaluate(() => coordinator.storage.state()), before);
@@ -84,6 +88,12 @@ try {
   results.measurements.push({ task: "8-MiB-group-with-retained-maximum-snapshots", milliseconds: Date.now() - started });
   assert.notEqual((await d.page.evaluate(() => coordinator.storage.state())).base_stage, initial.base_stage);
   await pass("Exact 8-MiB PostgreSQL group reconciles over retained maximum snapshot history");
+  const commandTime = await d.page.evaluate(async () => {
+    const row = (await queries.records("vision"))[0], start = performance.now();
+    await domain.execute({ command_id: crypto.randomUUID(), type: "vision.edit", entity_id: row.id, expected_revision: row.local_revision, payload: { vision: "Synthetic retained-history pending edit" } });
+    return performance.now() - start;
+  });
+  results.measurements.push({ task: "local-command-with-retained-maximum-snapshots", milliseconds: commandTime });
   // Independent lower-layer boundary fixtures exercise early rejection, not API promises.
   for (const mib of [8, 64]) {
     await record(`client ${mib}-MiB plus one byte rejection`); await interact(d);

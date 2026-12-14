@@ -1,8 +1,9 @@
 # Phase 03B.4: Combined integration and acceptance
 
-In progress, 11 December 2026. Owner approved B.3 `def9621` and authorised B.4 only.
+In progress, resumed 14 December 2026. Owner approved B.3 `def9621` and authorised B.4 only.
 Branch: `phase-03-offline-sync`; main remains `797b72a`. No merge, deployment,
-feature screens, new dependencies or Phase 06 functionality.
+feature screens or Phase 06 functionality. Existing framework dependencies receive only
+the compatibility updates documented below; no new direct dependency is added.
 
 ## Incremental checkpoint 1
 
@@ -79,3 +80,80 @@ pressure/eviction, production TLS/Google, deployment DB/backup encryption and re
 feature-screen screenshots, and Phase 06 cold offline launch/install/backup packaging
 remain at their approved gates. Desktop engines are not physical-device evidence.
 Archived habits remain wholly read-only, including title/note corrections in editable cycles.
+
+## Resumption and diagnostic evidence, 14 December
+
+Incremental checkpoint `e13f1c51b468ece41c41b4c4b2b0dd3251ee915a` was pushed and its
+remote hash verified. Main remains `797b72a5c389ddf6bbfb9676897d28599d513657`.
+Automatic approval review reached a usage limit on 11 December before the intended
+final-regression command group executed. The owner resumed on 14 December; preserve
+the completed diagnostic files under ignored `tmp/phase03b4/diagnostic-2026-12-11/`.
+
+Additional completed diagnostic runs (not final-source regression claims):
+
+- Concurrent fifth-goal proposals and independent cycle starts: 3 pytest cases passed,
+  six embedded scenarios, 172.57 s, across Chromium/Firefox/WebKit.
+- Twelve-week runs: Chromium/Firefox passed. WebKit correctly locked the second device
+  while it was idle during the first device's six-week workload. The harness now explicitly
+  passphrase-unlocks returning devices through the real vault. Production lock policy is
+  unchanged; expectations are not weakened to accept a locked or incomplete sync.
+- Exact 64 MiB PostgreSQL snapshot and one-byte overflow test passed. The combined
+  baseline limits invocation recorded one intentionally stopped browser failure plus that
+  one server pass in 523.20 s; do not report the invocation as wholly passing.
+- Improved Chromium limits run passed in 573.55 s. Its 64 MiB download contained 8,058
+  visions across 269 pages, maximum response 253,256 bytes. Total measured snapshot/query
+  duration 253,357 ms; activation 39,900.1 ms; retained encrypted storage 140,029,915 bytes.
+  An 8 MiB group over retained snapshots took 66,641 ms. Sampled browser process-tree
+  working-set high-water mark was 869,052,416 bytes across 57 ten-second samples.
+  RSS includes shared pages and sampling can miss peaks; it is not exclusive physical
+  memory or a phone measurement. Concurrent local tests were active.
+- Final limits harness additionally checks concurrent/replayed pages, descriptor changes,
+  overlapping pages, atomic page/ledger quota rollback and legacy random-address packets.
+  The maximum activation fault now targets the applied-state record specifically and
+  reuses the complete staged snapshot, avoiding repeated identical server materialisation.
+
+The 11 December Expo checker required Expo 58.1.2, Router 58.0.35, React Native 0.88.2
+and Screens 4.31.0. Its 14 December compatibility list requires Expo 58.1.3 and Router
+58.1.0. Exact peers were checked before pinning these existing packages. The first install
+added two/removed one/changed 73 transitive packages; the second changed ten, with 574
+audited packages and zero reported vulnerabilities. Dexie/hash-wasm and Python pins are
+unchanged. The esbuild postinstall approval warning was recorded; no policy bypass was
+used and the existing installed compiler successfully built the worker/application.
+
+Final suites launched on 14 December, still awaiting complete results at this entry:
+
+```text
+uv run --project backend --frozen python scripts/run_postgres_tests.py --pg-bin tmp/postgres-runtime-18.7-2/pgsql/bin --timeout 3600 -- -q --tb=short -k 'not combined_acceptance'
+uv run --project backend --frozen python scripts/run_postgres_tests.py --pg-bin tmp/postgres-runtime-18.7-2/pgsql/bin --timeout 5400 -- -q --tb=short -k 'combined_acceptance and not limits'
+uv run --project backend --frozen python scripts/run_postgres_tests.py --pg-bin tmp/postgres-runtime-18.7-2/pgsql/bin --timeout 5400 -- -q --tb=short -k 'combined_acceptance and limits'
+```
+
+Logs: `tmp/phase03b4/final-{postgres,combined,limits}.log`. Browser JSON files include
+source/dependency digests. Per-case browser timeout remains 2,400 s. Vault/offline suites,
+unit/type/build, current dependency/compatibility checks and repository checks run
+separately. Before accepting cases begun during the framework-only refresh, compare
+the pre-refresh source and compiled client/worker hashes in
+`tmp/phase03b4/pre-framework-final-hashes.json` with final files. Reuse is permitted only
+for identical runtime bytes and unchanged backend/Python dependencies; the framework
+application build/type checks are rerun after the final pins.
+
+Precise next action: inspect these final logs and per-engine JSON results, diagnose only
+failing cases, finish the acceptance/performance matrix and machine-readable evidence,
+then run staged/history/protected-reference checks and the authorised final commit/push.
+No B.4 completion or clean-tree claim is made by this progress entry.
+
+### Incremental checkpoint 2 evidence
+
+On 14 December, final-source Chromium twelve-week acceptance passed its three embedded
+scenarios. Final vault regression passed 73 scenarios (25 Chromium, 24 Firefox, 24
+WebKit); two genuine CDP quota checks remain explicitly not applicable outside Chromium.
+Injected storage faults pass in all engines. Final frontend unit tests: 127/127 in five
+files; typecheck passed; Expo web export passed (790 modules, three bundles); Expo
+compatibility passed; Expo Doctor 20/20; npm/Python audits report no known vulnerabilities.
+Ruff check/format and TypeScript formatting pass. Other final integration/limits/domain
+cases remain running, not counted as complete.
+
+After the final Expo update, all 41 recorded source, backend-lock and compiled runtime
+hashes remained identical; only the separate frontend lockfile hash changed. Thus the
+data-layer browser runtime is unchanged, while final framework checks were executed
+again. Machine-readable progress/evidence is `docs/verification/PHASE_03B4_RESULTS.json`.

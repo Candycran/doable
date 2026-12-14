@@ -379,3 +379,11 @@ Incremental results, failures, performance observations and remaining actions ar
 [PHASE_03B4_REPORT.md](PHASE_03B4_REPORT.md). Embedded browser scenarios are not added
 to pytest totals. Existing B.3 evidence is a baseline, not final evidence for modified
 sources. No physical-phone, production or Phase 06 completion is implied.
+
+On 14 December the final runs are separated into 256 baseline/new-boundary PostgreSQL
+cases and twelve combined browser pytest cases, avoiding duplicate counting. Three
+combined suites cover 12-week/recovery/concurrency behaviour; the fourth profiles exact
+8 MiB/64 MiB bounds, retained history, encrypted staging metadata, legacy pages and
+atomic failures. Counts are planned until the complete logs confirm them. Final 127
+TypeScript and 73 vault scenarios passed; remaining suite status and exact runtime hashes
+are recorded in the B.4 report and `docs/verification/PHASE_03B4_RESULTS.json`.
