@@ -1,5 +1,33 @@
 # Phase 03B.4: Combined integration and acceptance
 
+## Continuation at checkpoint 4, 14 December
+
+Checkpoint 2733d40 preserved the previous results. WebKit's twelve-week workload
+had exceeded the 40-minute case limit. An isolated 128-packet measurement found
+that queueing 32 opens to the serial worker took 78 ms versus 1,950–1,962 ms
+waiting after each one. The vault now queues at most 32 packets or 512 KiB of
+ciphertext while retaining all authentication, ordering and locking checks.
+
+The earlier WebKit cycle and recovery drivers were deliberately stopped once this
+change replaced their runtime. Their nonzero exits are recorded in finish-cycle.log
+and finish-recovery-conflicts.log. The latter runner continued with three passing
+conflict cases using the new runtime. Only completed cases matching the new source
+digest beginning `5686954c` count as final browser evidence. All 76 vault cases,
+including rejection of a damaged packet in the second batch, passed. Typecheck,
+127 unit tests, formatting and web export passed. No Python or dependency change.
+
+Next action is to collect `tmp/phase03b4/bounded-*.log` and matching JSON files,
+then finalise the matrix, sanitised results and scans. Retain 253 unaffected cases
+from final-postgres.log and replace the three browser tests with the rerun.
+The following runner selections supersede earlier pending lists.
+
+| Log | Selection |
+| --- | --- |
+| bounded-webkit | `--timeout 4900 -- -q --tb=short -k 'combined_acceptance and (acceptance-webkit or recovery-webkit)'` |
+| bounded-cycle-recovery | `--timeout 3600 -- -q --tb=short -k 'activity_receipt_restarts or (combined_acceptance and not webkit and not limits and not conflicts)'` |
+| bounded-sync-limits | `--timeout 5400 -- -q --tb=short -k 'real_browser_reconnection or (combined_acceptance and limits)'` |
+| bounded-browsers | `npm --prefix frontend run test:vault` and `npm --prefix frontend run test:offline` |
+
 ## Continuation at checkpoint 3, 14 December
 
 The 256-case PostgreSQL run passed in 1,662.36 s, including 45 sync scenarios,

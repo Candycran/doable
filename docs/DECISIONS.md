@@ -305,3 +305,12 @@ will use a dedicated development branch.
   only missing cases with the existing per-case bound. Add one Chromium regression
   combining an actual committed activity, repeated receipt throttling, two browser
   restarts and exact replay to verify one credit on both devices and the server.
+- D03B-46: The WebKit twelve-week run reached the 2,400-second case limit. A
+  local measurement of 128 encrypted 1,000-character drafts took 1,962 and 1,950 ms
+  waiting per packet, 124 ms with 16 requests queued and 78 ms with 32 queued.
+  Queue up to 32 existing open calls or 512 KiB of ciphertext per batch. The worker
+  remains serial, authenticates every packet and retains the same keys and algorithms.
+  Check the lock epoch before dispatch and after settlement. Preserve order and abort
+  before planning on any failed packet. No cache, policy or transaction change.
+  A new damaged-packet regression passes in all three engines. Retain all 253
+  unaffected Python/PostgreSQL results and rerun the browser consumers of this change.

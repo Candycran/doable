@@ -114,6 +114,23 @@ test("ciphertext, AAD and header tampering preserve damaged data", async ({ page
   assert.deepEqual(r.failures, ["CORRUPT_RECORD", "CORRUPT_RECORD", "CORRUPT_HEADER"]); assert.equal(r.count, 1);
 });
 
+test("a damaged packet in a later read batch prevents planning and retains every packet", async ({ page, assert }) => {
+  await setup(page);
+  const result = await page.evaluate(async () => {
+    const writes = Array.from({ length: 40 }, (_, n) => ({ purpose: "drafts", id: crypto.randomUUID(), expectedRevision: 0, value: { n } }));
+    await v.transact([], async () => ({ writes, result: undefined }));
+    const packets = await v.db.packets.toArray(), damaged = packets[35];
+    const ciphertext = (damaged.ciphertext[0] === "0" ? "1" : "0") + damaged.ciphertext.slice(1);
+    await v.db.packets.put({ ...damaged, ciphertext });
+    let planned = false, code;
+    try { await v.transact(["drafts"], async () => { planned = true; return { writes: [], result: undefined }; }); }
+    catch (e) { code = e.code; }
+    const retained = await v.db.packets.toArray();
+    return { planned, code, count: retained.length, unchanged: retained.every((p, i) => p.ciphertext === (i === 35 ? ciphertext : packets[i].ciphertext)) };
+  });
+  assert.deepEqual(result, { planned: false, code: "CORRUPT_RECORD", count: 40, unchanged: true });
+});
+
 test("real transaction abort and quota-error fault injection are atomic", async ({ page, assert }) => {
   await setup(page);
   const r = await page.evaluate(async () => {

@@ -1,7 +1,7 @@
 import { CryptoWorker } from "./worker-client";
 import { reserveNonces, Rotation, storageError, VaultDB } from "./database";
 import {
-  ARGON, Header, jsonBytes, Kit, Meta, Packet, packetKey, Profile, Purpose, requireThat,
+  ARGON, Header, jsonBytes, Kit, MAX_BYTES, Meta, Packet, packetKey, Profile, Purpose, requireThat,
   uuid, validateHeader, VaultError
 } from "./format";
 
@@ -252,10 +252,28 @@ export class Vault {
           const packets = selected === undefined
             ? await this.db.packets.where("[generation+purpose]").equals([h.generation, purpose]).toArray()
             : (await this.db.packets.bulkGet([...new Set(selected)].map(id => { uuid(id); return [h.generation, purpose, id]; }))).filter((p): p is Packet => p !== undefined);
-          for (const packet of packets) {
-            this.assertPacket(packet, h, purpose, packet.id);
-            const value = await this.worker!.call("open", packet); this.check(ticket);
-            view.push({ id: packet.id, purpose, revision: packet.revision, value });
+          // Queue bounded reads to the serial worker. Waiting a browser task per packet
+          // dominates long WebKit histories. Preserve order and authenticate every packet.
+          for (let start = 0; start < packets.length;) {
+            this.check(ticket);
+            let end = start, hexChars = 0;
+            while (end < packets.length && end - start < 32) {
+              const packet = packets[end]!;
+              this.assertPacket(packet, h, purpose, packet.id);
+              requireThat(typeof packet.ciphertext === "string" && packet.ciphertext.length <= 2 * (MAX_BYTES + 16), "CORRUPT_RECORD");
+              if (end > start && hexChars + packet.ciphertext.length > 1024 * 1024) break;
+              hexChars += packet.ciphertext.length;
+              end++;
+            }
+            const batch = packets.slice(start, end);
+            const opened = await Promise.allSettled(batch.map(packet => this.worker!.call("open", packet)));
+            this.check(ticket);
+            for (const [i, result] of opened.entries()) {
+              if (result.status === "rejected") throw result.reason;
+              const packet = batch[i]!;
+              view.push({ id: packet.id, purpose, revision: packet.revision, value: result.value });
+            }
+            start = end;
           }
         }
         const planned = await planner(view); this.check(ticket);
