@@ -1,5 +1,33 @@
 # Phase 03B.4: Combined integration and acceptance
 
+## Continuation at checkpoint 3, 14 December
+
+The 256-case PostgreSQL run passed in 1,662.36 s, including 45 sync scenarios,
+archived-habit rejection and both server boundaries. All 24 offline-domain scenarios
+passed. All three limits cases passed in 2,028.12 s with 21 embedded checks. Both
+one-byte overflows failed safely. Chromium/Firefox completed the twelve-week cycle
+and Chromium completed recovery before the combined runner stopped. Per-case JSON
+is available for these three cases. No aggregate pass is claimed for that runner.
+WebKit stopped at week 12 at the case timeout. Firefox recovery stopped after
+resnapshot. No conflict case from the interrupted run is counted.
+
+One focused Chromium case passed in 12.16 s. After a lost activity response, two
+browser restarts, two throttled receipt windows and three replays, both devices
+and Python reported exactly one completion out of one. Receipt and activity ID
+were unchanged. No application source changed in this checkpoint.
+
+Next action is to inspect the two focused runs in ignored `tmp/phase03b4/` and
+their per-engine JSON. Use the PostgreSQL command below with these suffixes.
+
+| Log | Suffix after the PostgreSQL bin path |
+| --- | --- |
+| finish-cycle.log | `--timeout 2550 -- -q --tb=short -k 'combined_acceptance and acceptance-webkit'` |
+| finish-recovery-conflicts.log | `--timeout 4200 -- -q --tb=short -k 'combined_acceptance and (conflicts or (recovery and not chromium))'` |
+| finish-credit.log | `--timeout 360 -- -q --tb=short -k 'activity_receipt_restarts'` |
+
+Only rerun incomplete or failed cases. The current evidence JSON records the pending
+case names. The earlier diagnostic snapshot is preserved at Git checkpoint 64b7a81.
+
 In progress, resumed 14 December 2026. Owner approved B.3 `def9621` and authorised B.4 only.
 Branch: `phase-03-offline-sync`; main remains `797b72a`. No merge, deployment,
 feature screens or Phase 06 functionality. Existing framework dependencies receive only

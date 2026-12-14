@@ -300,3 +300,8 @@ will use a dedicated development branch.
   review hit a usage limit on 11 December before final regression commands executed; owner
   resumed on 14 December. Keep diagnostic runs separate from final-source evidence and
   record bounded test timeouts. Main and all later-phase gates remain unchanged.
+- D03B-45: Retain complete per-engine results from the interrupted B.4 run when
+  implementation, compiled test runtime and relevant dependencies match. Resume
+  only missing cases with the existing per-case bound. Add one Chromium regression
+  combining an actual committed activity, repeated receipt throttling, two browser
+  restarts and exact replay to verify one credit on both devices and the server.
