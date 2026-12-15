@@ -2,7 +2,7 @@
   "phase": "03B.4",
   "updated": "2026-12-15",
   "implementation_commit": "5d6fdb0d312bd8c5f7c162d4bff7a94ff5b2df30",
-  "status": "pending_webkit_limits",
+  "status": "superseded_by_bootstrap_correction",
   "physical_devices_tested": false,
   "source_digest": "5686954c4504cab908d99ffcb435d816bac0f91dd2df7a0201015eac3c25aa8a",
   "checksums": "SHA-256 with CRLF normalised to LF. Browser sourceDigest includes frontend/src TS, backend/app Python and both locks in sorted Windows path order.",
@@ -932,5 +932,196 @@
       "task": "8-MiB-group-with-retained-maximum-snapshots",
       "milliseconds": 67913
     }
-  ]
+  ],
+  "next_verification": {
+    "server_sync_passes": 43,
+    "limits": {
+      "chromium": {
+        "passed": [
+          "Concurrent/repeated stages, metadata changes, overlapping pages, ledger rollback and legacy packet adoption preserve integrity",
+          "1048576-byte snapshot activates with bounded pages and retained earlier staging",
+          "67108864-byte snapshot activates with bounded pages and retained earlier staging",
+          "Maximum snapshot activation quota failure preserves prior records and applied cursor",
+          "Exact 8-MiB PostgreSQL group reconciles over retained maximum snapshot history",
+          "8-MiB plus one byte is rejected during staging while existing encrypted records survive",
+          "64-MiB plus one byte is rejected during staging while existing encrypted records survive"
+        ],
+        "sourceDigest": "b139e5d20fe4c984bc6de0f33c149d6831b534072f362af929b8f16123c32957",
+        "measurements": [
+          {
+            "task": "snapshot",
+            "bytes": 1048576,
+            "milliseconds": 3088,
+            "activationMilliseconds": 661.5999999046326,
+            "pages": 5,
+            "maximumPageBytes": 250264,
+            "count": 126,
+            "queryMilliseconds": 664.1000001430511,
+            "packets": 14,
+            "storage": {
+              "persistent": false,
+              "usage": 2229665,
+              "quota": 10739647905
+            },
+            "heap": 27600000
+          },
+          {
+            "task": "snapshot",
+            "bytes": 67108864,
+            "milliseconds": 145160,
+            "activationMilliseconds": 30894.5,
+            "pages": 269,
+            "maximumPageBytes": 253256,
+            "count": 8058,
+            "queryMilliseconds": 25397.299999952316,
+            "packets": 284,
+            "storage": {
+              "persistent": false,
+              "usage": 140039699,
+              "quota": 10877457939
+            },
+            "heap": 27600000
+          },
+          {
+            "task": "8-MiB-group-with-retained-maximum-snapshots",
+            "milliseconds": 62758
+          },
+          {
+            "task": "local-command-with-retained-maximum-snapshots",
+            "milliseconds": 26952.200000047684
+          }
+        ],
+        "browserVersion": "159.0.8154.6",
+        "memory": {
+          "sampledBrowserWorkingSetPeakBytes": 1087930368,
+          "samples": 41,
+          "intervalMilliseconds": 10000
+        }
+      },
+      "firefox": {
+        "passed": [
+          "Concurrent/repeated stages, metadata changes, overlapping pages, ledger rollback and legacy packet adoption preserve integrity",
+          "1048576-byte snapshot activates with bounded pages and retained earlier staging",
+          "67108864-byte snapshot activates with bounded pages and retained earlier staging",
+          "Maximum snapshot activation quota failure preserves prior records and applied cursor",
+          "Exact 8-MiB PostgreSQL group reconciles over retained maximum snapshot history",
+          "8-MiB plus one byte is rejected during staging while existing encrypted records survive",
+          "64-MiB plus one byte is rejected during staging while existing encrypted records survive"
+        ],
+        "sourceDigest": "b139e5d20fe4c984bc6de0f33c149d6831b534072f362af929b8f16123c32957",
+        "measurements": [
+          {
+            "task": "snapshot",
+            "bytes": 1048576,
+            "milliseconds": 2854,
+            "activationMilliseconds": 439,
+            "pages": 5,
+            "maximumPageBytes": 250264,
+            "count": 126,
+            "queryMilliseconds": 389,
+            "packets": 14,
+            "storage": {
+              "persistent": false,
+              "usage": 4762464,
+              "quota": 10737418240
+            },
+            "heap": null
+          },
+          {
+            "task": "snapshot",
+            "bytes": 67108864,
+            "milliseconds": 190069,
+            "activationMilliseconds": 46743,
+            "pages": 269,
+            "maximumPageBytes": 253256,
+            "count": 8058,
+            "queryMilliseconds": 25104,
+            "packets": 284,
+            "storage": {
+              "persistent": false,
+              "usage": 137601024,
+              "quota": 10737418240
+            },
+            "heap": null
+          },
+          {
+            "task": "8-MiB-group-with-retained-maximum-snapshots",
+            "milliseconds": 50435
+          },
+          {
+            "task": "local-command-with-retained-maximum-snapshots",
+            "milliseconds": 26824
+          }
+        ],
+        "browserVersion": "159.0",
+        "memory": {
+          "sampledBrowserWorkingSetPeakBytes": 1291628544,
+          "samples": 46,
+          "intervalMilliseconds": 10000
+        }
+      },
+      "webkit": {
+        "passed": [
+          "Concurrent/repeated stages, metadata changes, overlapping pages, ledger rollback and legacy packet adoption preserve integrity",
+          "1048576-byte snapshot activates with bounded pages and retained earlier staging",
+          "67108864-byte snapshot activates with bounded pages and retained earlier staging",
+          "Maximum snapshot activation quota failure preserves prior records and applied cursor",
+          "Exact 8-MiB PostgreSQL group reconciles over retained maximum snapshot history",
+          "8-MiB plus one byte is rejected during staging while existing encrypted records survive",
+          "64-MiB plus one byte is rejected during staging while existing encrypted records survive"
+        ],
+        "sourceDigest": "b139e5d20fe4c984bc6de0f33c149d6831b534072f362af929b8f16123c32957",
+        "measurements": [
+          {
+            "task": "snapshot",
+            "bytes": 1048576,
+            "milliseconds": 4692,
+            "activationMilliseconds": 702,
+            "pages": 5,
+            "maximumPageBytes": 250263,
+            "count": 126,
+            "queryMilliseconds": 618,
+            "packets": 14,
+            "storage": {
+              "persistent": false,
+              "usage": 2138046,
+              "quota": 1048576000
+            },
+            "heap": null
+          },
+          {
+            "task": "snapshot",
+            "bytes": 67108864,
+            "milliseconds": 298429,
+            "activationMilliseconds": 55130,
+            "pages": 269,
+            "maximumPageBytes": 253256,
+            "count": 8058,
+            "queryMilliseconds": 53414,
+            "packets": 284,
+            "storage": {
+              "persistent": false,
+              "usage": 143330679,
+              "quota": 1048576000
+            },
+            "heap": null
+          },
+          {
+            "task": "8-MiB-group-with-retained-maximum-snapshots",
+            "milliseconds": 135938
+          },
+          {
+            "task": "local-command-with-retained-maximum-snapshots",
+            "milliseconds": 118335
+          }
+        ],
+        "browserVersion": "27.2",
+        "memory": {
+          "sampledBrowserWorkingSetPeakBytes": 1118609408,
+          "samples": 106,
+          "intervalMilliseconds": 10000
+        }
+      }
+    }
+  }
 }

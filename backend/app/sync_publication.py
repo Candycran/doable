@@ -1,5 +1,6 @@
 """Explicit owner-serialized publication, shared by direct APIs and sync dispatch."""
 
+import hashlib
 import uuid
 
 from fastapi import HTTPException
@@ -95,6 +96,10 @@ def begin(db, owner_id):
 
 
 def event_body(row):
+    return _encoded_event(row)[0]
+
+
+def _encoded_event(row):
     body = encoded(row)
     if isinstance(row, dm.Cycle):
         db = object_session(row)
@@ -144,9 +149,10 @@ def event_body(row):
         "event_kind": "upsert",
         "data": body,
     }
-    if len(canonical(result).encode()) > MAX_EVENT:
+    raw = canonical(result).encode()
+    if len(raw) > MAX_EVENT:
         raise HTTPException(422, "SYNC_EVENT_TOO_LARGE")
-    return result
+    return result, raw
 
 
 def publish(db, operation_id=None, actor_device_id=None, extra=None):
@@ -248,6 +254,14 @@ def finish(db):
 
 def snapshot_events(db, owner_id):
     events, size = [], 2
+
+    def append(item, raw):
+        nonlocal size
+        size += len(raw) + bool(events)
+        if size > MAX_SNAPSHOT:
+            raise HTTPException(422, "SYNC_SNAPSHOT_TOO_LARGE")
+        events.append((item, raw))
+
     # Same owner lock as writers. Materialise immutable rows, never paginate live data.
     for model in DOMAIN:
         rows = db.scalars(
@@ -255,16 +269,18 @@ def snapshot_events(db, owner_id):
         )
         try:
             for row in rows:
-                item = event_body(row)
-                size += len(canonical(item).encode()) + bool(events)
-                if size > MAX_SNAPSHOT:
-                    raise HTTPException(422, "SYNC_SNAPSHOT_TOO_LARGE")
-                events.append(item)
+                append(*_encoded_event(row))
         finally:
             rows.close()
     for item in metadata_events(db, owner_id):
-        size += len(canonical(item).encode()) + bool(events)
-        if size > MAX_SNAPSHOT:
-            raise HTTPException(422, "SYNC_SNAPSHOT_TOO_LARGE")
-        events.append(item)
-    return sorted(events, key=lambda e: (e["kind"], e["id"]))
+        append(item, canonical(item).encode())
+
+    # Hash the same canonical array without building or encoding it again.
+    events.sort(key=lambda pair: (pair[0]["kind"], pair[0]["id"]))
+    digest = hashlib.sha256(b"[")
+    for index, (_, raw) in enumerate(events):
+        if index:
+            digest.update(b",")
+        digest.update(raw)
+    digest.update(b"]")
+    return [item for item, _ in events], size, digest.hexdigest()

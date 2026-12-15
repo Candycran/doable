@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import delete, func, select, update
 
 from app.models import AuthSession
-from app.offline_contracts import canonical, intent_digest
+from app.offline_contracts import intent_digest
 from app.security import digest, now, random_token, rate_limit
 from app.sync_models import (
     Adoption,
@@ -278,15 +278,15 @@ def router(owner, database, settings, handlers):
             >= 3
         ):
             raise HTTPException(409, "BOOTSTRAP_SESSION_LIMIT")
-        items = snapshot_events(db, user.id)
+        items, byte_count, digest = snapshot_events(db, user.id)
         job = Bootstrap(
             owner_id=user.id,
             device_id=device.id,
             stream_epoch=state.stream_epoch,
             cut_seq=state.committed_seq,
             item_count=len(items),
-            byte_count=len(canonical(items).encode()),
-            digest=intent_digest(items),
+            byte_count=byte_count,
+            digest=digest,
             expires_at=now() + timedelta(hours=1),
         )
         db.add(job)

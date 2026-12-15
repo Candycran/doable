@@ -1,5 +1,25 @@
 # Phase 03B.4: Combined integration and acceptance
 
+## Continuation at checkpoint 6, 15 December
+
+After 45f8eae the server reuses the bounded, validated canonical event bytes
+for the sorted SHA-256 digest and exact array length. This removes repeated
+full-payload encoding. It retains all event checks, delimiters, streaming cleanup,
+limits and the existing owner lock and DB transaction.
+
+The 43 sync PostgreSQL tests passed in 188.60 s. WebKit's previously failing
+maximum case passed in 1,059.64 s with its original 2,400 s bound. The Chromium
+and Firefox workload scenario files also completed. Ruff and format passed on
+both changed server modules. No change to clients, tests, dependencies or timeouts.
+
+Next action is to collect single-pass-browsers, single-pass-cycle-webkit and
+single-pass-cycle results in tmp/phase03b4. Every browser suite uses bootstrap.
+The final selection replaces the previous 43 sync server and 16 browser pytest
+results and retains only the 210 unaffected non-sync cases. Run the ignored
+tmp/phase03b4/collect.py after the remaining processes exit successfully.
+It validates all source digests, counts and logs before writing the final report
+and evidence. Update the plan, decisions and scans before final commit.
+
 ## Continuation at checkpoint 5, 15 December
 
 Implementation 5d6fdb0 has 268 of 269 distinct pytest cases verified. Reuse 253
