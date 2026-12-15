@@ -1,5 +1,25 @@
 # Phase 03B.4: Combined integration and acceptance
 
+## Continuation at checkpoint 5, 15 December
+
+Implementation 5d6fdb0 has 268 of 269 distinct pytest cases verified. Reuse 253
+non-browser cases from final-postgres, 3 conflicts from finish-recovery-conflicts,
+2 bounded-webkit, 5 bounded-cycle-recovery, 4 bounded-sync-limits, 1 isolated-reconnection.
+The 12-week cycle, chain recovery, concurrent edits, credit replay, and all 45 existing
+embedded sync scenarios passed. Chromium reconnection passed in 102.69 s in isolation
+after a psycopg cleanup warning invalidated its earlier pytest run. All 24 offline
+and 76 vault cases passed, along with the frontend checks listed below. Foundation
+recheck passed 12/12 and history had zero findings across 418 reachable blobs.
+
+Outstanding case is WebKit maximum workload. Two real bootstrap requests failed
+with WebKit Load failed at limits.mjs:52, one under concurrent load and one isolated.
+A separate isolated run activated 64 MiB in 20.13 s (219.027 s including download
+and query) and reconciled 8 MiB in 67.913 s before interruption. No complete pass
+claimed. Next action is to address repeated server-side snapshot encoding, then
+verify affected paths and finalise the report, plan and decisions. Preserve ignored
+tmp/phase03b4 logs including interrupted-isolated-webkit.json, final-isolated-webkit.log,
+isolated-reconnection.log and the draft report and collector. Do not restart completed suites.
+
 ## Continuation at checkpoint 4, 14 December
 
 Checkpoint 2733d40 preserved the previous results. WebKit's twelve-week workload

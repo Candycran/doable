@@ -1,7 +1,11 @@
 {
   "phase": "03B.4",
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
+  "implementation_commit": "5d6fdb0d312bd8c5f7c162d4bff7a94ff5b2df30",
+  "status": "pending_webkit_limits",
   "physical_devices_tested": false,
+  "source_digest": "5686954c4504cab908d99ffcb435d816bac0f91dd2df7a0201015eac3c25aa8a",
+  "checksums": "SHA-256 with CRLF normalised to LF. Browser sourceDigest includes frontend/src TS, backend/app Python and both locks in sorted Windows path order.",
   "current_hashes": {
     "backend/app/__init__.py": "3b34d989549caf61fee998646f759f56f85fc0ad7910c0cd0aed92d2004c9bdc",
     "backend/app/calculations.py": "85b1a7f18c464ce7fd0c013122f22a9758b20ae08aea8a93f8b39f72283c03e7",
@@ -41,35 +45,10 @@
     "frontend/src/vault/crypto.ts": "50b3fd8f9d6c0eb7dfc1e867af470bc20ad0f83510aef79aba3780a82f83c8ab",
     "frontend/src/vault/database.ts": "22259df3f28ea2395d648df018d49d6b7505ae0db3e5589f1c43f560d2cf734e",
     "frontend/src/vault/format.ts": "cbedda15bc93a0a8bb08e3e240b37a4c7e45a9abf56830d05d7953a13263811d",
-    "frontend/src/vault/vault.ts": "81f103555d838e5c2505ce6176f0ca7e0033bb47b801530b61347e7e9c9d3ffa",
+    "frontend/src/vault/vault.ts": "1f69576b3ff5d919c6230bf169981591fa59dc45d0f1dc3a5367e0f78d3016f5",
     "frontend/src/vault/worker-client.ts": "f871d72a34882f6efb83ad2c1ca88b2db751e3f68fd3c4cd41d1d06789594cce",
     "frontend/src/vault/worker.ts": "0310fea4579810fdc30827e1183cf0feeb748c35d7aae4f6961ecf7267e0e8e1",
-    "tmp/phase03b3/client.js": "592e6c67ee7b954f08740e8f144d0db9d369371140cfcf3f672a993d8c5c95ab"
-  },
-  "completed_final_checks": {
-    "typescript_tests": 127,
-    "vault_browser_scenarios": 73,
-    "expo_doctor_checks": 20,
-    "web_build": "passed",
-    "typecheck": "passed",
-    "npm_vulnerabilities": 0,
-    "python_audit": "no known vulnerabilities",
-    "ruff": "passed",
-    "offline_domain_browser_scenarios": 24,
-    "typescript_format_files": 22,
-    "ruff_format_files": 52,
-    "web_modules": 790,
-    "protected_views": 54,
-    "chromium_only_quota_not_applicable": [
-      "firefox",
-      "webkit"
-    ]
-  },
-  "verified_implementation": "64b7a81c77dbeedbfef57821c6703402ecbf75ab",
-  "checksums": "SHA-256 with CRLF normalised to LF. Browser sourceDigest includes frontend/src TS, backend/app Python and both locks in sorted Windows path order.",
-  "framework_refresh": {
-    "earlier_lock_sha256": "b98a2c742a2b329cc70fccc86f3de0522ce20fa7df37ab27829219c72bde59a7",
-    "same_runtime": "All 41 other recorded files matched after the last Expo/Router update, including the browser client and worker. The Expo build, typecheck and Vitest were rerun."
+    "tmp/phase03b3/client.js": "6e0d4959caddf48f9bfafdf4afc45f33b6101b7a567a36593108730fa29fac86"
   },
   "harness": {
     "backend/tests/test_sync.py": "721ab489baec3c14b9440b9fa546ed847fa04e3c056375434806b9ae4e8b4f64",
@@ -90,33 +69,142 @@
     "frontend/tests/sync/run.mjs": "482a3d6bbf37cc46629863b3eb2caf12b4cc689d1ed18b96715bc3e33ddff79c",
     "frontend/tests/sync/scenarios.mjs": "58bb4f318cdc7be5316f091329e62ceb7980eda48602a3d151be8c70a7ddd4cf",
     "frontend/tests/vault/entry.ts": "9d32cafe41889cd0f45c57d0343b8ee6553e89c0d9571299d496e0d545d993cb",
-    "scripts/run_postgres_tests.py": "0ff59da6ea7ab616ff2c627e4d6ec82960b50f77e362dfb732d55cb7f2b84530"
+    "scripts/run_postgres_tests.py": "0ff59da6ea7ab616ff2c627e4d6ec82960b50f77e362dfb732d55cb7f2b84530",
+    "frontend/tests/server-state.test.ts": "671e520d753c1ecee88cf381510a97154c6a573e3038b2be345dcccbf6fdeb3f",
+    "frontend/tests/vault/scenarios.mjs": "4dda236023be14126a11045a58a9128e00163625f61bcb9da54b4d26aa754b3b",
+    "frontend/tests/vault/run.mjs": "82ae582f06bac112d8636e1efae01632511e9334762d9d7e4986a7f8c954fa45",
+    "frontend/tests/offline/scenarios.mjs": "8980764f10457e67a90244afdb369dcfafc72438abd4ea3e22f5cacb9daff805"
   },
-  "runs": {
+  "completed_final_checks": {
+    "typescript_tests": 127,
+    "vault_browser_scenarios": 76,
+    "expo_doctor_checks": 20,
+    "web_build": "passed",
+    "typecheck": "passed",
+    "npm_vulnerabilities": 0,
+    "python_audit": "no known vulnerabilities",
+    "ruff": "passed",
+    "offline_domain_browser_scenarios": 24,
+    "typescript_format_files": 22,
+    "ruff_format_files": 52,
+    "web_modules": 790,
+    "protected_views": 54,
+    "chromium_only_quota_not_applicable": [
+      "firefox",
+      "webkit"
+    ],
+    "pytest_distinct": 268,
+    "new_browser_pytest_cases": 12,
+    "new_embedded_scenarios": 48,
+    "existing_embedded_sync_scenarios": 45
+  },
+  "counting": "Only three current-source conflicts count from the mixed recovery run. Four passes from mixed limits and isolated Chromium reconnection count. WebKit limits remains open.",
+  "browser_totals": [
+    [
+      {
+        "name": "chromium",
+        "passed": 26,
+        "failed": 0
+      },
+      {
+        "name": "firefox",
+        "passed": 25,
+        "failed": 0
+      },
+      {
+        "name": "webkit",
+        "passed": 25,
+        "failed": 0
+      }
+    ],
+    [
+      {
+        "name": "chromium",
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "name": "firefox",
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "name": "webkit",
+        "passed": 8,
+        "failed": 0
+      }
+    ]
+  ],
+  "postgres_runs": {
     "final-postgres": {
       "passed": 256,
-      "deselected": 12,
+      "failed": 0,
+      "counted": 253,
       "seconds": 1662.36,
-      "log_sha256": "4ecf114e6702d92d688d21baed240af6a97043972d605bfaac78671df7d18623"
+      "sha256_raw": "4ecf114e6702d92d688d21baed240af6a97043972d605bfaac78671df7d18623"
     },
-    "final-limits": {
-      "passed": 3,
-      "deselected": 265,
-      "seconds": 2028.12,
-      "log_sha256": "6fc47893b3009d330f2936e9a9e7b4a6b1443c21174ea2efba6ec3d7024d08a0"
+    "finish-recovery-conflicts": {
+      "passed": 4,
+      "failed": 1,
+      "counted": 3,
+      "seconds": 1309.97,
+      "sha256_raw": "40215156d134aee86ac043f7e06964e488bb12caac7da3f7cfd556bf2777f584"
     },
-    "finish-credit": {
+    "bounded-webkit": {
+      "passed": 2,
+      "failed": 0,
+      "counted": 2,
+      "seconds": 1715.85,
+      "sha256_raw": "8a41b6212445d0ef3e27bf8ebb77a398e69985102bb1e3af3cd3a1c2c7cd4cfd"
+    },
+    "bounded-cycle-recovery": {
+      "passed": 5,
+      "failed": 0,
+      "counted": 5,
+      "seconds": 1141.48,
+      "sha256_raw": "1f36126001ea4c86118e6718fd3a6ef8c744e473bb77f7d9be22484bec036c9e"
+    },
+    "bounded-sync-limits": {
+      "passed": 4,
+      "failed": 2,
+      "counted": 4,
+      "seconds": 1467.31,
+      "sha256_raw": "dc611ee8278853f9f288c5a42c4e5002f36970529109d3d0da470962c16cf5ab"
+    },
+    "isolated-reconnection": {
       "passed": 1,
-      "deselected": 268,
-      "seconds": 12.16,
-      "log_sha256": "865e0e6ccc1b8932bf269bb29a6edf6f212d73955715dcecfeab0b31bb85f302"
+      "failed": 0,
+      "counted": 1,
+      "seconds": 102.69,
+      "sha256_raw": "33227c023790da3c2659f95fd2c38bcdf315f91c434aaf7b0d62ca03051d89f5"
+    }
+  },
+  "sync_embedded": {
+    "chromium": {
+      "passed": 15,
+      "copy": {
+        "habits": 100,
+        "recoveryMilliseconds": 7907
+      }
+    },
+    "firefox": {
+      "passed": 15,
+      "copy": {
+        "habits": 100,
+        "recoveryMilliseconds": 3396
+      }
+    },
+    "webkit": {
+      "passed": 15,
+      "copy": {
+        "habits": 100,
+        "recoveryMilliseconds": 18387
+      }
     }
   },
   "combined": {
     "acceptance-chromium": {
-      "engine": "chromium",
-      "sourceDigest": "5d9be26db269de5866719a9642a01ec9dcb150831f3ac2a723fbb8dfda293c3b",
-      "startedAt": "2026-12-14T06:46:15.508Z",
+      "startedAt": "2026-12-14T16:17:37.869Z",
       "passed": [
         "Competing confirmed plans preserve original denominator and rejected local evidence",
         "Two independently enrolled devices complete twelve weeks, extended offline periods and process restart with Python/TypeScript score parity",
@@ -125,124 +213,59 @@
       "measurements": [
         {
           "task": "sync-pass",
-          "milliseconds": 10306,
+          "milliseconds": 6023,
           "queue": 11
         },
         {
           "task": "sync-pass",
-          "milliseconds": 2030,
+          "milliseconds": 1017,
           "queue": 12
         },
         {
           "task": "sync-pass",
-          "milliseconds": 641,
+          "milliseconds": 505,
           "queue": 1
         },
         {
           "task": "sync-pass",
-          "milliseconds": 837,
+          "milliseconds": 567,
           "queue": 2
         },
         {
           "task": "sync-pass",
-          "milliseconds": 139017,
+          "milliseconds": 75719,
           "queue": 63
         },
         {
           "task": "sync-pass",
-          "milliseconds": 26571,
+          "milliseconds": 13980,
           "queue": 2
         },
         {
           "task": "sync-pass",
-          "milliseconds": 187312,
+          "milliseconds": 71994,
           "queue": 51
         },
         {
           "task": "sync-pass",
-          "milliseconds": 88373,
+          "milliseconds": 34221,
           "queue": 63
         },
         {
           "task": "sync-pass",
-          "milliseconds": 16844,
+          "milliseconds": 11037,
           "queue": 68
         },
         {
           "task": "sync-pass",
-          "milliseconds": 7331,
+          "milliseconds": 6358,
           "queue": 51
         }
       ],
       "browserVersion": "159.0.8154.6"
     },
-    "acceptance-firefox": {
-      "engine": "firefox",
-      "sourceDigest": "395db9862e3b8305f1c4948b7e5217514cb6ebad1897c37e8de280fa74134608",
-      "startedAt": "2026-12-14T06:55:39.686Z",
-      "passed": [
-        "Competing confirmed plans preserve original denominator and rejected local evidence",
-        "Two independently enrolled devices complete twelve weeks, extended offline periods and process restart with Python/TypeScript score parity",
-        "Final retrospective, archive and atomic definition-only copy preserve historical scores"
-      ],
-      "measurements": [
-        {
-          "task": "sync-pass",
-          "milliseconds": 13313,
-          "queue": 11
-        },
-        {
-          "task": "sync-pass",
-          "milliseconds": 2492,
-          "queue": 12
-        },
-        {
-          "task": "sync-pass",
-          "milliseconds": 916,
-          "queue": 1
-        },
-        {
-          "task": "sync-pass",
-          "milliseconds": 1154,
-          "queue": 2
-        },
-        {
-          "task": "sync-pass",
-          "milliseconds": 187312,
-          "queue": 63
-        },
-        {
-          "task": "sync-pass",
-          "milliseconds": 16584,
-          "queue": 2
-        },
-        {
-          "task": "sync-pass",
-          "milliseconds": 107640,
-          "queue": 51
-        },
-        {
-          "task": "sync-pass",
-          "milliseconds": 62234,
-          "queue": 63
-        },
-        {
-          "task": "sync-pass",
-          "milliseconds": 18934,
-          "queue": 68
-        },
-        {
-          "task": "sync-pass",
-          "milliseconds": 7086,
-          "queue": 51
-        }
-      ],
-      "browserVersion": "159.0"
-    },
     "recovery-chromium": {
-      "engine": "chromium",
-      "sourceDigest": "395db9862e3b8305f1c4948b7e5217514cb6ebad1897c37e8de280fa74134608",
-      "startedAt": "2026-12-14T07:44:23.372Z",
+      "startedAt": "2026-12-14T16:27:53.543Z",
       "passed": [
         "Conflicting parent preserves blocked child while independent branch commits",
         "Explicit reviewed child supersession uses a fresh UUID without changing original intent or parent",
@@ -254,75 +277,113 @@
       "measurements": [
         {
           "task": "sync-pass",
-          "milliseconds": 193,
+          "milliseconds": 452,
           "queue": 1
         },
         {
           "task": "sync-pass",
-          "milliseconds": 169,
+          "milliseconds": 384,
           "queue": 2
         },
         {
           "task": "sync-pass",
-          "milliseconds": 271,
+          "milliseconds": 772,
           "queue": 3
         },
         {
           "task": "sync-pass",
-          "milliseconds": 190,
+          "milliseconds": 567,
           "queue": 4
         },
         {
           "task": "sync-pass",
-          "milliseconds": 251,
+          "milliseconds": 826,
           "queue": 5
         },
         {
           "task": "sync-pass",
-          "milliseconds": 230,
+          "milliseconds": 514,
           "queue": 6
         },
         {
           "task": "sync-pass",
-          "milliseconds": 203,
+          "milliseconds": 569,
           "queue": 2
         },
         {
           "task": "sync-pass",
-          "milliseconds": 167,
+          "milliseconds": 456,
           "queue": 3
         },
         {
           "task": "sync-pass",
-          "milliseconds": 184,
+          "milliseconds": 498,
           "queue": 7
         },
         {
           "task": "sync-pass",
-          "milliseconds": 46,
+          "milliseconds": 106,
           "queue": 3
         },
         {
           "task": "resnapshot-with-110-pending-commands",
-          "milliseconds": 301
+          "milliseconds": 1014
         },
         {
           "task": "sync-pass",
-          "milliseconds": 85772,
+          "milliseconds": 127313,
           "queue": 113
         },
         {
           "task": "sync-pass",
-          "milliseconds": 126,
+          "milliseconds": 241,
           "queue": 1
         }
       ],
       "browserVersion": "159.0.8154.6"
     },
+    "conflicts-chromium": {
+      "startedAt": "2026-12-14T16:16:00.778Z",
+      "passed": [
+        "Simultaneous fifth-goal proposals serialize to five authoritative goals and retain the rejected sixth locally",
+        "Concurrent independently enrolled cycle starts preserve the single-active-cycle constraint and losing intent"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 2302,
+          "queue": 9
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 366,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 500,
+          "queue": 10
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 687,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1130,
+          "queue": 11
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 177,
+          "queue": 0
+        }
+      ],
+      "browserVersion": "159.0.8154.6"
+    },
     "limits-chromium": {
-      "engine": "chromium",
-      "sourceDigest": "5d9be26db269de5866719a9642a01ec9dcb150831f3ac2a723fbb8dfda293c3b",
-      "startedAt": "2026-12-14T06:46:27.418Z",
+      "startedAt": "2026-12-14T16:17:35.031Z",
       "passed": [
         "Concurrent/repeated stages, metadata changes, overlapping pages, ledger rollback and legacy packet adoption preserve integrity",
         "1048576-byte snapshot activates with bounded pages and retained earlier staging",
@@ -336,234 +397,540 @@
         {
           "task": "snapshot",
           "bytes": 1048576,
-          "milliseconds": 6562,
-          "activationMilliseconds": 936.9000000953674,
+          "milliseconds": 3501,
+          "activationMilliseconds": 508.7000000476837,
           "pages": 5,
           "maximumPageBytes": 250264,
           "count": 126,
-          "queryMilliseconds": 927.5,
+          "queryMilliseconds": 470.7000000476837,
           "packets": 14,
           "storage": {
             "persistent": false,
-            "usage": 2229661,
-            "quota": 10739647901
+            "usage": 2229665,
+            "quota": 10739647905
           },
-          "heap": 27600000
+          "heap": 26000000
         },
         {
           "task": "snapshot",
           "bytes": 67108864,
-          "milliseconds": 416394,
-          "activationMilliseconds": 65114.90000009537,
+          "milliseconds": 204598,
+          "activationMilliseconds": 27365,
           "pages": 269,
           "maximumPageBytes": 253256,
           "count": 8058,
-          "queryMilliseconds": 56180.5,
+          "queryMilliseconds": 21627.60000014305,
           "packets": 284,
           "storage": {
             "persistent": false,
-            "usage": 144116415,
-            "quota": 10881534655
+            "usage": 140039796,
+            "quota": 10877458036
           },
-          "heap": 27600000
+          "heap": 26000000
         },
         {
           "task": "8-MiB-group-with-retained-maximum-snapshots",
-          "milliseconds": 114208
+          "milliseconds": 67513
         },
         {
           "task": "local-command-with-retained-maximum-snapshots",
-          "milliseconds": 52134.90000009537
+          "milliseconds": 20590.60000014305
         }
       ],
       "browserVersion": "159.0.8154.6",
       "memory": {
-        "sampledBrowserWorkingSetPeakBytes": 1099239424,
-        "samples": 81,
-        "intervalMilliseconds": 10000
-      }
-    },
-    "limits-firefox": {
-      "engine": "firefox",
-      "sourceDigest": "395db9862e3b8305f1c4948b7e5217514cb6ebad1897c37e8de280fa74134608",
-      "startedAt": "2026-12-14T07:00:35.729Z",
-      "passed": [
-        "Concurrent/repeated stages, metadata changes, overlapping pages, ledger rollback and legacy packet adoption preserve integrity",
-        "1048576-byte snapshot activates with bounded pages and retained earlier staging",
-        "67108864-byte snapshot activates with bounded pages and retained earlier staging",
-        "Maximum snapshot activation quota failure preserves prior records and applied cursor",
-        "Exact 8-MiB PostgreSQL group reconciles over retained maximum snapshot history",
-        "8-MiB plus one byte is rejected during staging while existing encrypted records survive",
-        "64-MiB plus one byte is rejected during staging while existing encrypted records survive"
-      ],
-      "measurements": [
-        {
-          "task": "snapshot",
-          "bytes": 1048576,
-          "milliseconds": 3297,
-          "activationMilliseconds": 433,
-          "pages": 5,
-          "maximumPageBytes": 250264,
-          "count": 126,
-          "queryMilliseconds": 364,
-          "packets": 14,
-          "storage": {
-            "persistent": false,
-            "usage": 4774824,
-            "quota": 10737418240
-          },
-          "heap": null
-        },
-        {
-          "task": "snapshot",
-          "bytes": 67108864,
-          "milliseconds": 182406,
-          "activationMilliseconds": 22824,
-          "pages": 269,
-          "maximumPageBytes": 253256,
-          "count": 8058,
-          "queryMilliseconds": 26336,
-          "packets": 284,
-          "storage": {
-            "persistent": false,
-            "usage": 137510912,
-            "quota": 10737418240
-          },
-          "heap": null
-        },
-        {
-          "task": "8-MiB-group-with-retained-maximum-snapshots",
-          "milliseconds": 43413
-        },
-        {
-          "task": "local-command-with-retained-maximum-snapshots",
-          "milliseconds": 31184
-        }
-      ],
-      "browserVersion": "159.0",
-      "memory": {
-        "sampledBrowserWorkingSetPeakBytes": 1520029696,
-        "samples": 43,
-        "intervalMilliseconds": 10000
-      }
-    },
-    "limits-webkit": {
-      "engine": "webkit",
-      "sourceDigest": "395db9862e3b8305f1c4948b7e5217514cb6ebad1897c37e8de280fa74134608",
-      "startedAt": "2026-12-14T07:07:38.909Z",
-      "passed": [
-        "Concurrent/repeated stages, metadata changes, overlapping pages, ledger rollback and legacy packet adoption preserve integrity",
-        "1048576-byte snapshot activates with bounded pages and retained earlier staging",
-        "67108864-byte snapshot activates with bounded pages and retained earlier staging",
-        "Maximum snapshot activation quota failure preserves prior records and applied cursor",
-        "Exact 8-MiB PostgreSQL group reconciles over retained maximum snapshot history",
-        "8-MiB plus one byte is rejected during staging while existing encrypted records survive",
-        "64-MiB plus one byte is rejected during staging while existing encrypted records survive"
-      ],
-      "measurements": [
-        {
-          "task": "snapshot",
-          "bytes": 1048576,
-          "milliseconds": 5617,
-          "activationMilliseconds": 917,
-          "pages": 5,
-          "maximumPageBytes": 250264,
-          "count": 126,
-          "queryMilliseconds": 696,
-          "packets": 14,
-          "storage": {
-            "persistent": false,
-            "usage": 2138046,
-            "quota": 1048576000
-          },
-          "heap": null
-        },
-        {
-          "task": "snapshot",
-          "bytes": 67108864,
-          "milliseconds": 317652,
-          "activationMilliseconds": 45724,
-          "pages": 269,
-          "maximumPageBytes": 253256,
-          "count": 8058,
-          "queryMilliseconds": 56810,
-          "packets": 284,
-          "storage": {
-            "persistent": false,
-            "usage": 143330679,
-            "quota": 1048576000
-          },
-          "heap": null
-        },
-        {
-          "task": "8-MiB-group-with-retained-maximum-snapshots",
-          "milliseconds": 73747
-        },
-        {
-          "task": "local-command-with-retained-maximum-snapshots",
-          "milliseconds": 27394
-        }
-      ],
-      "browserVersion": "27.2",
-      "memory": {
-        "sampledBrowserWorkingSetPeakBytes": 1007349760,
-        "samples": 75,
+        "sampledBrowserWorkingSetPeakBytes": 1241198592,
+        "samples": 46,
         "intervalMilliseconds": 10000
       }
     },
     "credit-chromium": {
-      "engine": "chromium",
-      "sourceDigest": "395db9862e3b8305f1c4948b7e5217514cb6ebad1897c37e8de280fa74134608",
-      "startedAt": "2026-12-14T15:58:30.648Z",
+      "startedAt": "2026-12-14T16:17:18.695Z",
       "passed": [
         "Two process restarts, two throttled receipt windows and three identical activity replays preserve one credit and the original receipt"
       ],
       "measurements": [
         {
           "task": "sync-pass",
-          "milliseconds": 1371,
+          "milliseconds": 2279,
           "queue": 4
         },
         {
           "task": "sync-pass",
-          "milliseconds": 379,
+          "milliseconds": 503,
           "queue": 5
         }
       ],
       "browserVersion": "159.0.8154.6"
-    }
-  },
-  "pending": [
-    "acceptance-webkit",
-    "recovery-firefox",
-    "recovery-webkit",
-    "conflicts-chromium",
-    "conflicts-firefox",
-    "conflicts-webkit"
-  ],
-  "sync_embedded": {
-    "chromium": {
-      "passed": 15,
-      "copy": {
-        "habits": 100,
-        "recoveryMilliseconds": 11167
+    },
+    "acceptance-firefox": {
+      "startedAt": "2026-12-14T16:22:00.722Z",
+      "passed": [
+        "Competing confirmed plans preserve original denominator and rejected local evidence",
+        "Two independently enrolled devices complete twelve weeks, extended offline periods and process restart with Python/TypeScript score parity",
+        "Final retrospective, archive and atomic definition-only copy preserve historical scores"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 8256,
+          "queue": 11
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1385,
+          "queue": 12
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 634,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 764,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 73818,
+          "queue": 63
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 11888,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 96603,
+          "queue": 51
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 65523,
+          "queue": 63
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 11210,
+          "queue": 68
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 4050,
+          "queue": 51
+        }
+      ],
+      "browserVersion": "159.0"
+    },
+    "recovery-firefox": {
+      "startedAt": "2026-12-14T16:30:39.567Z",
+      "passed": [
+        "Conflicting parent preserves blocked child while independent branch commits",
+        "Explicit reviewed child supersession uses a fresh UUID without changing original intent or parent",
+        "Archived parent rejects offline child correction without deleting local evidence or resurrecting archive",
+        "110-operation chain and audit history survive actual session expiry, authorised reauthentication and epoch resnapshot",
+        "Repeated post-commit response loss and browser restart recover the original chain receipts",
+        "Revoked device retains local access; new authorised device adopts original intent and preserves its revision conflict"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 1151,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 878,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1314,
+          "queue": 3
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 687,
+          "queue": 4
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1171,
+          "queue": 5
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 878,
+          "queue": 6
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 736,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 771,
+          "queue": 3
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 834,
+          "queue": 7
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 236,
+          "queue": 3
+        },
+        {
+          "task": "resnapshot-with-110-pending-commands",
+          "milliseconds": 1444
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 242689,
+          "queue": 113
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 415,
+          "queue": 1
+        }
+      ],
+      "browserVersion": "159.0"
+    },
+    "conflicts-firefox": {
+      "startedAt": "2026-12-14T16:16:15.295Z",
+      "passed": [
+        "Simultaneous fifth-goal proposals serialize to five authoritative goals and retain the rejected sixth locally",
+        "Concurrent independently enrolled cycle starts preserve the single-active-cycle constraint and losing intent"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 7345,
+          "queue": 9
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1233,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 2303,
+          "queue": 10
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 855,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1081,
+          "queue": 11
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 301,
+          "queue": 0
+        }
+      ],
+      "browserVersion": "159.0"
+    },
+    "limits-firefox": {
+      "startedAt": "2026-12-14T16:25:20.029Z",
+      "passed": [
+        "Concurrent/repeated stages, metadata changes, overlapping pages, ledger rollback and legacy packet adoption preserve integrity",
+        "1048576-byte snapshot activates with bounded pages and retained earlier staging",
+        "67108864-byte snapshot activates with bounded pages and retained earlier staging",
+        "Maximum snapshot activation quota failure preserves prior records and applied cursor",
+        "Exact 8-MiB PostgreSQL group reconciles over retained maximum snapshot history",
+        "8-MiB plus one byte is rejected during staging while existing encrypted records survive",
+        "64-MiB plus one byte is rejected during staging while existing encrypted records survive"
+      ],
+      "measurements": [
+        {
+          "task": "snapshot",
+          "bytes": 1048576,
+          "milliseconds": 3376,
+          "activationMilliseconds": 478,
+          "pages": 5,
+          "maximumPageBytes": 250264,
+          "count": 126,
+          "queryMilliseconds": 394,
+          "packets": 14,
+          "storage": {
+            "persistent": false,
+            "usage": 4778944,
+            "quota": 10737418240
+          },
+          "heap": null
+        },
+        {
+          "task": "snapshot",
+          "bytes": 67108864,
+          "milliseconds": 182207,
+          "activationMilliseconds": 18733,
+          "pages": 269,
+          "maximumPageBytes": 253256,
+          "count": 8058,
+          "queryMilliseconds": 19325,
+          "packets": 284,
+          "storage": {
+            "persistent": false,
+            "usage": 137560064,
+            "quota": 10737418240
+          },
+          "heap": null
+        },
+        {
+          "task": "8-MiB-group-with-retained-maximum-snapshots",
+          "milliseconds": 45117
+        },
+        {
+          "task": "local-command-with-retained-maximum-snapshots",
+          "milliseconds": 38746
+        }
+      ],
+      "browserVersion": "159.0",
+      "memory": {
+        "sampledBrowserWorkingSetPeakBytes": 1529110528,
+        "samples": 45,
+        "intervalMilliseconds": 10000
       }
     },
-    "firefox": {
-      "passed": 15,
-      "copy": {
-        "habits": 100,
-        "recoveryMilliseconds": 15622
-      }
+    "acceptance-webkit": {
+      "startedAt": "2026-12-14T16:17:18.228Z",
+      "passed": [
+        "Competing confirmed plans preserve original denominator and rejected local evidence",
+        "Two independently enrolled devices complete twelve weeks, extended offline periods and process restart with Python/TypeScript score parity",
+        "Final retrospective, archive and atomic definition-only copy preserve historical scores"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 34416,
+          "queue": 11
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 4740,
+          "queue": 12
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 3574,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 3890,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 251604,
+          "queue": 63
+        },
+        {
+          "task": "returning-device-passphrase-unlock"
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 74791,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 251024,
+          "queue": 51
+        },
+        {
+          "task": "returning-device-passphrase-unlock"
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 162316,
+          "queue": 63
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 31487,
+          "queue": 68
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 17190,
+          "queue": 51
+        }
+      ],
+      "browserVersion": "27.2"
     },
-    "webkit": {
-      "passed": 15,
-      "copy": {
-        "habits": 100,
-        "recoveryMilliseconds": 47483
-      }
+    "recovery-webkit": {
+      "startedAt": "2026-12-14T16:34:31.484Z",
+      "passed": [
+        "Conflicting parent preserves blocked child while independent branch commits",
+        "Explicit reviewed child supersession uses a fresh UUID without changing original intent or parent",
+        "Archived parent rejects offline child correction without deleting local evidence or resurrecting archive",
+        "110-operation chain and audit history survive actual session expiry, authorised reauthentication and epoch resnapshot",
+        "Repeated post-commit response loss and browser restart recover the original chain receipts",
+        "Revoked device retains local access; new authorised device adopts original intent and preserves its revision conflict"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 4173,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 4337,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 6462,
+          "queue": 3
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 3824,
+          "queue": 4
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 4919,
+          "queue": 5
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 3853,
+          "queue": 6
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 5451,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 3725,
+          "queue": 3
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 3257,
+          "queue": 7
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 984,
+          "queue": 3
+        },
+        {
+          "task": "resnapshot-with-110-pending-commands",
+          "milliseconds": 2363
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 452774,
+          "queue": 113
+        },
+        {
+          "task": "returning-device-passphrase-unlock"
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1953,
+          "queue": 1
+        }
+      ],
+      "browserVersion": "27.2"
+    },
+    "conflicts-webkit": {
+      "startedAt": "2026-12-14T16:17:21.425Z",
+      "passed": [
+        "Simultaneous fifth-goal proposals serialize to five authoritative goals and retain the rejected sixth locally",
+        "Concurrent independently enrolled cycle starts preserve the single-active-cycle constraint and losing intent"
+      ],
+      "measurements": [
+        {
+          "task": "sync-pass",
+          "milliseconds": 27800,
+          "queue": 9
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 3716,
+          "queue": 1
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 4025,
+          "queue": 10
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 3785,
+          "queue": 2
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 3859,
+          "queue": 11
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 2002,
+          "queue": 0
+        }
+      ],
+      "browserVersion": "27.2"
     }
   },
-  "status": "in_progress",
-  "counting": "The interrupted combined run contributes only completed, unrepeated per-engine results. Browser scenarios embedded in pytest are never added to pytest totals."
+  "partial_webkit": [
+    {
+      "task": "snapshot",
+      "bytes": 1048576,
+      "milliseconds": 4575,
+      "activationMilliseconds": 727,
+      "pages": 5,
+      "maximumPageBytes": 250263,
+      "count": 126,
+      "queryMilliseconds": 419,
+      "packets": 14,
+      "storage": {
+        "persistent": false,
+        "usage": 2138046,
+        "quota": 1048576000
+      },
+      "heap": null
+    },
+    {
+      "task": "snapshot",
+      "bytes": 67108864,
+      "milliseconds": 219027,
+      "activationMilliseconds": 20130,
+      "pages": 269,
+      "maximumPageBytes": 253256,
+      "count": 8058,
+      "queryMilliseconds": 21465,
+      "packets": 284,
+      "storage": {
+        "persistent": false,
+        "usage": 143330679,
+        "quota": 1048576000
+      },
+      "heap": null
+    },
+    {
+      "task": "8-MiB-group-with-retained-maximum-snapshots",
+      "milliseconds": 67913
+    }
+  ]
 }
