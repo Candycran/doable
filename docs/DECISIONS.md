@@ -328,3 +328,21 @@ will use a dedicated development branch.
   [the report](PHASE_03B4_REPORT.md). Maximum-history latency and memory
   remain release risks. Keep archive immutability, all security controls and
   physical-device and deployment gates. Stop for owner review.
+
+## Phase 04A, 15 December 2026
+
+- D04A-01: Owner approved Phase 03 desktop and functional acceptance. Fast-forwarded
+  main from 797b72a to 86d9185 and branched phase-04-core-mobile-ui from there.
+  Physical, performance and release gates remain open.
+- D04A-02: Use the existing Expo Web stack, local fonts, approved SVG geometry
+  and byte-identical walk/sit assets. Guard private routes using the in-memory
+  vault session. Explicit development states replace unimplemented tab content.
+  Authorised security changes supersede PIN examples and install claims.
+- D04A-03: Google is for server access only. First setup checks the owner session.
+  Keep recovery-kit verification local. Bind devices explicitly and show initial
+  snapshot readiness separately from application availability. Locking clears
+  transient inputs and closes sync. Server sign-out also locks, preserves encrypted
+  work and does not revoke a device or erase local data.
+- D04A-04: [Phase 04B](PHASE_04B_GATE.md) must address retained-history cost,
+  snapshot latency and memory before daily execution interfaces. Keep all
+  Phase 06 work separate. Stop at 04A for owner review.

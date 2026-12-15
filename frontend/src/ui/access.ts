@@ -4,7 +4,7 @@ import { SYNC_STATE } from "../domain/server-state";
 import { SyncCoordinator } from "../sync/coordinator";
 import { Credentials, sessionCsrf, TransportError } from "../sync/transport";
 import { Kit, normalizePassphrase, VaultError } from "../vault/format";
-import { Vault } from "../vault/vault";
+import { capabilities, Vault } from "../vault/vault";
 
 type Stage = "loading" | "unsupported" | "signin" | "setup" | "locked" | "kit" | "ready" | "open";
 type Summary = { pending: number; conflicts: number; rejected: number; };
@@ -127,7 +127,7 @@ class Access {
     window.addEventListener("online", connection);
     window.addEventListener("offline", connection);
     const hide = () => {
-      if (!this.vault && this.model.stage !== "unsupported") this.clear();
+      if (!this.vault && this.model.stage === "setup") this.clear();
     };
     document.addEventListener("visibilitychange", () => { if (document.hidden) hide(); });
     window.addEventListener("pagehide", hide);
@@ -136,6 +136,8 @@ class Access {
   private async discover() {
     const id = this.generation;
     try {
+      const { wasm: _wasm, ...required } = capabilities();
+      if (!Object.values(required).every(Boolean)) throw new VaultError("UNSUPPORTED_BROWSER");
       const existing = await locate();
       if (id !== this.generation) return;
       if (existing) {
@@ -151,10 +153,12 @@ class Access {
     } catch { this.update({ stage: "unsupported" }); }
   }
 
+  invalid = (error: string) => this.update({ error, notice: "" });
   dismiss = () => this.update({ error: "", notice: "" });
   create = (value: string, repeat: string) => this.task(async id => {
     if (this.model.stage !== "setup") return;
     const passphrase = matching(value, repeat);
+    if (!capabilities().wasm) { this.invalid("This browser cannot set up the approved vault. Use a browser with WebAssembly."); return; }
     await sessionCsrf();
     this.check(id);
     await navigator.locks.request("doable:initial-setup", async () => {
@@ -178,7 +182,17 @@ class Access {
 
   unlock = (passphrase: string) => this.task(async id => {
     if (!this.vault || this.model.stage !== "locked") return;
-    await this.vault.unlock(passphrase);
+    try {
+      await this.vault.unlock(passphrase);
+    } catch (error) {
+      // The vault drops keys on a failed unlock. Replace only that failure's message.
+      if (error instanceof VaultError && error.code === "WORKER_FAILED"
+        && this.generation === id + 1 && this.model.stage === "locked") {
+        this.invalid("The security worker could not load. Reconnect to load the app files, then unlock locally.");
+        return;
+      }
+      throw error;
+    }
     await this.open(id);
   });
   private async open(id: number) {
@@ -237,7 +251,12 @@ class Access {
         if (this.model.stage === "locked") {
           await vault.unlockWithKit(kit);
           this.check(id);
-          if (!(await vault.db.header()).recoveryVerified) { this.check(id); await vault.confirmRecovery(kit); }
+          try {
+            if (!(await vault.db.header()).recoveryVerified) { this.check(id); await vault.confirmRecovery(kit); }
+          } catch (error) {
+            if (id === this.generation) this.lock();
+            throw error;
+          }
         } else if (this.model.stage === "kit") await vault.confirmRecovery(kit);
         else return;
         this.check(id);
@@ -256,7 +275,7 @@ class Access {
   enter = () => { if (this.model.stage === "ready") this.update({ stage: "open" }); };
   async status() {
     await this.task(async id => {
-      const storage = await this.vault!.storageStatus();
+      const storage = await this.vault!.storageStatus().catch(() => undefined);
       this.check(id);
       const queue = await this.coordinator!.storage.queue();
       this.check(id);
@@ -266,7 +285,7 @@ class Access {
         else if (item.state === "rejected") summary.rejected++;
         else if (item.state !== "acknowledged") summary.pending++;
       }
-      this.update({ summary, persistent: storage.persistent });
+      this.update({ summary, persistent: storage?.persistent });
     });
   }
   sync = (resume = false) => this.task(async id => {
@@ -292,7 +311,27 @@ class Access {
         : "Sync is waiting. Keep this device’s data and try again later."
     });
   });
-  authError = (message: string) => this.update({ error: message });
+  signOut = () => this.task(async (id, signal) => {
+    if (!this.vault?.isUnlocked || !navigator.onLine) return;
+    let csrf: string;
+    try { csrf = await sessionCsrf(); }
+    catch (error) {
+      if (error instanceof TransportError && error.status === 401) {
+        this.check(id);
+        this.lock();
+        return;
+      }
+      throw error;
+    }
+    this.check(id);
+    const result = await fetch("/api/v1/auth/logout", {
+      method: "POST", signal, credentials: "same-origin", cache: "no-store", redirect: "error",
+      headers: { "X-CSRF-Token": csrf }
+    });
+    this.check(id);
+    if (result.status !== 204 && result.status !== 401) throw new Error("Sign out failed");
+    this.lock();
+  });
 }
 
 let instance: Access | undefined;

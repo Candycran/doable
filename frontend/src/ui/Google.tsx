@@ -33,14 +33,17 @@ export function Google({ resume, online }: { resume?: boolean; online: boolean; 
   const [failed, setFailed] = useState(false);
   const ref = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
-    if (!online || !client) return;
+    if (!online || !client || document.hidden) return;
     const host = ref.current as unknown as HTMLElement;
     const request = new AbortController();
     const signal = request.signal;
     const options = { signal, credentials: "same-origin", cache: "no-store", redirect: "error" } as const;
     const epoch = access().snapshot().epoch;
     const live = () => !signal.aborted && !document.hidden && epoch === access().snapshot().epoch && host.isConnected;
+    const leave = () => request.abort();
+    window.addEventListener("pagehide", leave);
     let used = false;
+    let observer: ResizeObserver | undefined;
     const fail = (text: string) => {
       if (live()) { host.replaceChildren(); setStatus(text); setFailed(true); }
     };
@@ -76,11 +79,21 @@ export function Google({ resume, online }: { resume?: boolean; online: boolean; 
           } catch { fail(expired); }
         }
       });
-      google.renderButton(host, { theme: "outline", text: "continue_with", size: "large", shape: "rectangular", width: Math.min(400, host.clientWidth) });
+      let previous = 0;
+      const render = () => {
+        const width = Math.min(400, host.clientWidth);
+        if (width === previous || !width || !live() || used) return;
+        previous = width;
+        host.replaceChildren();
+        google.renderButton(host, { theme: "outline", text: "continue_with", size: "large", shape: "rectangular", width });
+      };
+      render();
+      observer = new ResizeObserver(render);
+      observer.observe(host);
       setStatus("");
     }
     void load().catch(() => fail(expired));
-    return () => { clearTimeout(timer); request.abort(); host.replaceChildren(); };
+    return () => { clearTimeout(timer); observer?.disconnect(); window.removeEventListener("pagehide", leave); request.abort(); host.replaceChildren(); };
   }, [client, online, resume, attempt]);
   if (!online) return <Copy center>Connect to the internet to sign in.</Copy>;
   if (!client) return <Copy center>Google sign-in is not configured for this build.</Copy>;

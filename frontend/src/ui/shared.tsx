@@ -9,19 +9,26 @@ export const palette = {
   line: "#CDD4C9", muted: "#475569", control: "#64748B"
 };
 const c = palette;
+const compactHeight = 735;
+export const layout = {
+  gap: 8, page: 22, caption: 280, hero: 300, radius: 4,
+  // Reserve the primary action and field at compact keyboard heights.
+  sit: (height: number) => height < 510 ? 64 : Math.min(230, height - 445),
+  walk: (height: number) => Math.min(258, Math.max(112, height - (height < compactHeight ? 425 : 508)))
+};
 export const type = { heading: "Fredoka", body: "Plus Jakarta Sans" };
 const styles = StyleSheet.create({
   frame: { alignSelf: "center", width: "100%", maxWidth: 520, backgroundColor: c.canvas },
-  brand: { color: c.red, fontFamily: type.heading, fontSize: 34, fontWeight: "600", lineHeight: 39 },
-  heading: { color: c.black, fontFamily: type.heading, fontWeight: "600", fontSize: 27, lineHeight: 32 },
-  copy: { color: c.ink, fontFamily: type.body, fontSize: 16, lineHeight: 24 },
-  small: { color: c.muted, fontSize: 13, lineHeight: 20 },
+  brand: { color: c.red, fontFamily: type.heading, fontSize: 28, fontWeight: "600", lineHeight: 32 },
+  heading: { color: c.black, fontFamily: type.heading, fontWeight: "500", fontSize: 24, lineHeight: 30 },
+  copy: { color: c.ink, fontFamily: type.body, fontSize: 15, lineHeight: 23 },
+  small: { color: c.muted, fontSize: 12, lineHeight: 19 },
   control: { fontFamily: type.body, color: c.ink, fontWeight: "600", fontSize: 14, lineHeight: 21 },
-  action: { minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 4, borderWidth: 1, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
+  action: { minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, borderRadius: layout.radius, borderWidth: 1, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
   outline: { outlineColor: c.ink, outlineWidth: 2, outlineOffset: 2, outlineStyle: "solid" },
-  line: { paddingVertical: 14, borderBottomColor: c.line, borderBottomWidth: 1, gap: 4 },
-  field: { flexDirection: "row", alignItems: "center", borderColor: c.control, borderWidth: 1, borderRadius: 4, minHeight: 48 },
-  tab: { minHeight: 60, flex: 1, paddingVertical: 6, alignItems: "center", justifyContent: "center", gap: 4, borderTopWidth: 3 }
+  line: { paddingVertical: 12, borderBottomColor: c.line, borderBottomWidth: 1, gap: 4 },
+  field: { flexDirection: "row", alignItems: "center", borderColor: c.control, borderWidth: 1, borderRadius: layout.radius, minHeight: 48 },
+  tab: { minHeight: 60, flex: 1, paddingVertical: 6, alignItems: "center", justifyContent: "center", gap: 4, borderTopWidth: 2 }
 });
 
 type SymbolName = keyof typeof icons;
@@ -38,13 +45,38 @@ export function Copy({ children, small, center, alert, success }: {
   </Text>;
 }
 export function Heading({ children, hero }: { children: ReactNode; hero?: boolean; }) {
-  return <Text accessibilityRole="header" style={[styles.heading, hero && { fontSize: 36, lineHeight: 42, textAlign: "center" }]}>{children}</Text>;
+  return <Text accessibilityRole="header" style={[styles.heading, hero && { fontSize: 34, lineHeight: 39, fontWeight: "600", textAlign: "center", maxWidth: layout.hero, alignSelf: "center" }]}>{children}</Text>;
+}
+export function HomeIntro() {
+  return <>
+    <Text accessibilityRole="header" style={[styles.heading, { fontWeight: "600", fontSize: 32, lineHeight: 36 }]}>Good morning, Miracle.</Text>
+    <Image accessible={false} source={require("../../assets/mascots/sit.webp")} style={{ width: "100%", height: 144 }} resizeMode="contain" />
+  </>;
 }
 export function Card({ children }: { children: ReactNode; }) {
   return <View style={{ backgroundColor: c.surface, padding: 16, borderRadius: 6, gap: 8 }}>{children}</View>;
 }
-export function Row({ label, value }: { label: string; value: string; }) {
-  return <View style={styles.line}><Text style={styles.control}>{label}</Text><Copy small>{value}</Copy></View>;
+export function MenuItem({ label, detail, onPress }: { label: string; detail: string; onPress: () => void; }) {
+  const [focus, set] = useState(false);
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    onFocus={() => set(true)} onBlur={() => set(false)}
+    style={[styles.line, { flexDirection: "row", alignItems: "center", gap: 10 }, focus && styles.outline]}>
+    <View style={{ flex: 1, gap: 4 }}><Text style={styles.control}>{label}</Text><Copy small>{detail}</Copy></View>
+    <Copy small success>Open</Copy>
+  </Pressable>;
+}
+export function Row({ label, value, state }: { label: string; value: string; state?: "Ready" | "Pending"; }) {
+  return <View style={[styles.line, { flexDirection: "row", alignItems: "center", gap: layout.gap }]}>
+    <View style={{ flex: 1, gap: 4 }}><Text style={[styles.control, { fontSize: 15 }]}>{label}</Text><Copy small>{value}</Copy></View>
+    {state && <Copy small success={state === "Ready"}>{state}</Copy>}
+  </View>;
+}
+export function PendingCount({ count }: { count: number; }) {
+  return <View style={styles.line}>
+    <Copy small>Pending changes</Copy>
+    <Text style={{ color: c.deep, fontFamily: type.heading, fontSize: 48, lineHeight: 56, fontWeight: "600" }}>{count}</Text>
+    <Copy small>Changes saved on this phone awaiting sync</Copy>
+  </View>;
 }
 export function Action({ label, onPress, secondary, link, icon, disabled }: {
   label: string; onPress: () => void; secondary?: boolean; link?: boolean; icon?: SymbolName; disabled?: boolean;
@@ -63,6 +95,15 @@ export function Action({ label, onPress, secondary, link, icon, disabled }: {
     </>}
   </Pressable>;
 }
+function revealField(target: HTMLElement) {
+  requestAnimationFrame(() => {
+    if (!target.isConnected) return;
+    const bounds = target.getBoundingClientRect();
+    const viewport = target.closest('[data-testid="content"]')?.getBoundingClientRect();
+    if (!viewport || bounds.top < viewport.top + 4 || bounds.bottom > viewport.bottom - 4)
+      target.scrollIntoView({ block: "center" });
+  });
+}
 export function Secret({ label, value, set, submit, disabled, placeholder }: {
   label: string; value: string; set: (v: string) => void; submit?: () => void; disabled: boolean; placeholder?: string;
 }) {
@@ -77,8 +118,8 @@ export function Secret({ label, value, set, submit, disabled, placeholder }: {
         spellCheck={false} autoCorrect={false} onSubmitEditing={submit} onFocus={event => {
           highlight(true);
           const target = event.currentTarget as unknown as HTMLElement;
-          requestAnimationFrame(() => target.scrollIntoView?.({ block: "nearest" }));
-        }} onBlur={() => highlight(false)} style={[styles.copy, { flex: 1, minWidth: 0, padding: 10 }]} />
+          revealField(target);
+        }} onBlur={() => highlight(false)} style={[styles.copy, { flex: 1, minWidth: 0, minHeight: 46, padding: 10, fontSize: 16 }]} />
       <Pressable accessibilityRole="button" accessibilityLabel={toggle} disabled={disabled} onPress={() => reveal(!visible)}
         style={{ width: 46, minHeight: 46, alignItems: "center", justifyContent: "center" }}>
         <Icon name={visible ? "eye-off" : "eye"} color={c.ink} />
@@ -90,6 +131,21 @@ export function Secret({ label, value, set, submit, disabled, placeholder }: {
 export const tabs = ["Home", "Today", "Plan", "Insights", "More"] as const;
 export type Tab = typeof tabs[number];
 export function Tabs({ current, select }: { current: Tab; select: (tab: Tab) => void; }) {
+  useEffect(() => {
+    const keys = (event: KeyboardEvent) => {
+      if (!(event.target instanceof HTMLElement) || event.target.getAttribute("role") !== "tab") return;
+      const move = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+      if (!move) return;
+      const index = tabs.findIndex(t => t === (event.target as HTMLElement).getAttribute("aria-label"));
+      if (index < 0) return;
+      event.preventDefault();
+      const next = tabs[(index + move + tabs.length) % tabs.length]!;
+      select(next);
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('[role="tab"][aria-label="' + next + '"]')?.focus());
+    };
+    document.addEventListener("keydown", keys);
+    return () => document.removeEventListener("keydown", keys);
+  }, [select]);
   return <View accessibilityRole="tablist" style={{ borderTopWidth: 1, borderColor: c.line, flexDirection: "row" }}>
     {tabs.map(tab => {
       const active = current === tab;
@@ -115,13 +171,15 @@ export function Frame({ children, signin, footer, navigation, lock, busy, error,
     const fit = () => {
       resize(visual && visual.scale === 1 ? visual.height : window.innerHeight);
       const field = document.activeElement;
-      if (field instanceof HTMLInputElement) requestAnimationFrame(() => field.scrollIntoView({ block: "nearest" }));
+      if (field instanceof HTMLInputElement) revealField(field);
     };
     fit();
     visual?.addEventListener("resize", fit);
     return () => visual?.removeEventListener("resize", fit);
   }, [height]);
   const short = viewport < 510;
+  const compact = viewport < compactHeight;
+  const inline = viewport < 330 || (short && !footer);
   const actions = <View style={{ gap: 8 }}>
     {busy && <Text aria-live="polite" style={styles.control}>Working…</Text>}
     {!!error && <Copy alert>{error}</Copy>}
@@ -134,16 +192,16 @@ export function Frame({ children, signin, footer, navigation, lock, busy, error,
   }]}>
     <View style={{
       flexDirection: "row", alignItems: "center", justifyContent: signin ? "center" : "space-between", paddingHorizontal: 20,
-      paddingTop: signin && !short ? 28 : 8, paddingBottom: 12
+      paddingTop: signin && !compact ? 40 : 6, paddingBottom: 9
     }}>
-      <Text style={[styles.brand, signin && { fontSize: 55, lineHeight: 62 }]}>Doable</Text>
+      <Text style={[styles.brand, signin && { fontSize: compact ? 42 : 52, lineHeight: compact ? 48 : 58 }]}>Doable</Text>
       {lock && <Action link icon="lock" label="Lock" onPress={lock} />}
     </View>
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: signin ? 44 : 12, paddingBottom: 20, gap: 16 }}>
+    <ScrollView testID="content" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: layout.page, paddingTop: compact ? 8 : signin ? 52 : 16, paddingBottom: 16, gap: compact ? 10 : 14 }}>
       {children}
-      {short && actions}
+      {inline && actions}
     </ScrollView>
-    {!short && !!(footer || busy || error || notice) && <View style={{ paddingHorizontal: 20, paddingVertical: 12 }}>{actions}</View>}
+    {!inline && !!(footer || busy || error || notice) && <View style={{ paddingHorizontal: layout.page, paddingTop: 8, paddingBottom: signin && !compact ? 26 : 12 }}>{actions}</View>}
     {navigation}
   </View>;
 }

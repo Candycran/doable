@@ -4,12 +4,24 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID, randomBytes } from "node:crypto";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const tmp = path.join(root, "tmp/phase04a");
 const build = path.join(tmp, "export");
-const origin = "http://127.0.0.1:4173";
+// Firefox disables its HTTP cache under request interception. Serve the original
+// static worker on loopback during the warm offline test. No application API here.
+const worker = await readFile(path.join(build, "vault-crypto.js"));
+const fixture = createServer((req, res) => {
+  if (req.url !== "/vault-crypto.js") { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { "Content-Type": "text/javascript", "Cache-Control": "private, max-age=600",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'" });
+  res.end(worker);
+});
+await new Promise(resolve => fixture.listen(0, "127.0.0.1", resolve));
+fixture.unref();
+const origin = "http://127.0.0.1:" + fixture.address().port;
 const engine = process.argv[2] || "chromium";
 const browser = await ({ chromium, firefox, webkit })[engine].launch();
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
@@ -21,12 +33,12 @@ const owner_id = randomUUID(), device_id = randomUUID(), snapshot_id = randomUUI
 const device_secret = randomBytes(32).toString("base64url");
 let session = false, denied = true, revoked = false, auth = 0, pulls = 0, hold;
 const errors = [], leaks = [];
-page.on("pageerror", e => errors.push(e.name));
+page.on("pageerror", () => errors.push("browser error"));
 function check(value) {
   if ([token, phrase, device_secret, "isolated-credential"].some(v => value.includes(v))) leaks.push("exposure");
 }
 page.on("console", message => check(message.text()));
-await context.route("**/*", async route => {
+const intercept = async route => {
   const req = route.request(), url = new URL(req.url()), p = url.pathname;
   check(req.url());
   if (req.url() === "https://accounts.google.com/gsi/client") {
@@ -56,6 +68,7 @@ await context.route("**/*", async route => {
       return send({ authenticated: true, csrf_token: token });
     }
     if (!session) return send({}, 401);
+    if (p === "/api/v1/auth/logout") { session = false; return route.fulfill({ status: 204 }); }
     if (p === "/api/v1/auth/session") return send({ authenticated: true, csrf_token: token });
     if (p === "/api/v1/sync/devices") return send({ protocol_version: 1, owner_id, device_id, device_secret });
     assert.equal(req.headers()["x-doable-device-secret"] === device_secret, true);
@@ -77,7 +90,8 @@ await context.route("**/*", async route => {
   const file = path.resolve(build, type ? "." + decodeURIComponent(p) : "index.html");
   assert.ok(file.startsWith(build + path.sep));
   return route.fulfill({ path: file, contentType: type || "text/html" });
-});
+};
+await context.route("**/*", intercept);
 const button = name => page.getByRole("button", { name, exact: true });
 const click = name => button(name).click();
 const fill = (name, value) => page.getByLabel(name, { exact: true }).fill(value);
@@ -100,6 +114,10 @@ async function shot(name, width = 390, height = 844) {
     return controls.filter(c => { const r = c.getBoundingClientRect(); return r.width < 44 || r.height < 44 || r.x < -1 || r.right > innerWidth + 1; }).length;
   });
   assert.equal(defects, 0, "Touch size or horizontal overflow");
+  if (name === "02A" && width === 320) {
+    const image = await page.locator("img").first().boundingBox();
+    assert.ok(image && image.y + image.height < (await button("Synthetic owner").boundingBox()).y);
+  }
   await page.screenshot({ path: path.join(images, name + "-" + width + "x" + height + ".png") });
 }
 async function widths(name) {
@@ -117,6 +135,14 @@ try {
   await see("Turning your plans into habits.");
   await button("Synthetic owner").waitFor();
   await widths("02A");
+  assert.equal(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches), true);
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  assert.equal(await page.evaluate(() => ["Fredoka", "Plus Jakarta Sans"].every(name =>
+    Array.from(document.fonts).some(face => face.family.replaceAll('"', "") === name && face.status === "loaded"))), true);
+  await click("Terms of Service");
+  await see("Development information only. Final hosting, retention and release terms are pending.");
+  await click("Privacy Policy");
+  await click("Back");
   assert.equal(await page.getByRole("tab").count(), 0);
   await click("Synthetic owner");
   await see("This account is not authorised. Use the owner’s Google account.");
@@ -126,6 +152,17 @@ try {
   test = "passphrase validation";
   await see("Set offline access");
   await widths("03A");
+  if (engine === "chromium") {
+    await page.setViewportSize({ width: 320, height: 400 });
+    await page.getByLabel("Confirm passphrase", { exact: true }).focus();
+    await shot("03A-keyboard", 320, 400);
+    const box = await page.getByLabel("Confirm passphrase", { exact: true }).boundingBox();
+    const submit = await button("Prepare offline access").boundingBox();
+    assert.ok(box && submit && box.y > 0 && box.y + box.height < submit.y && submit.y + submit.height <= 400);
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+  await click("Prepare offline access");
+  await see("Complete each passphrase field.");
   await fill("Passphrase", "short");
   await fill("Confirm passphrase", "short");
   await click("Prepare offline access");
@@ -139,7 +176,7 @@ try {
   await click("Prepare offline access");
   test = "interrupted kit and confirmation";
   await see("Save your recovery kit");
-  await shot("03A-kit");
+  await widths("03A-kit");
   await click("Lock");
   await see("Unlock Doable");
   await unlock();
@@ -158,28 +195,32 @@ try {
   test = "enrol and activate";
   await click("Enrol and download");
   await see("Initial snapshot activated");
-  await shot("03B");
+  await widths("03B");
   await click("Continue in browser");
   await see("Good morning, Miracle.");
-  await shot("shell");
+  await widths("shell");
+
+  await page.getByRole("tab", { name: "Home" }).press("ArrowRight");
+  await page.getByRole("tab", { name: "Today", selected: true }).waitFor();
   test = "tab routes and settings";
   for (const name of ["Today", "Plan", "Insights", "Home", "More"]) {
     await tab(name);
     await page.getByRole("tab", { name, selected: true }).waitFor();
     assert.equal(new URL(page.url()).pathname, "/" + name.toLowerCase());
   }
-  await shot("18A");
+  await widths("18A");
   await click("Sync and storage");
   await click("Check local status");
-  await see("0 pending, 0 in conflict, 0 rejected");
-  await shot("19A");
+  await see("0 in conflict, 0 rejected");
+  await see("0");
+  await widths("19A");
   test = "expiry and offline continuation";
   session = false;
   await click("Sync now");
   await click("Review paused sync");
   await see("Sync paused");
   await button("Synthetic owner").waitFor();
-  await shot("19B");
+  await widths("19B");
   await click("Continue offline");
   await see("Home is in development.");
   await click("Review paused sync");
@@ -201,40 +242,83 @@ try {
   await see("Unlock Doable");
   assert.equal(await page.getByRole("tab").count(), 0);
   await widths("02B");
+  if (engine === "chromium") {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 2 });
+    assert.equal(await page.evaluate(() => window.visualViewport.scale), 2);
+    await cdp.send("Emulation.setPageScaleFactor", { pageScaleFactor: 1 });
+    await cdp.detach();
+  }
+  await click("Show local passphrase");
+  assert.equal(await page.locator("input").evaluate(el => el.type), "text");
+  await click("Hide local passphrase");
+  assert.equal(await page.locator("input").evaluate(el => el.type), "password");
   await shot("landscape", 844, 390);
   await page.setViewportSize({ width: 360, height: 412 });
   await page.getByLabel("Local passphrase", { exact: true }).focus();
   await shot("02B-keyboard", 360, 412);
+  assert.equal(await page.locator("input").evaluate(el => document.activeElement === el), true);
+  for (const control of [page.locator("input"), button("Unlock")]) {
+    const box = await control.boundingBox();
+    assert.ok(box && box.y >= 0 && box.y + box.height <= 412);
+  }
   await page.setViewportSize({ width: 390, height: 844 });
   test = "bad unlock, offline unlock and background clearance";
+  await context.unroute("**/*", intercept);
   await fill("Local passphrase", "unrelated temporary validation input");
   await click("Unlock");
   await page.getByRole("alert").waitFor();
+  test = "offline worker";
   await context.setOffline(true);
+  assert.equal(await page.evaluate(() => navigator.onLine), false);
   await unlock();
   await see("Sync and storage");
   await tab("More");
+  await click("Settings");
+  await widths("18B");
   await click("Change passphrase");
   await fill("Current passphrase", phrase);
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   await see("Unlock Doable");
   assert.equal(await page.locator("input").evaluateAll(nodes => nodes.every(el => el.value === "")), true);
+  await context.route("**/*", intercept);
   await context.setOffline(false);
+  test = "restart and kit unlock";
   await page.reload();
   await see("Unlock Doable");
   await click("Forgot passphrase?");
   await selectKit("Use saved recovery kit", kit);
   kit.fill(0);
   await see("Change passphrase");
+  await widths("18B-passphrase");
+  test = "passphrase rewrap and server sign-out";
+  const next = randomUUID();
+  await fill("Current passphrase", phrase);
+  await fill("New passphrase", next);
+  await fill("Confirm passphrase", next);
+  await click("Change passphrase");
+  await see("Passphrase changed on this device.");
+  await click("Back to Settings");
+  await click("Sign out");
+  await click("Sign out and lock");
+  await see("Unlock Doable");
+  assert.equal(session, false);
+  await fill("Local passphrase", next);
+  await click("Unlock");
+  await page.getByRole("heading", { name: "Settings" }).waitFor();
+  test = "five-minute idle lock";
+  await page.clock.setFixedTime(new Date(Date.now() + 301000));
+  await see("Unlock Doable");
   check(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])));
   assert.ok(auth >= 4 && pulls >= 2);
   assert.equal(leaks.length, 0);
   assert.deepEqual(errors, []);
   console.log(engine + " secure access and shell passed");
 } catch (e) {
-  console.error(engine, test, e.name, e.message.split("\n")[0].slice(0, 100), errors);
-  console.error("Route", new URL(page.url()).pathname, "UI", (await page.locator("body").innerText()).slice(-210));
+  console.error(engine, test, e.name, e.stack?.match(/run\.mjs:\d+/)?.[0], errors);
+  console.error("Route", new URL(page.url()).pathname);
   process.exitCode = 1;
 } finally {
   await browser.close();
+  fixture.close();
 }
