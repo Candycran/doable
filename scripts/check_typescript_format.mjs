@@ -6,6 +6,9 @@ import ts from "../frontend/node_modules/typescript/lib/typescript.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const files = ["frontend/tests/domain.test.ts", "frontend/tests/sync.test.ts", "frontend/tests/server-state.test.ts"];
+for (const dir of ["frontend/app", "frontend/src/ui"]) {
+  files.push(...fs.readdirSync(path.join(root, dir)).filter(name => /\.tsx?$/.test(name)).map(name => dir + "/" + name));
+}
 files.push(...fs.readdirSync(path.join(root, "frontend/src/domain"))
   .filter(name => name.endsWith(".ts")).map(name => `frontend/src/domain/${name}`));
 files.push(...fs.readdirSync(path.join(root, "frontend/src/sync"))

@@ -1,0 +1,299 @@
+import Dexie from "dexie";
+import { SYNC_CREDENTIALS } from "../domain/contracts";
+import { SYNC_STATE } from "../domain/server-state";
+import { SyncCoordinator } from "../sync/coordinator";
+import { Credentials, sessionCsrf, TransportError } from "../sync/transport";
+import { Kit, normalizePassphrase, VaultError } from "../vault/format";
+import { Vault } from "../vault/vault";
+
+type Stage = "loading" | "unsupported" | "signin" | "setup" | "locked" | "kit" | "ready" | "open";
+type Summary = { pending: number; conflicts: number; rejected: number; };
+type Model = {
+  stage: Stage; epoch: number; online: boolean; busy: boolean; error: string;
+  bound: boolean; data: boolean; hasKit: boolean; reason: string; notice: string;
+  summary?: Summary; persistent?: boolean;
+};
+const fresh = (stage: Stage, epoch: number): Model => ({
+  stage, epoch, online: navigator.onLine, busy: false, error: "", notice: "",
+  bound: false, data: false, hasKit: false, reason: ""
+});
+const invalidKit = "Choose the matching Doable recovery kit. Your records have not been changed.";
+const paused = "Your session expired or needs to be linked again.";
+const revoked = "This device is no longer authorised. It may have been revoked. Your local records remain here.";
+const prefix = "doable-vault-";
+async function locate() {
+  const names = (await Dexie.getDatabaseNames()).filter(name => name.startsWith(prefix));
+  if (names.length > 1) throw new Error("Multiple vaults");
+  return names[0]?.slice(prefix.length);
+}
+function explain(e: unknown) {
+  if (e instanceof VaultError) {
+    switch (e.code) {
+      case "THROTTLED": return "Too many attempts. Wait a few minutes before trying again.";
+      case "WEAK_PASSPHRASE": return "Use at least 16 characters, within 256 bytes. Avoid numbers alone or one repeated character.";
+      case "WRONG_SECRET_OR_CORRUPT": return "Check the passphrase or recovery kit. No records were removed.";
+      case "VAULT_EXISTS": return "Access was set up in another tab. Reload to unlock.";
+    }
+  }
+  if (e instanceof TransportError && e.status === 429) return "Too many requests. Please wait before trying again.";
+  return "Could not finish. Check this browser’s storage and connection, then retry. Keep your existing data.";
+}
+function matching(value: string, repeat: string) {
+  const secret = normalizePassphrase(value);
+  if (secret !== repeat.normalize("NFC")) throw new Error("mismatch");
+  return secret;
+}
+
+// One session per running web app. No route, storage entry or snapshot holds a secret.
+class Access {
+  private model = fresh("loading", 0);
+  private vault?: Vault;
+  private kit?: Kit;
+  private coordinator?: SyncCoordinator;
+  private listeners = new Set<() => void>();
+  private installed = false;
+  private created = false;
+  private generation = 0;
+  private active?: AbortController;
+  private file?: HTMLInputElement;
+  private blob?: string;
+
+  snapshot = () => this.model;
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  };
+  private update(changes: Partial<Model>) {
+    this.model = { ...this.model, ...changes };
+    this.listeners.forEach(notify => notify());
+  }
+  private check(id: number) {
+    if (id !== this.generation || document.hidden) throw new VaultError("LOCKED");
+  }
+  private async task(work: (id: number, signal: AbortSignal) => Promise<void>) {
+    if (this.model.busy || document.hidden) return;
+    const id = ++this.generation;
+    const request = new AbortController();
+    this.active = request;
+    this.update({ busy: true, error: "", notice: "" });
+    try { await work(id, request.signal); }
+    catch (error) {
+      if (id !== this.generation) return;
+      if (error instanceof TransportError && [401, 403].includes(error.status)) {
+        if (this.model.stage === "setup") this.update({ stage: "signin", error: "Sign in again to set up this device." });
+        else if (this.vault?.isUnlocked) this.update({ reason: error.status === 401 ? paused : revoked });
+      } else this.update({ error: error instanceof Error && error.message === "mismatch" ? "The passphrases do not match." : explain(error) });
+    } finally {
+      if (id === this.generation) { this.active = undefined; this.update({ busy: false }); }
+    }
+  }
+  private revokeDownload() {
+    if (this.blob) URL.revokeObjectURL(this.blob);
+    this.blob = undefined;
+  }
+  private clear = () => {
+    this.generation++;
+    this.active?.abort();
+    this.coordinator?.close();
+    this.coordinator = undefined;
+    this.kit = undefined;
+    this.revokeDownload();
+    if (this.file) { this.file.value = ""; this.file.onchange = null; this.file = undefined; }
+    const previous = this.model;
+    this.update({
+      ...fresh(this.created ? "locked" : "signin", previous.epoch + 1),
+      summary: undefined, persistent: undefined,
+      error: previous.busy && previous.stage === "locked" && !document.hidden
+        ? "Could not unlock. Check your passphrase or recovery kit." : ""
+    });
+  };
+  lock = () => {
+    if (this.vault) void this.vault.lock().catch(() => this.update({ error: "Locked here. Check other tabs and browser storage." }));
+    else this.clear();
+  };
+  private attach(id: string) {
+    const vault = new Vault(id);
+    this.vault = vault;
+    vault.onLock(this.clear);
+    return vault;
+  }
+  start = () => {
+    if (this.installed) return;
+    this.installed = true;
+    const connection = () => {
+      this.update({ online: navigator.onLine });
+      if (navigator.onLine && this.model.stage === "open" && this.model.bound && !this.model.reason) void this.sync();
+    };
+    window.addEventListener("online", connection);
+    window.addEventListener("offline", connection);
+    const hide = () => {
+      if (!this.vault && this.model.stage !== "unsupported") this.clear();
+    };
+    document.addEventListener("visibilitychange", () => { if (document.hidden) hide(); });
+    window.addEventListener("pagehide", hide);
+    void this.discover();
+  };
+  private async discover() {
+    const id = this.generation;
+    try {
+      const existing = await locate();
+      if (id !== this.generation) return;
+      if (existing) {
+        const vault = this.attach(existing);
+        this.created = !!await vault.db.meta.get("header");
+        if (this.created) { this.update({ stage: "locked" }); return; }
+      }
+      if (navigator.onLine && location.pathname === "/setup/offline") {
+        try { await sessionCsrf(); this.check(id); this.update({ stage: "setup" }); return; }
+        catch { /* Require a fresh online sign-in. */ }
+      }
+      if (id === this.generation) this.update({ stage: "signin" });
+    } catch { this.update({ stage: "unsupported" }); }
+  }
+
+  dismiss = () => this.update({ error: "", notice: "" });
+  create = (value: string, repeat: string) => this.task(async id => {
+    if (this.model.stage !== "setup") return;
+    const passphrase = matching(value, repeat);
+    await sessionCsrf();
+    this.check(id);
+    await navigator.locks.request("doable:initial-setup", async () => {
+      const existing = await locate();
+      this.check(id);
+      if (existing && existing !== this.vault?.vaultId) throw new VaultError("VAULT_EXISTS");
+      const vault = this.vault ?? this.attach(crypto.randomUUID());
+      try {
+        const kit = await vault.create(passphrase);
+        this.check(id);
+        this.created = true;
+        this.kit = kit;
+        this.update({ stage: "kit", hasKit: true });
+      } catch (error) {
+        if (await vault.db.meta.get("header")) { this.created = true; this.lock(); }
+        else if (id !== this.generation) this.update({ error: "Setup did not finish. Sign in again to retry." });
+        throw error;
+      }
+    });
+  });
+
+  unlock = (passphrase: string) => this.task(async id => {
+    if (!this.vault || this.model.stage !== "locked") return;
+    await this.vault.unlock(passphrase);
+    await this.open(id);
+  });
+  private async open(id: number) {
+    this.check(id);
+    const vault = this.vault!;
+    try {
+      const header = await vault.db.header();
+      this.check(id);
+      if (!header.recoveryVerified) { this.update({ stage: "kit" }); return; }
+      const credential = await vault.read("control", SYNC_CREDENTIALS) as Credentials | undefined;
+      if (credential) credential.device_secret = "";
+      const data = !!await vault.read("control", SYNC_STATE);
+      this.check(id);
+      this.coordinator = new SyncCoordinator(vault);
+      this.update({ stage: data ? "open" : "ready", data, bound: !!credential, hasKit: false });
+    } catch (e) { if (id === this.generation) this.lock(); throw e; }
+  }
+  reissue = (value: string) => this.task(async id => {
+    const kit = await this.vault!.reissueRecovery(value);
+    this.check(id);
+    this.kit = kit;
+    this.update({ hasKit: true });
+  });
+  download = () => {
+    if (!this.kit || !this.vault?.isUnlocked || document.hidden) return;
+    this.revokeDownload();
+    const link = document.createElement("a");
+    this.blob = URL.createObjectURL(new Blob([JSON.stringify(this.kit)], { type: "application/json" }));
+    link.href = this.blob;
+    link.download = "Doable-recovery.json";
+    link.click();
+    const current = this.blob;
+    setTimeout(() => { if (this.blob === current) this.revokeDownload(); }, 30000);
+  };
+  chooseKit = () => {
+    if (this.model.busy || !this.vault) return;
+    const file = document.createElement("input");
+    this.file = file;
+    file.type = "file";
+    file.accept = ".json,application/json";
+    const epoch = this.model.epoch;
+    file.onchange = () => {
+      const source = file.files?.[0];
+      file.value = "";
+      if (!source || this.model.epoch !== epoch || this.file !== file) return;
+      this.file = undefined;
+      void this.task(async id => {
+        let kit: Kit;
+        try {
+          if (source.size > 8192) throw new Error();
+          kit = JSON.parse(await source.text());
+          if (typeof kit?.code !== "string" || kit.code.length > 128 || !kit.wrapper) throw new Error();
+        } catch { if (id === this.generation) this.update({ error: invalidKit }); return; }
+        this.check(id);
+        const vault = this.vault!;
+        if (this.model.stage === "locked") {
+          await vault.unlockWithKit(kit);
+          this.check(id);
+          if (!(await vault.db.header()).recoveryVerified) { this.check(id); await vault.confirmRecovery(kit); }
+        } else if (this.model.stage === "kit") await vault.confirmRecovery(kit);
+        else return;
+        this.check(id);
+        this.kit = undefined;
+        this.revokeDownload();
+        await this.open(id);
+      });
+    };
+    file.click();
+  };
+  change = (old: string, value: string, repeat: string, recovery: boolean) => this.task(async id => {
+    await this.vault!.changePassphrase(old, matching(value, repeat), recovery);
+    this.check(id);
+    this.update({ notice: "Passphrase changed on this device." });
+  });
+  enter = () => { if (this.model.stage === "ready") this.update({ stage: "open" }); };
+  async status() {
+    await this.task(async id => {
+      const storage = await this.vault!.storageStatus();
+      this.check(id);
+      const queue = await this.coordinator!.storage.queue();
+      this.check(id);
+      const summary = { pending: 0, conflicts: 0, rejected: 0 };
+      for (const item of queue) {
+        if (item.state === "conflict") summary.conflicts++;
+        else if (item.state === "rejected") summary.rejected++;
+        else if (item.state !== "acknowledged") summary.pending++;
+      }
+      this.update({ summary, persistent: storage.persistent });
+    });
+  }
+  sync = (resume = false) => this.task(async id => {
+    const coordinator = this.coordinator;
+    if (!coordinator || !navigator.onLine) return;
+    this.update({ summary: undefined });
+    if (!this.model.bound) {
+      await coordinator.enrol();
+      this.check(id);
+      this.update({ bound: true });
+    } else if (resume) {
+      await coordinator.reauthenticate();
+      this.check(id);
+    }
+    const outcome = await coordinator.run();
+    this.check(id);
+    if (outcome === "authentication_required") { this.update({ reason: paused }); return; }
+    const data = !!await this.vault!.read("control", SYNC_STATE);
+    this.check(id);
+    this.update({
+      data, reason: "", notice: outcome === "completed"
+        ? "Sync pass finished. Check pending changes for outstanding work."
+        : "Sync is waiting. Keep this device’s data and try again later."
+    });
+  });
+  authError = (message: string) => this.update({ error: message });
+}
+
+let instance: Access | undefined;
+export function access() { return instance ??= new Access(); }
