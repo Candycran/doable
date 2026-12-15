@@ -314,3 +314,17 @@ will use a dedicated development branch.
   before planning on any failed packet. No cache, policy or transaction change.
   A new damaged-packet regression passes in all three engines. Retain all 253
   unaffected Python/PostgreSQL results and rerun the browser consumers of this change.
+
+## Phase 03B.4 desktop acceptance, 15 December 2026
+
+- D03B-47: After two WebKit load failures at maximum bootstrap, reuse the
+  validated canonical event bytes for the exact array size and SHA-256 of
+  the sorted snapshot. Retain the delimiters, owner lock, per-event validation,
+  64 MiB cumulative limit, immutable materialisation and single transaction.
+  This avoids repeated full-array encoding. The wire contract is unchanged.
+- D03B-48: Record desktop acceptance against `f70a35d`. Replace all 43 sync
+  server and 16 embedded-browser pytest results after the change. Preserve
+  the other 210 applicable results and the earlier failure record in
+  [the report](PHASE_03B4_REPORT.md). Maximum-history latency and memory
+  remain release risks. Keep archive immutability, all security controls and
+  physical-device and deployment gates. Stop for owner review.

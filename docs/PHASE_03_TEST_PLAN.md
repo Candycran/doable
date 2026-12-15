@@ -336,7 +336,7 @@ The 350-intent browser queue is an isolated synthetic lower-layer fixture, not 3
 commands uploaded; the 205-command predecessor chain is actual server execution. Record these
 distinctions when citing coverage.
 
-### Remaining combined B.4 and release tests
+### Combined and release requirements at the B.3 checkpoint
 
 - Combine the full 12-week B.2 scenario with multi-device sync, all daily/reflection/outcome kinds,
   competing sixth goals/active cycles, different confirmed plans, archived parents and descendants.
@@ -367,23 +367,27 @@ the archived-habit discrepancy on 10 December: retain the Phase 02/B.3 entirely 
 application source changed. Supplement the unchanged full suites with a focused PostgreSQL regression
 covering direct/sync rejection, durable replay and preserved records, history, scores and watermark.
 
-## Phase 03B.4 in progress, 11 December 2026
+## Phase 03B.4 desktop acceptance, 15 December 2026
 
-Owner approved B.3 def9621. Combined browser suites extend `test_sync_browser.run_browser`
-using isolated synthetic fixture controls, actual FastAPI/PostgreSQL and independently
-enrolled persistent browser profiles. `test_sync_acceptance.py` selects twelve-week,
-recovery, concurrency and maximum-size suites for Chromium/Firefox/WebKit. The exact
-64 MiB server boundary is in `test_sync_limits.py`; preserve the existing 8 MiB test.
+All three desktop engines passed the integrated cases below against FastAPI,
+PostgreSQL, encrypted IndexedDB and Web Crypto. See the
+[acceptance matrix and commands](PHASE_03B4_REPORT.md) and
+[versioned evidence](verification/PHASE_03B4_RESULTS.json).
 
-Incremental results, failures, performance observations and remaining actions are in
-[PHASE_03B4_REPORT.md](PHASE_03B4_REPORT.md). Embedded browser scenarios are not added
-to pytest totals. Existing B.3 evidence is a baseline, not final evidence for modified
-sources. No physical-phone, production or Phase 06 completion is implied.
+- `test_sync_acceptance.py` runs `acceptance.mjs` for D07, the 12-week cycle,
+  competing plans, score parity, archive and definition-only copy.
+- `conflicts.mjs` and `recovery.mjs` cover S09/S10/S12/S16 including contested
+  limits, blocked children, supersession, expiry, revocation and epoch replacement
+  with 110 pending commands. Chromium `credit.mjs` combines receipt throttling
+  and repeated activity replay across two process restarts.
+- `test_sync_limits.py`, existing server group tests and `limits.mjs` verify exact
+  and over-limit 8 MiB groups and 64 MiB snapshots, atomic fault handling,
+  retained history and bounded staging. The vault suite rejects corruption in a
+  later batch before the transaction planner runs.
+- `test_sync_browser.py` rechecks interrupted ACK, bootstrap and copy, queued
+  intent preservation and leader handoff. Its 45 scenarios and the 55 combined
+  scenarios are embedded in 16 of 269 distinct pytest cases. Separately,
+  127 TypeScript tests, 76 vault and 24 offline-domain scenarios passed.
 
-On 14 December the final runs are separated into 256 baseline/new-boundary PostgreSQL
-cases and twelve combined browser pytest cases, avoiding duplicate counting. Three
-combined suites cover 12-week/recovery/concurrency behaviour; the fourth profiles exact
-8 MiB/64 MiB bounds, retained history, encrypted staging metadata, legacy pages and
-atomic failures. Counts are planned until the complete logs confirm them. Final 127
-TypeScript and 73 vault scenarios passed; remaining suite status and exact runtime hashes
-are recorded in the B.4 report and `docs/verification/PHASE_03B4_RESULTS.json`.
+Owner review is next. Physical phones, installed PWA and deployment checks
+remain at the gates listed above.
