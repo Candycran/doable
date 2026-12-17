@@ -9,6 +9,8 @@ export type LocalOperation = {
   operationId: string; deviceId: string; entityId: string; type: string;
   baseRevision: number | null; schemaVersion: 1; dependencies: string[]; payload: unknown;
 };
+type Opened = { id: string; purpose: Purpose; revision: number; value: unknown; };
+type Selection = readonly string[] | ((view: Opened[]) => readonly string[] | undefined);
 export type Write = { purpose: Purpose; id: string; expectedRevision: number; value: unknown; };
 export function capabilities() {
   return {
@@ -236,44 +238,55 @@ export class Vault {
   /** Fresh snapshot and planner run under the same writer lock as every vault mutation.
    * No IndexedDB transaction spans decryption/planning. Caller must not call another vault method
    * inside the callback. The callback's transient view is cleared on lock and on completion. */
-  async transact<T>(purposes: Purpose[], planner: (view: { id: string; purpose: Purpose; revision: number; value: unknown; }[]) =>
-    Promise<{ writes: Write[]; result: T; }>, readOnly = false, addresses: Partial<Record<Purpose, readonly string[]>> = {}): Promise<T> {
+  async transact<T>(purposes: Purpose[], planner: (view: Opened[]) =>
+    Promise<{ writes: Write[]; result: T; }>, readOnly = false, addresses: Partial<Record<Purpose, Selection>> = {}): Promise<T> {
     const ticket = this.ticket();
     return this.writer(async () => {
       const h = await this.current(ticket, readOnly);
-      const view: { id: string; purpose: Purpose; revision: number; value: unknown; }[] = [];
+      const view: Opened[] = [];
       const clear = () => { for (const item of view) item.value = null; view.length = 0; };
       const detach = this.onLock(clear);
       try {
         for (const purpose of new Set(purposes)) {
           // Opaque packet addresses only. Selected packets undergo the same authenticated
           // decryption, writer lock, epoch/header fencing and commit checks as a full view.
-          const selected = addresses[purpose];
-          const packets = selected === undefined
-            ? await this.db.packets.where("[generation+purpose]").equals([h.generation, purpose]).toArray()
-            : (await this.db.packets.bulkGet([...new Set(selected)].map(id => { uuid(id); return [h.generation, purpose, id]; }))).filter((p): p is Packet => p !== undefined);
-          // Queue bounded reads to the serial worker. Waiting a browser task per packet
-          // dominates long WebKit histories. Preserve order and authenticate every packet.
-          for (let start = 0; start < packets.length;) {
-            this.check(ticket);
-            let end = start, hexChars = 0;
-            while (end < packets.length && end - start < 32) {
-              const packet = packets[end]!;
-              this.assertPacket(packet, h, purpose, packet.id);
-              requireThat(typeof packet.ciphertext === "string" && packet.ciphertext.length <= 2 * (MAX_BYTES + 16), "CORRUPT_RECORD");
-              if (end > start && hexChars + packet.ciphertext.length > 1024 * 1024) break;
-              hexChars += packet.ciphertext.length;
-              end++;
+          const selection = addresses[purpose];
+          const selected = typeof selection === "function" ? selection(view) : selection;
+          const collection = this.db.packets.where("[generation+purpose]").equals([h.generation, purpose]);
+          // A large generation must not materialise all ciphertext alongside its plaintext.
+          const keys = selected !== undefined ? [...new Set(selected)].map(id => { uuid(id); return [h.generation, purpose, id]; })
+            : purpose === "shadow" ? await collection.primaryKeys() : undefined;
+          const all = keys ? undefined : await collection.toArray();
+          this.check(ticket);
+          for (let offset = 0; offset < (keys?.length ?? 1); offset += 16) {
+            const packets = all ?? (await this.db.packets.bulkGet(keys!.slice(offset, offset + 16))).filter((p): p is Packet => p !== undefined);
+            if (keys && (selected === undefined || typeof selection === "function")) {
+              requireThat(packets.length === Math.min(16, keys.length - offset), "CORRUPT_RECORD");
+              packets.forEach((packet, i) => requireThat(packet.id === keys[offset + i]![2], "CORRUPT_RECORD"));
             }
-            const batch = packets.slice(start, end);
-            const opened = await Promise.allSettled(batch.map(packet => this.worker!.call("open", packet)));
-            this.check(ticket);
-            for (const [i, result] of opened.entries()) {
-              if (result.status === "rejected") throw result.reason;
-              const packet = batch[i]!;
-              view.push({ id: packet.id, purpose, revision: packet.revision, value: result.value });
+            // Queue bounded reads to the serial worker. Waiting a browser task per packet
+            // dominates long WebKit histories. Preserve order and authenticate every packet.
+            for (let start = 0; start < packets.length;) {
+              this.check(ticket);
+              let end = start, hexChars = 0;
+              while (end < packets.length && end - start < 32) {
+                const packet = packets[end]!;
+                this.assertPacket(packet, h, purpose, packet.id);
+                requireThat(typeof packet.ciphertext === "string" && packet.ciphertext.length <= 2 * (MAX_BYTES + 16), "CORRUPT_RECORD");
+                if (end > start && hexChars + packet.ciphertext.length > 1024 * 1024) break;
+                hexChars += packet.ciphertext.length;
+                end++;
+              }
+              const batch = packets.slice(start, end);
+              const opened = await this.worker!.call("openBatch", batch);
+              this.check(ticket);
+              requireThat(opened.length === batch.length, "CORRUPT_RECORD");
+              for (const [i, value] of opened.entries()) {
+                const packet = batch[i]!;
+                view.push({ id: packet.id, purpose, revision: packet.revision, value });
+              }
+              start = end;
             }
-            start = end;
           }
         }
         const planned = await planner(view); this.check(ticket);
@@ -286,15 +299,22 @@ export class Vault {
   }
   private async commit(writes: Write[], h: Header, ticket: number) {
     requireThat(h.recoveryVerified, "RECOVERY_NOT_CONFIRMED");
-    for (const w of writes) {
-      const previous = await this.db.packets.get([h.generation, w.purpose, w.id]);
-      requireThat((previous?.revision ?? 0) === w.expectedRevision, "REVISION_CONFLICT");
-      if (previous) {
-        this.assertPacket(previous, h, w.purpose, w.id);
-        await this.worker!.call("open", previous); // Never silently overwrite damaged ciphertext.
+    requireThat(writes.length > 0 && writes.length <= 5000, "TRANSACTION_TOO_LARGE");
+    // Bound preflight reads independently of the final atomic revision checks.
+    for (let offset = 0; offset < writes.length; offset += 16) {
+      this.check(ticket);
+      const batch = writes.slice(offset, offset + 16);
+      const rows = await this.db.packets.bulkGet(batch.map(w => [h.generation, w.purpose, w.id]));
+      for (const [i, w] of batch.entries()) {
+        this.check(ticket);
+        const previous = rows[i];
+        requireThat((previous?.revision ?? 0) === w.expectedRevision, "REVISION_CONFLICT");
+        if (previous) {
+          this.assertPacket(previous, h, w.purpose, w.id);
+          await this.worker!.call("open", previous); // Never silently overwrite damaged ciphertext.
+        }
       }
     }
-    requireThat(writes.length > 0 && writes.length <= 5000, "TRANSACTION_TOO_LARGE");
     requireThat(new Set(writes.map(w => `${w.purpose}:${w.id}`)).size === writes.length, "DUPLICATE_WRITE");
     const prepared: Packet[] = [];
     const values = writes.map(w => {

@@ -1,6 +1,7 @@
 // Real browser acceptance runner. Node serves only disposable test assets, never an app backend.
 import { chromium, firefox, webkit } from "playwright";
 import { build } from "esbuild";
+import { profile } from "../sync/profile.mjs";
 import { readFile, mkdir, writeFile, copyFile } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
@@ -18,7 +19,7 @@ await mkdir(output, { recursive: true });
 await import("../../scripts/build-vault.mjs");
 await copyFile(path.join(frontend, "public/vault-crypto.js"), path.join(output, "vault-crypto.js"));
 await build({ absWorkingDir: frontend, entryPoints: ["tests/vault/entry.ts"], outfile: path.join(output, "client.js"),
-  bundle: true, platform: "browser", format: "iife", target: "es2022" });
+  bundle: true, platform: "browser", format: "iife", target: "es2022", plugins: process.env.DOABLE_PROFILE ? [profile] : [] });
 const csp = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'";
 const server = http.createServer(async (req, res) => {
   res.setHeader("Content-Security-Policy", csp); res.setHeader("Cache-Control", "no-store");

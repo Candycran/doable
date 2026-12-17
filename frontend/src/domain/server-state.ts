@@ -8,14 +8,16 @@ import { boundaries } from "./calculations";
 export const SYNC_STATE = "dbb503b3-2845-4871-8c46-bdf2be6ff031";
 export type View = { id: string; purpose: Purpose; revision: number; value: unknown; }[];
 export type ServerEvent = { schema_version: 1; kind: string; id: string; revision: number; event_kind: "upsert"; data: Record<string, unknown>; };
+type PageRange = { id: string; first: string | null; last: string | null; daily: boolean; };
 export type SyncState = {
+  base_pages?: PageRange[] | null;
   owner_id: string; device_id: string; epoch: string; applied_cursor: string; applied_seq: number;
   base_stage: string; base_seq: number; protocol_version: 1;
 };
 export type StageRecord = { kind: "sync_stage"; stage_id: string; source: "bootstrap" | "group" | "ack"; epoch: string; seq: number; index: number; events?: ServerEvent[]; event?: ServerEvent; };
 /** Bounded encrypted pages; accept earlier isolated B.3 single-event staging without deleting it. */
 export function stageEvents(row: StageRecord): ServerEvent[] { return row.events ?? (row.event ? [row.event] : []); }
-export type Activation = { kind: "sync_activation"; stage_id: string; source: "group" | "ack"; epoch: string; seq: number; operation_id: string | null; };
+export type Activation = { pages?: PageRange[] | null; kind: "sync_activation"; stage_id: string; source: "group" | "ack"; epoch: string; seq: number; operation_id: string | null; };
 const kinds: Kind[] = ["vision", "cycle", "goal", "habit", "schedule", "week", "occurrence", "activity", "outcome", "journal"];
 
 export function validateEvent(event: ServerEvent) {
@@ -27,11 +29,52 @@ export function validateEvent(event: ServerEvent) {
   if (kinds.includes(event.kind as Kind)) check(event.data.id === event.id && event.data.revision === event.revision, "SERVER_IDENTITY_MISMATCH");
 }
 
-export function activeEvents(view: View): { event: ServerEvent; seq: number; }[] {
+// Generated only at full validation and committed inside the encrypted activation.
+export function pageRanges(view: View, stageId: string): PageRange[] | null {
+  const ranges: PageRange[] = [];
+  for (const packet of view) {
+    if (packet.purpose !== "shadow") continue;
+    const page = packet.value as StageRecord;
+    if (page.stage_id !== stageId) continue;
+    if (ranges.length >= 1024) return null; // Keep control packets below the vault bound.
+    const events = stageEvents(page);
+    const ids = events.filter(e => e.kind === "vision").map(e => e.id).sort();
+    const daily = events.some(e => e.kind !== "vision" && kinds.includes(e.kind as Kind));
+    ranges.push({ id: packet.id, first: ids[0] ?? null, last: ids.at(-1) ?? null, daily });
+  }
+  return ranges;
+}
+
+function generation(view: View) {
   const state = view.find(v => v.purpose === "control" && v.id === SYNC_STATE)?.value as SyncState | undefined;
   const activations = view.filter(v => v.purpose === "control" && (v.value as Activation)?.kind === "sync_activation").map(v => v.value as Activation);
-  const allowed = new Set(activations.filter(a => a.epoch === state?.epoch &&
-    (a.source === "ack" || a.seq > state.base_seq && a.seq <= state.applied_seq)).map(a => a.stage_id));
+  return {
+    state, active: activations.filter(a => a.epoch === state?.epoch &&
+      a.seq > state.base_seq && (a.source === "ack" || a.seq <= state.applied_seq))
+  };
+}
+
+// Resolve aliases and the active generation under the very same writer as the read.
+// Older or unusually fragmented generations retain the authenticated scan path.
+export function selectPages(visionId?: string) {
+  return (view: View) => {
+    const { state, active } = generation(view);
+    if (!state?.base_pages || active.some(a => !a.pages)) return undefined;
+    const ids = new Set([visionId]);
+    if (visionId) for (const packet of view) {
+      if (packet.purpose !== "aliases") continue;
+      const alias = packet.value as { local_id: string; canonical_id: string | null; };
+      if (alias.local_id === visionId && alias.canonical_id) ids.add(alias.canonical_id);
+    }
+    const relevant = (p: PageRange) => visionId === undefined ? p.daily :
+      [...ids].some(id => id && p.first && p.last && id >= p.first && id <= p.last);
+    return [state.base_pages, ...active.map(a => a.pages!)].flatMap(pages => pages.filter(relevant).map(p => p.id));
+  };
+}
+
+export function activeEvents(view: View): { event: ServerEvent; seq: number; }[] {
+  const { state, active } = generation(view);
+  const allowed = new Set(active.map(a => a.stage_id));
   if (state) allowed.add(state.base_stage);
   const values = view.filter(v => v.purpose === "shadow" && (v.value as StageRecord)?.kind === "sync_stage")
     .map(v => v.value as StageRecord).filter(v => allowed.has(v.stage_id) && v.epoch === state?.epoch &&
@@ -122,8 +165,9 @@ export function validateRelationships(records: AnyEntity[]) {
   check([...goalCounts.values()].every(n => n <= 5), "SERVER_GOAL_LIMIT");
 }
 
-export function domainRecords(view: View): AnyEntity[] {
-  const remote = new Map(project(activeEvents(view), view).map(row => [row.id, row]));
+export function domainRecords(view: View, visionOnly = false): AnyEntity[] {
+  const events = activeEvents(view);
+  const remote = new Map(project(visionOnly ? events.filter(e => e.event.kind === "vision") : events, view).map(row => [row.id, row]));
   const pending = new Map(view.filter(v => v.purpose === "outbox").map(v => [v.id, v.value as Pending]));
   for (const packet of view.filter(v => v.purpose === "records")) {
     const local = packet.value as AnyEntity, base = remote.get(local.id);
@@ -145,4 +189,4 @@ export function domainRecords(view: View): AnyEntity[] {
   return records.filter(r => r.kind !== "occurrence" || membership.get((r.data as { week_id: string; }).week_id)?.has(r.id));
 }
 
-export const DOMAIN_PURPOSES: Purpose[] = ["records", "control", "shadow", "outbox", "aliases"];
+export const DOMAIN_PURPOSES: Purpose[] = ["records", "control", "outbox", "aliases", "shadow"];

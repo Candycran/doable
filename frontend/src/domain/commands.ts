@@ -8,7 +8,7 @@ import {
 } from "./entities";
 import { date, decimal, identifier, reason, SchemaName, validate } from "./validation";
 import { DomainState, proposals, within } from "./planning";
-import { DOMAIN_PURPOSES, domainRecords } from "./server-state";
+import { DOMAIN_PURPOSES, domainRecords, selectPages } from "./server-state";
 
 const HEAD = "dbb503b2-1845-4871-8c46-bdf2be6ff031";
 export type CommandResult = { entity_id: string; operation_id: string | null; local_revision: number; manifest?: unknown; };
@@ -25,12 +25,13 @@ export class LocalDomain {
     if (cmd.expected_revision !== undefined) check(Number.isSafeInteger(cmd.expected_revision) && cmd.expected_revision >= 0, "INVALID_INPUT");
     if (cmd.week !== undefined) check(Number.isInteger(cmd.week) && cmd.week >= 1 && cmd.week <= 12, "INVALID_INPUT");
     if (cmd.day !== undefined) date(cmd.day);
+    const visionOnly = !!cmd.entity_id && (cmd.type === "vision.edit" || cmd.type === "vision.archive");
     return this.vault.transact(DOMAIN_PURPOSES, async view => {
       // Capture the vault epoch before the first asynchronous step, including canonical hashing.
       const requestDigest = await digest(cmd);
       const receipt = view.find(v => v.purpose === "control" && v.id === cmd.command_id)?.value as Receipt | undefined;
       if (receipt) { check(receipt.request_digest === requestDigest, "ID_REUSE"); return { writes: [], result: receipt.result }; }
-      const state = new DomainState(domainRecords(view));
+      const state = new DomainState(domainRecords(view, visionOnly));
       let clearSensitive = () => state.clear();
       const detach = this.vault.onLock(() => clearSensitive());
       try {
@@ -373,6 +374,6 @@ export class LocalDomain {
         writes.push({ purpose: "control", id: HEAD, expectedRevision: head?.revision ?? 0, value: { operation_id: cmd.command_id } });
         return { writes, result };
       } finally { clearSensitive(); detach(); }
-    });
+    }, false, visionOnly ? { shadow: selectPages(cmd.entity_id) } : {});
   }
 }

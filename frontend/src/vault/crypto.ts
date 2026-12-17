@@ -193,9 +193,32 @@ export class VaultCrypto {
     } finally { value.fill(0); }
   }
   async open(packet: Packet) {
-    validateMeta(packet); unhex(packet.nonce, 12);
+    validateMeta(packet);
+    return this.decrypt(packet, await this.purpose(packet.keyId, packet.vaultId, packet.purpose));
+  }
+  // A single serial worker request. Only read-only AES operations overlap and the
+  // derived key never leaves this batch. Settle every operation before returning.
+  async openBatch(packets: Packet[]) {
+    requireThat(packets.length > 0 && packets.length <= 32, "INVALID_REQUEST");
+    const first = packets[0]!;
+    let chars = 0;
+    for (const packet of packets) {
+      validateMeta(packet);
+      requireThat(packet.keyId === first.keyId && packet.vaultId === first.vaultId &&
+        packet.generation === first.generation && packet.purpose === first.purpose &&
+        typeof packet.ciphertext === "string", "CORRUPT_RECORD");
+      chars += packet.ciphertext.length;
+    }
+    requireThat(chars <= 1024 * 1024, "INVALID_REQUEST");
+    const key = await this.purpose(first.keyId, first.vaultId, first.purpose);
+    const results = await Promise.allSettled(packets.map(packet => this.decrypt(packet, key)));
+    return results.map(result => {
+      if (result.status === "rejected") throw result.reason;
+      return result.value;
+    });
+  }
+  private async decrypt(packet: Packet, key: CryptoKey) {
     const ct = unhex(packet.ciphertext); requireThat(ct.length >= 16);
-    const key = await this.purpose(packet.keyId, packet.vaultId, packet.purpose);
     try {
       const raw = new Uint8Array(await crypto.subtle.decrypt({
         name: "AES-GCM", iv: unhex(packet.nonce),

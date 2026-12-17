@@ -1,7 +1,8 @@
 /** Staging is invisible until a single encrypted activation/cursor transaction commits. */
 import { Vault, Write } from "../vault/vault";
-import { canonical, check, digest, Pending, SyncReceipt, SYNC_CREDENTIALS, uuid5, validateReceipt } from "../domain/contracts";
-import { Activation, activeEvents, DOMAIN_PURPOSES, project, ServerEvent, stageEvents, StageRecord, SyncState, SYNC_STATE, validateEvent, View } from "../domain/server-state";
+import { hex, utf8 } from "../vault/format";
+import { canonical, check, Pending, SyncReceipt, SYNC_CREDENTIALS, uuid5, validateReceipt } from "../domain/contracts";
+import { Activation, activeEvents, DOMAIN_PURPOSES, pageRanges, project, ServerEvent, stageEvents, StageRecord, SyncState, SYNC_STATE, validateEvent, View } from "../domain/server-state";
 import { Credentials } from "./transport";
 import { identifier } from "../domain/validation";
 export type Stage = { id: string; source: "bootstrap" | "group" | "ack"; epoch: string; seq: number; count: number; digest: string; };
@@ -36,7 +37,8 @@ export class SyncStorage {
     check(Array.isArray(items) && items.length <= 64 && Number.isSafeInteger(start) && start >= 0 && start + items.length <= stage.count, "INVALID_STAGE_PAGE");
     for (const event of items) { validateEvent(event); check(new TextEncoder().encode(canonical(event)).length <= 64 * 1024, "EVENT_TOO_LARGE"); }
     // Reserve room for page metadata within the existing 256 KiB encrypted packet limit.
-    check(new TextEncoder().encode(canonical(items)).length <= 248 * 1024, "PAGE_TOO_LARGE");
+    const pageBytes = utf8(canonical(items)).length;
+    check(pageBytes <= 248 * 1024, "PAGE_TOO_LARGE");
     let cancelled = false;
     const detach = this.vault.onLock(() => { cancelled = true; });
     try {
@@ -62,7 +64,6 @@ export class SyncStorage {
         }
         check(pages.every(p => p.index + p.count <= start || p.index >= start + items.length), "OVERLAPPING_STAGE_PAGE");
         if (!items.length) return { writes: [], result: undefined };
-        const pageBytes = new TextEncoder().encode(canonical(items)).length;
         const bytes = 1 + pages.reduce((size, p) => size + p.bytes - 1, 0) + pageBytes - 1;
         check(bytes <= (stage.source === "bootstrap" ? 64 : 8) * 1024 * 1024, "STAGE_TOO_LARGE");
         const value: StageRecord = { kind: "sync_stage", stage_id: stage.id, source: stage.source, epoch: stage.epoch, seq: stage.seq, index: start, events: items };
@@ -80,8 +81,34 @@ export class SyncStorage {
       check(record.index === index && page.length > 0 && page.length <= 64 && record.epoch === stage.epoch && record.seq === stage.seq && record.source === stage.source, "INCOMPLETE_STAGE");
       events.push(...page); index += page.length;
     }
-    check(index === stage.count, "INCOMPLETE_STAGE"); check(await digest(events) === stage.digest, "STAGE_DIGEST_MISMATCH");
-    check(new TextEncoder().encode(canonical(events)).length <= (stage.source === "bootstrap" ? 64 : 8) * 1024 * 1024, "STAGE_TOO_LARGE");
+    check(index === stage.count, "INCOMPLETE_STAGE");
+    // Hash the exact canonical flat array once. Yield between bounded groups of pages.
+    const limit = (stage.source === "bootstrap" ? 64 : 8) * 1024 * 1024;
+    const chunks: Uint8Array<ArrayBuffer>[] = [];
+    let size = 2;
+    try {
+      for (const record of records) {
+        const chunk = utf8(canonical(stageEvents(record)).slice(1, -1));
+        size += chunk.length + (chunks.length ? 1 : 0);
+        chunks.push(chunk);
+        check(size <= limit, "STAGE_TOO_LARGE");
+        if (chunks.length % 8 === 0) {
+          await new Promise(resolve => setTimeout(resolve, 0));
+          check(view.length, "SYNC_LOCKED");
+        }
+      }
+      const bytes = new Uint8Array(size);
+      try {
+        let offset = 0;
+        bytes[offset++] = 91;
+        for (const chunk of chunks) {
+          if (offset > 1) bytes[offset++] = 44;
+          bytes.set(chunk, offset); offset += chunk.length;
+        }
+        bytes[offset] = 93;
+        check(hex(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))) === stage.digest, "STAGE_DIGEST_MISMATCH");
+      } finally { bytes.fill(0); }
+    } finally { for (const chunk of chunks) chunk.fill(0); }
     return events;
   }
   async activate(stage: Stage, cursor: string, credentials: Credentials) {
@@ -94,10 +121,11 @@ export class SyncStorage {
       project([...(stage.source === "bootstrap" ? [] : activeEvents(view)), ...events.map(event => ({ event, seq: stage.seq }))], view);
       const state: SyncState = {
         protocol_version: 1, owner_id: credentials.owner_id, device_id: credentials.device_id, epoch: stage.epoch, applied_cursor: cursor, applied_seq: stage.seq,
+        base_pages: stage.source === "bootstrap" ? pageRanges(view, stage.id) : previous!.base_pages ?? null,
         base_stage: stage.source === "bootstrap" ? stage.id : previous!.base_stage, base_seq: stage.source === "bootstrap" ? stage.seq : previous!.base_seq
       };
       const writes = [put(view, "control", SYNC_STATE, state)];
-      if (stage.source === "group") writes.push(put(view, "control", crypto.randomUUID(), { kind: "sync_activation", stage_id: stage.id, source: "group", epoch: stage.epoch, seq: stage.seq, operation_id: null } satisfies Activation));
+      if (stage.source === "group") writes.push(put(view, "control", crypto.randomUUID(), { kind: "sync_activation", pages: pageRanges(view, stage.id), stage_id: stage.id, source: "group", epoch: stage.epoch, seq: stage.seq, operation_id: null } satisfies Activation));
       return { writes, result: undefined };
     });
   }
@@ -120,7 +148,7 @@ export class SyncStorage {
         const events = await this.complete(view, stage);
         check(receipt.status === "accepted" && receipt.result.group?.digest === stage.digest && receipt.result.group.seq === stage.seq && receipt.result.group.epoch === stage.epoch, "RECEIPT_STAGE_MISMATCH");
         project([...activeEvents(view), ...events.map(event => ({ event, seq: stage.seq }))], view);
-        writes.push(put(view, "control", crypto.randomUUID(), { kind: "sync_activation", stage_id: stage.id, source: "ack", epoch: stage.epoch, seq: stage.seq, operation_id: receipt.operation_id } satisfies Activation));
+        writes.push(put(view, "control", crypto.randomUUID(), { kind: "sync_activation", pages: pageRanges(view, stage.id), stage_id: stage.id, source: "ack", epoch: stage.epoch, seq: stage.seq, operation_id: receipt.operation_id } satisfies Activation));
       } else check(!receipt.result.group, "RECEIPT_GROUP_REQUIRED");
       const state = receipt.status === "accepted" ? "acknowledged" : receipt.status === "blocked" ? "blocked_dependency" : receipt.status === "awaiting_declaration" ? "awaiting_declaration" : receipt.status;
       writes.push(put(view, "outbox", packet.id, { ...pending, state, receipt, blocked_by: receipt.result.blocked_by ?? [] }));

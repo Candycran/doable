@@ -14,8 +14,9 @@ export const profile = {
           contents.slice(start, end) + 'globalThis.measurePhase?.("' + name + '",performance.now()-begin' + name + ',' + count + ');\n' + contents.slice(end);
       }
       if (path.endsWith("vault.ts")) {
-        span("const selected = addresses[purpose]", "// Queue bounded", "selection", "packets.length");
-        span("for (let start = 0; start < packets.length;", "\n        }\n        const planned", "decrypt", "packets.length");
+        span("const selection = addresses[purpose]", "for (let offset = 0;", "selection", "0");
+        span("const packets = all ??", "// Queue bounded", "selection", "packets.length");
+        span("for (let start = 0; start < packets.length;", "\n          }\n        }\n        const planned", "decrypt", "packets.length");
         span("const planned = await planner(view)", "requireThat(!readOnly", "plan");
         span("if (planned.writes.length) await this.commit", "await this.assertHeader(h, ticket)", "commit", "planned.writes.length");
       } else {

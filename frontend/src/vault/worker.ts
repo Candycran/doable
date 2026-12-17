@@ -15,7 +15,7 @@ scope.onmessage = ({ data }) => {
   chain = chain.then(async () => {
     try {
       if (!Number.isSafeInteger(data.id) || !["create", "unlock", "changePassphrase", "newRecovery", "verifyKit",
-        "seal", "open", "stamp", "verifyHeader"].includes(data.method) || !Array.isArray(data.args)) {
+        "seal", "open", "openBatch", "stamp", "verifyHeader"].includes(data.method) || !Array.isArray(data.args)) {
         throw new VaultError("INVALID_REQUEST");
       }
       const method = engine[data.method] as (...args: unknown[]) => Promise<unknown>;

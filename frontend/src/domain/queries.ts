@@ -4,15 +4,15 @@ import { AnyEntity, Entity } from "./entities";
 import { DomainState, proposals } from "./planning";
 import { orderPending, Pending } from "./contracts";
 import { date, decimal } from "./validation";
-import { DOMAIN_PURPOSES, domainRecords, activeEvents } from "./server-state";
+import { DOMAIN_PURPOSES, domainRecords, activeEvents, selectPages } from "./server-state";
 
 export class LocalQueries {
   constructor(private vault: Vault, private clock: () => string = () => new Date().toISOString()) { }
-  private async snapshot<T>(query: (s: DomainState) => T | Promise<T>) {
+  private async snapshot<T>(query: (s: DomainState) => T | Promise<T>, daily = false) {
     return this.vault.transact(DOMAIN_PURPOSES, async rows => {
       const s = new DomainState(domainRecords(rows)); const detach = this.vault.onLock(() => s.clear());
       try { return { writes: [], result: await query(s) }; } finally { s.clear(); detach(); }
-    }, true);
+    }, true, daily ? { shadow: selectPages() } : {});
   }
   async records(kind?: AnyEntity["kind"], cycleId?: string) {
     return this.snapshot(s => [...s.records.values()].filter(r => (!kind || r.kind === kind) &&
@@ -44,23 +44,30 @@ export class LocalQueries {
     return this.snapshot(s => { const c = s.cycle(cycleId, false); if (week !== undefined) boundaries(c.data.start_date, week); return this.totals(s, c, week); });
   }
   async today(cycleId: string, day?: string) {
+    return this.snapshot(s => this.daily(s, cycleId, day), true);
+  }
+  async dashboard(cycleId: string, day?: string) {
     return this.snapshot(s => {
-      const c = s.cycle(cycleId, false); const today = localDate(this.clock(), c.data.timezone); const selected = day ?? today; date(selected);
-      const n = elapsed(c.data.start_date, selected).week; const plans = new Set(s.all("week").filter(w => w.data.cycle_id === cycleId && w.data.number === n).map(w => w.id));
-      const logs = this.logs(s, cycleId), byOccurrence = new Map(logs.filter(a => a.occurrence_id).map(a => [a.occurrence_id!, a]));
-      const present = (o: Entity<"occurrence">) => {
-        const log = byOccurrence.get(o.id); return {
-          ...o, log: log ?? null,
-          state: log ? completion(log.value, o.data.target, log.status) : o.data.due_date < today ? "missed" : "pending"
-        };
+      const cycle = s.cycle(cycleId, false);
+      return { cycle, today: this.daily(s, cycleId, day), score: this.totals(s, cycle) };
+    }, true);
+  }
+  private daily(s: DomainState, cycleId: string, day?: string) {
+    const c = s.cycle(cycleId, false); const today = localDate(this.clock(), c.data.timezone); const selected = day ?? today; date(selected);
+    const n = elapsed(c.data.start_date, selected).week; const plans = new Set(s.all("week").filter(w => w.data.cycle_id === cycleId && w.data.number === n).map(w => w.id));
+    const logs = this.logs(s, cycleId), byOccurrence = new Map(logs.filter(a => a.occurrence_id).map(a => [a.occurrence_id!, a]));
+    const present = (o: Entity<"occurrence">) => {
+      const log = byOccurrence.get(o.id); return {
+        ...o, log: log ?? null,
+        state: log ? completion(log.value, o.data.target, log.status) : o.data.due_date < today ? "missed" : "pending"
       };
-      return {
-        day: selected, dated: s.all("occurrence").filter(o => o.data.cycle_id === cycleId && o.data.scheduled_date === selected).map(present),
-        flexible: s.all("occurrence").filter(o => plans.has(o.data.week_id) && o.data.slot > 0).map(present),
-        unplanned: logs.filter(l => !l.occurrence_id && l.local_date === selected),
-        journals: s.all("journal").filter(j => j.data.cycle_id === cycleId && j.data.local_date === selected), score: this.totals(s, c, undefined, selected)
-      };
-    });
+    };
+    return {
+      day: selected, dated: s.all("occurrence").filter(o => o.data.cycle_id === cycleId && o.data.scheduled_date === selected).map(present),
+      flexible: s.all("occurrence").filter(o => plans.has(o.data.week_id) && o.data.slot > 0).map(present),
+      unplanned: logs.filter(l => !l.occurrence_id && l.local_date === selected),
+      journals: s.all("journal").filter(j => j.data.cycle_id === cycleId && j.data.local_date === selected), score: this.totals(s, c, undefined, selected)
+    };
   }
   async insights(cycleId: string) {
     return this.snapshot(s => {
