@@ -346,3 +346,22 @@ will use a dedicated development branch.
 - D04A-04: [Phase 04B](PHASE_04B_GATE.md) must address retained-history cost,
   snapshot latency and memory before daily execution interfaces. Keep all
   Phase 06 work separate. Stop at 04A for owner review.
+
+## Phase 04B, 17 December 2026
+
+- D04B-01 Keep the existing vault format. Decode canonical lowercase hex
+  without per-byte matches. A serial worker request may open up to 32 packets
+  and 512 KiB of ciphertext from one vault, key, purpose and generation.
+  Derive the same non-extractable purpose key once per batch and authenticate
+  each packet independently. No plaintext or key cache survives a request.
+- D04B-02 Store optional page ranges inside the encrypted activation only
+  after validation of the full generation. Resolve aliases and page addresses
+  under the existing writer lock. A missing selected page fails the transaction.
+  Older and highly fragmented generations retain the full scan. Keep full
+  reconciliation, receipt, history and conflict checks.
+- D04B-03 Share a single daily projection between cycle score and today's data.
+  Navigation has no dependency on the full history query. Keep snapshot and
+  group limits, atomic commits, durable nonce reservations and lock fencing.
+- D04B-04 Align the existing Expo and Router pins to 58.1.4 and 58.1.1 after
+  the SDK compatibility check flagged the previous patches. The compiled
+  vault worker and synthetic test client remained byte-identical.

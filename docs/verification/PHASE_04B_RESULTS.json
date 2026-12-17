@@ -1,0 +1,1443 @@
+{
+  "phase": "04B",
+  "implementation": "3d519ac",
+  "physicalDevicesTested": false,
+  "methodology": "Desktop Playwright, synthetic data. Latency in milliseconds, nearest-rank p95. Each daily run covers a complete 12-week offline lifecycle with a process restart. Limits include 1 and 64 MiB snapshots, a retained 8 MiB group and committed edits. Phase durations overlap. Worker opening includes IPC, HKDF, GCM authentication, decode and parse. Pulse intervals are 50 ms. Working sets are sampled process sums including shared pages.",
+  "reuse": {
+    "checkpoint": "86d9185",
+    "evidence": "PHASE_03B4_RESULTS.json",
+    "unmodifiedServerTests": 253,
+    "limits": {
+      "chromium": {
+        "version": "159.0.8154.6",
+        "memory": {
+          "sampledBrowserWorkingSetPeakBytes": 1087930368,
+          "samples": 41,
+          "intervalMilliseconds": 10000
+        },
+        "phases": [
+          {
+            "task": "snapshot",
+            "bytes": 1048576,
+            "milliseconds": 3088,
+            "activationMilliseconds": 661.6,
+            "pages": 5,
+            "maximumPageBytes": 250264,
+            "count": 126,
+            "queryMilliseconds": 664.1,
+            "packets": 14,
+            "storage": {
+              "persistent": false,
+              "usage": 2229665,
+              "quota": 10739647905
+            },
+            "heap": 27600000
+          },
+          {
+            "task": "snapshot",
+            "bytes": 67108864,
+            "milliseconds": 145160,
+            "activationMilliseconds": 30894.5,
+            "pages": 269,
+            "maximumPageBytes": 253256,
+            "count": 8058,
+            "queryMilliseconds": 25397.3,
+            "packets": 284,
+            "storage": {
+              "persistent": false,
+              "usage": 140039699,
+              "quota": 10877457939
+            },
+            "heap": 27600000
+          },
+          {
+            "task": "8-MiB-group-with-retained-maximum-snapshots",
+            "milliseconds": 62758
+          },
+          {
+            "task": "local-command-with-retained-maximum-snapshots",
+            "milliseconds": 26952.2
+          }
+        ]
+      },
+      "firefox": {
+        "version": "159.0",
+        "memory": {
+          "sampledBrowserWorkingSetPeakBytes": 1291628544,
+          "samples": 46,
+          "intervalMilliseconds": 10000
+        },
+        "phases": [
+          {
+            "task": "snapshot",
+            "bytes": 1048576,
+            "milliseconds": 2854,
+            "activationMilliseconds": 439,
+            "pages": 5,
+            "maximumPageBytes": 250264,
+            "count": 126,
+            "queryMilliseconds": 389,
+            "packets": 14,
+            "storage": {
+              "persistent": false,
+              "usage": 4762464,
+              "quota": 10737418240
+            },
+            "heap": null
+          },
+          {
+            "task": "snapshot",
+            "bytes": 67108864,
+            "milliseconds": 190069,
+            "activationMilliseconds": 46743,
+            "pages": 269,
+            "maximumPageBytes": 253256,
+            "count": 8058,
+            "queryMilliseconds": 25104,
+            "packets": 284,
+            "storage": {
+              "persistent": false,
+              "usage": 137601024,
+              "quota": 10737418240
+            },
+            "heap": null
+          },
+          {
+            "task": "8-MiB-group-with-retained-maximum-snapshots",
+            "milliseconds": 50435
+          },
+          {
+            "task": "local-command-with-retained-maximum-snapshots",
+            "milliseconds": 26824
+          }
+        ]
+      },
+      "webkit": {
+        "version": "27.2",
+        "memory": {
+          "sampledBrowserWorkingSetPeakBytes": 1118609408,
+          "samples": 106,
+          "intervalMilliseconds": 10000
+        },
+        "phases": [
+          {
+            "task": "snapshot",
+            "bytes": 1048576,
+            "milliseconds": 4692,
+            "activationMilliseconds": 702,
+            "pages": 5,
+            "maximumPageBytes": 250263,
+            "count": 126,
+            "queryMilliseconds": 618,
+            "packets": 14,
+            "storage": {
+              "persistent": false,
+              "usage": 2138046,
+              "quota": 1048576000
+            },
+            "heap": null
+          },
+          {
+            "task": "snapshot",
+            "bytes": 67108864,
+            "milliseconds": 298429,
+            "activationMilliseconds": 55130,
+            "pages": 269,
+            "maximumPageBytes": 253256,
+            "count": 8058,
+            "queryMilliseconds": 53414,
+            "packets": 284,
+            "storage": {
+              "persistent": false,
+              "usage": 143330679,
+              "quota": 1048576000
+            },
+            "heap": null
+          },
+          {
+            "task": "8-MiB-group-with-retained-maximum-snapshots",
+            "milliseconds": 135938
+          },
+          {
+            "task": "local-command-with-retained-maximum-snapshots",
+            "milliseconds": 118335
+          }
+        ]
+      }
+    }
+  },
+  "before": {
+    "sourceDigest": "feffa8b31cb26b4b1df77250f700a23ceec03c1131fe4b303a882d645ebb89c0",
+    "webkit": {
+      "version": "27.2",
+      "memory": {
+        "sampledBrowserWorkingSetPeakBytes": 1147670528,
+        "samples": 87,
+        "intervalMilliseconds": 10000
+      },
+      "phases": [
+        {
+          "task": "bootstrap-1048576",
+          "times": {
+            "selection": {
+              "ms": 231,
+              "count": 26
+            },
+            "decrypt": {
+              "ms": 510,
+              "count": 26
+            },
+            "plan": {
+              "ms": 85,
+              "count": 7
+            },
+            "commit": {
+              "ms": 1298,
+              "count": 11
+            },
+            "stage": {
+              "ms": 2061,
+              "count": 5
+            },
+            "project": {
+              "ms": 4,
+              "count": 126
+            },
+            "validate": {
+              "ms": 50,
+              "count": 126
+            },
+            "activate": {
+              "ms": 732,
+              "count": 1
+            }
+          },
+          "maxPulseGapMs": 118
+        },
+        {
+          "task": "snapshot",
+          "bytes": 1048576,
+          "milliseconds": 4126,
+          "activationMilliseconds": 732,
+          "pages": 5,
+          "maximumPageBytes": 250263,
+          "count": 126,
+          "queryMilliseconds": 575,
+          "packets": 14,
+          "storage": {
+            "persistent": false,
+            "usage": 2138046,
+            "quota": 1048576000
+          },
+          "heap": null
+        },
+        {
+          "task": "query-1048576",
+          "times": {
+            "selection": {
+              "ms": 68,
+              "count": 14
+            },
+            "decrypt": {
+              "ms": 431,
+              "count": 14
+            },
+            "project": {
+              "ms": 2,
+              "count": 126
+            },
+            "validate": {
+              "ms": 46,
+              "count": 126
+            },
+            "plan": {
+              "ms": 51,
+              "count": 1
+            },
+            "commit": {
+              "ms": 0,
+              "count": 0
+            }
+          },
+          "maxPulseGapMs": 83
+        },
+        {
+          "task": "bootstrap-67108864",
+          "times": {
+            "selection": {
+              "ms": 8343,
+              "count": 566
+            },
+            "decrypt": {
+              "ms": 45808,
+              "count": 566
+            },
+            "plan": {
+              "ms": 6725,
+              "count": 271
+            },
+            "commit": {
+              "ms": 81479,
+              "count": 539
+            },
+            "stage": {
+              "ms": 131894,
+              "count": 269
+            },
+            "project": {
+              "ms": 213,
+              "count": 8058
+            },
+            "validate": {
+              "ms": 2987,
+              "count": 8058
+            },
+            "activate": {
+              "ms": 49051,
+              "count": 1
+            }
+          },
+          "maxPulseGapMs": 4234
+        },
+        {
+          "task": "snapshot",
+          "bytes": 67108864,
+          "milliseconds": 259657,
+          "activationMilliseconds": 49051,
+          "pages": 269,
+          "maximumPageBytes": 253256,
+          "count": 8058,
+          "queryMilliseconds": 37352,
+          "packets": 284,
+          "storage": {
+            "persistent": false,
+            "usage": 143330679,
+            "quota": 1048576000
+          },
+          "heap": null
+        },
+        {
+          "task": "query-67108864",
+          "times": {
+            "selection": {
+              "ms": 1557,
+              "count": 284
+            },
+            "decrypt": {
+              "ms": 33905,
+              "count": 284
+            },
+            "project": {
+              "ms": 184,
+              "count": 8058
+            },
+            "validate": {
+              "ms": 1646,
+              "count": 8058
+            },
+            "plan": {
+              "ms": 1854,
+              "count": 1
+            },
+            "commit": {
+              "ms": 0,
+              "count": 0
+            }
+          },
+          "maxPulseGapMs": 1881
+        },
+        {
+          "task": "8-MiB-group-with-retained-maximum-snapshots",
+          "milliseconds": 103977
+        },
+        {
+          "task": "local-command-with-retained-maximum-snapshots",
+          "milliseconds": 42767
+        }
+      ],
+      "editMs": {
+        "n": 1,
+        "median": 42767,
+        "p95": 42767,
+        "maximum": 42767,
+        "packetCount": {
+          "n": 1,
+          "median": 330,
+          "p95": 330,
+          "maximum": 330
+        },
+        "maxPulseGapMs": 1553,
+        "componentsMs": {
+          "selection": {
+            "n": 1,
+            "median": 1749,
+            "p95": 1749,
+            "maximum": 1749
+          },
+          "decrypt": {
+            "n": 1,
+            "median": 38809,
+            "p95": 38809,
+            "maximum": 38809
+          },
+          "project": {
+            "n": 1,
+            "median": 113,
+            "p95": 113,
+            "maximum": 113
+          },
+          "validate": {
+            "n": 1,
+            "median": 1399,
+            "p95": 1399,
+            "maximum": 1399
+          },
+          "plan": {
+            "n": 1,
+            "median": 1565,
+            "p95": 1565,
+            "maximum": 1565
+          },
+          "commit": {
+            "n": 1,
+            "median": 599,
+            "p95": 599,
+            "maximum": 599
+          }
+        }
+      }
+    },
+    "packetMicrobenchmarkMs": {
+      "webKitPackets": 12,
+      "KiB": 240,
+      "original": {
+        "hex": 539,
+        "unhex": 1020,
+        "json": 7
+      },
+      "optimized": {
+        "hex": 3,
+        "unhex": 7,
+        "json": 3
+      }
+    }
+  },
+  "intermediate": {
+    "beforeWorkerBatch": {
+      "chromium": {
+        "record": {
+          "n": 33,
+          "median": 50.1,
+          "p95": 92.5,
+          "maximum": 102.5
+        },
+        "correct": {
+          "n": 22,
+          "median": 51.3,
+          "p95": 77.1,
+          "maximum": 79.1
+        },
+        "dashboard": {
+          "n": 33,
+          "median": 38,
+          "p95": 69.8,
+          "maximum": 72.7
+        }
+      },
+      "firefox": {
+        "record": {
+          "n": 33,
+          "median": 567,
+          "p95": 1519,
+          "maximum": 1822
+        },
+        "correct": {
+          "n": 22,
+          "median": 567.5,
+          "p95": 1321,
+          "maximum": 2179
+        },
+        "dashboard": {
+          "n": 33,
+          "median": 490,
+          "p95": 1049,
+          "maximum": 1269
+        }
+      },
+      "webkit": {
+        "record": {
+          "n": 33,
+          "median": 988,
+          "p95": 1197,
+          "maximum": 1254
+        },
+        "correct": {
+          "n": 22,
+          "median": 1037.0,
+          "p95": 1392,
+          "maximum": 1412
+        },
+        "dashboard": {
+          "n": 33,
+          "median": 398,
+          "p95": 645,
+          "maximum": 750
+        }
+      }
+    },
+    "firefoxFocused": {
+      "record": {
+        "n": 33,
+        "median": 178,
+        "p95": 334,
+        "maximum": 343,
+        "medianPartsMs": {
+          "selection": 15,
+          "decrypt": 112,
+          "project": 0,
+          "validate": 0,
+          "plan": 3,
+          "commit": 38
+        }
+      },
+      "correct": {
+        "n": 22,
+        "median": 152.0,
+        "p95": 274,
+        "maximum": 328,
+        "medianPartsMs": {
+          "selection": 15.5,
+          "decrypt": 100.0,
+          "project": 0.0,
+          "validate": 0.0,
+          "plan": 2.0,
+          "commit": 34.0
+        }
+      },
+      "dashboard": {
+        "n": 33,
+        "median": 130,
+        "p95": 267,
+        "maximum": 305,
+        "medianPartsMs": {
+          "selection": 16,
+          "decrypt": 110,
+          "project": 0,
+          "validate": 0,
+          "plan": 2,
+          "commit": 0
+        }
+      }
+    },
+    "webkitBatchedBeforeBulkPreflight": {
+      "record": {
+        "n": 33,
+        "median": 832,
+        "p95": 952,
+        "maximum": 954,
+        "medianPartsMs": {
+          "selection": 76,
+          "decrypt": 135,
+          "project": 0,
+          "validate": 0,
+          "plan": 31,
+          "commit": 534
+        }
+      },
+      "correct": {
+        "n": 22,
+        "median": 849.5,
+        "p95": 950,
+        "maximum": 967,
+        "medianPartsMs": {
+          "selection": 75.5,
+          "decrypt": 148.5,
+          "project": 0.0,
+          "validate": 0.0,
+          "plan": 30.0,
+          "commit": 535.5
+        }
+      },
+      "dashboard": {
+        "n": 33,
+        "median": 284,
+        "p95": 350,
+        "maximum": 363,
+        "medianPartsMs": {
+          "selection": 77,
+          "decrypt": 148,
+          "project": 0,
+          "validate": 0,
+          "plan": 3,
+          "commit": 0
+        }
+      }
+    }
+  },
+  "harnessSha256": {
+    "client": "19c1642d12372eae06218ab66af681215d35b1b87e31be9cde6fc693eaed4ed8",
+    "worker": "cb1cb01447f6f01a9750ca693ed1d07e759f84d8b5e3dffc95ea82fb54cff3d8",
+    "lock": "7b00dfc9491dc2989f4e95e234e4215a845eb20626200d86304043f39d75175a",
+    "previousLock": "e715ea225f650aa2a8e8989f9263a9b6328d9e0e0e2a03aa7d0b05c2ab44d899"
+  },
+  "daily": {
+    "chromium": {
+      "record": {
+        "n": 33,
+        "median": 24.2,
+        "p95": 43.9,
+        "maximum": 48.9,
+        "medianPartsMs": {
+          "selection": 6.4,
+          "decrypt": 9.7,
+          "project": 0,
+          "validate": 0,
+          "plan": 0.7,
+          "commit": 7.4
+        }
+      },
+      "correct": {
+        "n": 22,
+        "median": 21.5,
+        "p95": 33.4,
+        "maximum": 55.5,
+        "medianPartsMs": {
+          "selection": 5.75,
+          "decrypt": 7.85,
+          "project": 0.0,
+          "validate": 0.0,
+          "plan": 0.6,
+          "commit": 6.65
+        }
+      },
+      "dashboard": {
+        "n": 33,
+        "median": 16.1,
+        "p95": 28.9,
+        "maximum": 39.2,
+        "medianPartsMs": {
+          "selection": 5.7,
+          "decrypt": 8.7,
+          "project": 0,
+          "validate": 0,
+          "plan": 0.6,
+          "commit": 0
+        }
+      }
+    },
+    "firefox": {
+      "record": {
+        "n": 33,
+        "median": 106,
+        "p95": 189,
+        "maximum": 204,
+        "medianPartsMs": {
+          "selection": 22,
+          "decrypt": 39,
+          "project": 0,
+          "validate": 0,
+          "plan": 2,
+          "commit": 36
+        }
+      },
+      "correct": {
+        "n": 22,
+        "median": 104.5,
+        "p95": 166,
+        "maximum": 285,
+        "medianPartsMs": {
+          "selection": 19.5,
+          "decrypt": 34.5,
+          "project": 0.0,
+          "validate": 0.0,
+          "plan": 3.0,
+          "commit": 35.0
+        }
+      },
+      "dashboard": {
+        "n": 33,
+        "median": 65,
+        "p95": 155,
+        "maximum": 266,
+        "medianPartsMs": {
+          "selection": 19,
+          "decrypt": 40,
+          "project": 0,
+          "validate": 0,
+          "plan": 3,
+          "commit": 0
+        }
+      }
+    },
+    "webkit": {
+      "record": {
+        "n": 33,
+        "median": 851,
+        "p95": 1002,
+        "maximum": 1075,
+        "medianPartsMs": {
+          "selection": 78,
+          "decrypt": 150,
+          "project": 0,
+          "validate": 0,
+          "plan": 32,
+          "commit": 528
+        }
+      },
+      "correct": {
+        "n": 22,
+        "median": 899.5,
+        "p95": 981,
+        "maximum": 988,
+        "medianPartsMs": {
+          "selection": 75.5,
+          "decrypt": 149.5,
+          "project": 0.0,
+          "validate": 0.0,
+          "plan": 31.5,
+          "commit": 534.5
+        }
+      },
+      "dashboard": {
+        "n": 33,
+        "median": 273,
+        "p95": 369,
+        "maximum": 500,
+        "medianPartsMs": {
+          "selection": 79,
+          "decrypt": 149,
+          "project": 0,
+          "validate": 0,
+          "plan": 2,
+          "commit": 0
+        }
+      }
+    }
+  },
+  "after": {
+    "chromium": {
+      "version": "159.0.8154.6",
+      "memory": {
+        "sampledBrowserWorkingSetPeakBytes": 918331392,
+        "samples": 13,
+        "intervalMilliseconds": 10000
+      },
+      "phases": [
+        {
+          "task": "bootstrap-1048576",
+          "times": {
+            "selection": {
+              "ms": 13,
+              "count": 26
+            },
+            "decrypt": {
+              "ms": 22.2,
+              "count": 26
+            },
+            "plan": {
+              "ms": 12.9,
+              "count": 7
+            },
+            "commit": {
+              "ms": 76.3,
+              "count": 11
+            },
+            "stage": {
+              "ms": 110.2,
+              "count": 5
+            },
+            "project": {
+              "ms": 2.3,
+              "count": 126
+            },
+            "validate": {
+              "ms": 3,
+              "count": 126
+            },
+            "activate": {
+              "ms": 47.3,
+              "count": 1
+            }
+          },
+          "maxPulseGapMs": 59
+        },
+        {
+          "task": "snapshot",
+          "bytes": 1048576,
+          "milliseconds": 1254,
+          "activationMilliseconds": 47.3,
+          "downloadMs": 457.9,
+          "pages": 5,
+          "maximumPageBytes": 250264,
+          "count": 126,
+          "queryMilliseconds": 38.3,
+          "packets": 14,
+          "storage": {
+            "persistent": false,
+            "usage": 2231289,
+            "quota": 10739649529
+          },
+          "heap": 24500000
+        },
+        {
+          "task": "query-1048576",
+          "times": {
+            "selection": {
+              "ms": 6.2,
+              "count": 14
+            },
+            "decrypt": {
+              "ms": 27,
+              "count": 14
+            },
+            "project": {
+              "ms": 2,
+              "count": 126
+            },
+            "validate": {
+              "ms": 1,
+              "count": 126
+            },
+            "plan": {
+              "ms": 3.6,
+              "count": 1
+            },
+            "commit": {
+              "ms": 0,
+              "count": 0
+            }
+          },
+          "maxPulseGapMs": 40
+        },
+        {
+          "task": "bootstrap-67108864",
+          "times": {
+            "selection": {
+              "ms": 920.0,
+              "count": 566
+            },
+            "decrypt": {
+              "ms": 2843.3,
+              "count": 566
+            },
+            "plan": {
+              "ms": 1228.5,
+              "count": 271
+            },
+            "commit": {
+              "ms": 6380.8,
+              "count": 539
+            },
+            "stage": {
+              "ms": 10287.5,
+              "count": 269
+            },
+            "project": {
+              "ms": 283.9,
+              "count": 8058
+            },
+            "validate": {
+              "ms": 137.8,
+              "count": 8058
+            },
+            "activate": {
+              "ms": 4296.5,
+              "count": 1
+            }
+          },
+          "maxPulseGapMs": 632
+        },
+        {
+          "task": "snapshot",
+          "bytes": 67108864,
+          "milliseconds": 73143,
+          "activationMilliseconds": 4296.5,
+          "downloadMs": 30377.77,
+          "pages": 269,
+          "maximumPageBytes": 253256,
+          "count": 8058,
+          "queryMilliseconds": 3516.4,
+          "packets": 284,
+          "storage": {
+            "persistent": false,
+            "usage": 140128943,
+            "quota": 10877547183
+          },
+          "heap": 24500000
+        },
+        {
+          "task": "query-67108864",
+          "times": {
+            "selection": {
+              "ms": 580.3,
+              "count": 284
+            },
+            "decrypt": {
+              "ms": 2528.8,
+              "count": 284
+            },
+            "project": {
+              "ms": 247.2,
+              "count": 8058
+            },
+            "validate": {
+              "ms": 145.2,
+              "count": 8058
+            },
+            "plan": {
+              "ms": 404,
+              "count": 1
+            },
+            "commit": {
+              "ms": 0,
+              "count": 0
+            }
+          },
+          "maxPulseGapMs": 416
+        },
+        {
+          "task": "8-MiB-group-with-retained-maximum-snapshots",
+          "milliseconds": 12629
+        },
+        {
+          "task": "local-command-with-retained-maximum-snapshots",
+          "milliseconds": 36.5
+        }
+      ],
+      "editMs": {
+        "n": 20,
+        "median": 39.7,
+        "p95": 51.3,
+        "maximum": 58.8,
+        "packetCount": {
+          "n": 20,
+          "median": 39.5,
+          "p95": 65,
+          "maximum": 68
+        },
+        "maxPulseGapMs": 47,
+        "componentsMs": {
+          "selection": {
+            "n": 20,
+            "median": 8.05,
+            "p95": 10.3,
+            "maximum": 10.9
+          },
+          "decrypt": {
+            "n": 20,
+            "median": 14.3,
+            "p95": 17.9,
+            "maximum": 18.1
+          },
+          "project": {
+            "n": 20,
+            "median": 0.7,
+            "p95": 1.2,
+            "maximum": 1.5
+          },
+          "validate": {
+            "n": 20,
+            "median": 0.55,
+            "p95": 0.8,
+            "maximum": 0.8
+          },
+          "plan": {
+            "n": 20,
+            "median": 2.2,
+            "p95": 3.2,
+            "maximum": 3.7
+          },
+          "commit": {
+            "n": 20,
+            "median": 14.45,
+            "p95": 21.5,
+            "maximum": 25.9
+          }
+        }
+      }
+    },
+    "firefox": {
+      "version": "159.0",
+      "memory": {
+        "sampledBrowserWorkingSetPeakBytes": 1250234368,
+        "samples": 21,
+        "intervalMilliseconds": 10000
+      },
+      "phases": [
+        {
+          "task": "bootstrap-1048576",
+          "times": {
+            "selection": {
+              "ms": 16,
+              "count": 26
+            },
+            "decrypt": {
+              "ms": 21,
+              "count": 26
+            },
+            "plan": {
+              "ms": 18,
+              "count": 7
+            },
+            "commit": {
+              "ms": 109,
+              "count": 11
+            },
+            "stage": {
+              "ms": 165,
+              "count": 5
+            },
+            "project": {
+              "ms": 2,
+              "count": 126
+            },
+            "validate": {
+              "ms": 5,
+              "count": 126
+            },
+            "activate": {
+              "ms": 53,
+              "count": 1
+            }
+          },
+          "maxPulseGapMs": 54
+        },
+        {
+          "task": "snapshot",
+          "bytes": 1048576,
+          "milliseconds": 1651,
+          "activationMilliseconds": 53,
+          "downloadMs": 544.53,
+          "pages": 5,
+          "maximumPageBytes": 250264,
+          "count": 126,
+          "queryMilliseconds": 35,
+          "packets": 14,
+          "storage": {
+            "persistent": false,
+            "usage": 4766584,
+            "quota": 10737418240
+          },
+          "heap": null
+        },
+        {
+          "task": "query-1048576",
+          "times": {
+            "selection": {
+              "ms": 12,
+              "count": 14
+            },
+            "decrypt": {
+              "ms": 16,
+              "count": 14
+            },
+            "project": {
+              "ms": 1,
+              "count": 126
+            },
+            "validate": {
+              "ms": 3,
+              "count": 126
+            },
+            "plan": {
+              "ms": 5,
+              "count": 1
+            },
+            "commit": {
+              "ms": 0,
+              "count": 0
+            }
+          },
+          "maxPulseGapMs": 25
+        },
+        {
+          "task": "bootstrap-67108864",
+          "times": {
+            "selection": {
+              "ms": 4398,
+              "count": 566
+            },
+            "decrypt": {
+              "ms": 3213,
+              "count": 566
+            },
+            "plan": {
+              "ms": 1332,
+              "count": 271
+            },
+            "commit": {
+              "ms": 25377,
+              "count": 539
+            },
+            "stage": {
+              "ms": 35744,
+              "count": 269
+            },
+            "project": {
+              "ms": 160,
+              "count": 8058
+            },
+            "validate": {
+              "ms": 190,
+              "count": 8058
+            },
+            "activate": {
+              "ms": 5752,
+              "count": 1
+            }
+          },
+          "maxPulseGapMs": 400
+        },
+        {
+          "task": "snapshot",
+          "bytes": 67108864,
+          "milliseconds": 105746,
+          "activationMilliseconds": 5752,
+          "downloadMs": 32448.56,
+          "pages": 269,
+          "maximumPageBytes": 253254,
+          "count": 8058,
+          "queryMilliseconds": 4196,
+          "packets": 284,
+          "storage": {
+            "persistent": false,
+            "usage": 150449072,
+            "quota": 10737418240
+          },
+          "heap": null
+        },
+        {
+          "task": "query-67108864",
+          "times": {
+            "selection": {
+              "ms": 1650,
+              "count": 284
+            },
+            "decrypt": {
+              "ms": 2120,
+              "count": 284
+            },
+            "project": {
+              "ms": 157,
+              "count": 8058
+            },
+            "validate": {
+              "ms": 240,
+              "count": 8058
+            },
+            "plan": {
+              "ms": 417,
+              "count": 1
+            },
+            "commit": {
+              "ms": 0,
+              "count": 0
+            }
+          },
+          "maxPulseGapMs": 421
+        },
+        {
+          "task": "8-MiB-group-with-retained-maximum-snapshots",
+          "milliseconds": 22433
+        },
+        {
+          "task": "local-command-with-retained-maximum-snapshots",
+          "milliseconds": 235
+        }
+      ],
+      "editMs": {
+        "n": 20,
+        "median": 142.5,
+        "p95": 229,
+        "maximum": 235,
+        "packetCount": {
+          "n": 20,
+          "median": 39.5,
+          "p95": 65,
+          "maximum": 68
+        },
+        "maxPulseGapMs": 52,
+        "componentsMs": {
+          "selection": {
+            "n": 20,
+            "median": 51.0,
+            "p95": 70,
+            "maximum": 72
+          },
+          "decrypt": {
+            "n": 20,
+            "median": 17.0,
+            "p95": 22,
+            "maximum": 23
+          },
+          "project": {
+            "n": 20,
+            "median": 1.0,
+            "p95": 1,
+            "maximum": 2
+          },
+          "validate": {
+            "n": 20,
+            "median": 1.0,
+            "p95": 2,
+            "maximum": 2
+          },
+          "plan": {
+            "n": 20,
+            "median": 2.0,
+            "p95": 4,
+            "maximum": 5
+          },
+          "commit": {
+            "n": 20,
+            "median": 60.5,
+            "p95": 150,
+            "maximum": 163
+          }
+        }
+      }
+    },
+    "webkit": {
+      "version": "27.2",
+      "memory": {
+        "sampledBrowserWorkingSetPeakBytes": 790769664,
+        "samples": 46,
+        "intervalMilliseconds": 10000
+      },
+      "phases": [
+        {
+          "task": "bootstrap-1048576",
+          "times": {
+            "selection": {
+              "ms": 435,
+              "count": 26
+            },
+            "decrypt": {
+              "ms": 162,
+              "count": 26
+            },
+            "plan": {
+              "ms": 42,
+              "count": 7
+            },
+            "commit": {
+              "ms": 1407,
+              "count": 11
+            },
+            "stage": {
+              "ms": 2327,
+              "count": 5
+            },
+            "project": {
+              "ms": 4,
+              "count": 126
+            },
+            "validate": {
+              "ms": 7,
+              "count": 126
+            },
+            "activate": {
+              "ms": 518,
+              "count": 1
+            }
+          },
+          "maxPulseGapMs": 68
+        },
+        {
+          "task": "snapshot",
+          "bytes": 1048576,
+          "milliseconds": 4004,
+          "activationMilliseconds": 518,
+          "downloadMs": 280.23,
+          "pages": 5,
+          "maximumPageBytes": 250264,
+          "count": 126,
+          "queryMilliseconds": 304,
+          "packets": 14,
+          "storage": {
+            "persistent": false,
+            "usage": 2139638,
+            "quota": 1048576000
+          },
+          "heap": null
+        },
+        {
+          "task": "query-1048576",
+          "times": {
+            "selection": {
+              "ms": 203,
+              "count": 14
+            },
+            "decrypt": {
+              "ms": 61,
+              "count": 14
+            },
+            "project": {
+              "ms": 2,
+              "count": 126
+            },
+            "validate": {
+              "ms": 5,
+              "count": 126
+            },
+            "plan": {
+              "ms": 10,
+              "count": 1
+            },
+            "commit": {
+              "ms": 0,
+              "count": 0
+            }
+          },
+          "maxPulseGapMs": 68
+        },
+        {
+          "task": "bootstrap-67108864",
+          "times": {
+            "selection": {
+              "ms": 10874,
+              "count": 566
+            },
+            "decrypt": {
+              "ms": 6486,
+              "count": 566
+            },
+            "plan": {
+              "ms": 2012,
+              "count": 271
+            },
+            "commit": {
+              "ms": 68034,
+              "count": 539
+            },
+            "stage": {
+              "ms": 119606,
+              "count": 269
+            },
+            "project": {
+              "ms": 116,
+              "count": 8058
+            },
+            "validate": {
+              "ms": 367,
+              "count": 8058
+            },
+            "activate": {
+              "ms": 8016,
+              "count": 1
+            }
+          },
+          "maxPulseGapMs": 518
+        },
+        {
+          "task": "snapshot",
+          "bytes": 67108864,
+          "milliseconds": 172155,
+          "activationMilliseconds": 8016,
+          "downloadMs": 21628.23,
+          "pages": 269,
+          "maximumPageBytes": 253256,
+          "count": 8058,
+          "queryMilliseconds": 6843,
+          "packets": 284,
+          "storage": {
+            "persistent": false,
+            "usage": 143414615,
+            "quota": 1048576000
+          },
+          "heap": null
+        },
+        {
+          "task": "query-67108864",
+          "times": {
+            "selection": {
+              "ms": 3463,
+              "count": 284
+            },
+            "decrypt": {
+              "ms": 2866,
+              "count": 284
+            },
+            "project": {
+              "ms": 181,
+              "count": 8058
+            },
+            "validate": {
+              "ms": 292,
+              "count": 8058
+            },
+            "plan": {
+              "ms": 494,
+              "count": 1
+            },
+            "commit": {
+              "ms": 0,
+              "count": 0
+            }
+          },
+          "maxPulseGapMs": 501
+        },
+        {
+          "task": "8-MiB-group-with-retained-maximum-snapshots",
+          "milliseconds": 38870
+        },
+        {
+          "task": "local-command-with-retained-maximum-snapshots",
+          "milliseconds": 734
+        }
+      ],
+      "editMs": {
+        "n": 20,
+        "median": 769.0,
+        "p95": 834,
+        "maximum": 840,
+        "packetCount": {
+          "n": 20,
+          "median": 39.5,
+          "p95": 65,
+          "maximum": 68
+        },
+        "maxPulseGapMs": 86,
+        "componentsMs": {
+          "selection": {
+            "n": 20,
+            "median": 73.0,
+            "p95": 85,
+            "maximum": 85
+          },
+          "decrypt": {
+            "n": 20,
+            "median": 62.5,
+            "p95": 71,
+            "maximum": 71
+          },
+          "project": {
+            "n": 20,
+            "median": 1.0,
+            "p95": 2,
+            "maximum": 2
+          },
+          "validate": {
+            "n": 20,
+            "median": 2.0,
+            "p95": 2,
+            "maximum": 2
+          },
+          "plan": {
+            "n": 20,
+            "median": 31.5,
+            "p95": 33,
+            "maximum": 33
+          },
+          "commit": {
+            "n": 20,
+            "median": 532.5,
+            "p95": 600,
+            "maximum": 601
+          }
+        }
+      }
+    }
+  },
+  "integration": {}
+}
