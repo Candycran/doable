@@ -369,3 +369,12 @@ will use a dedicated development branch.
   exceeded the 1 s p95 goal under isolation and the 113-operation run took
   1188.06 s with competing load. Follow the focused investigation in
   [the report](PHASE_04B_REPORT.md) before closing the performance gate.
+- D04B-06 After approval of `1fc2fcf`, charge every nonce attempt inside the
+  existing durable reservation transaction. Insert new packets with a unique
+  key check and authenticate existing packets before revision-checked updates.
+  Read full shadow ranges in bounded groups and keep sparse reads exact.
+- D04B-07 The isolated WebKit daily and receipt recovery runs satisfy the
+  desktop gate. Retain the prior measurements for comparison. Keep memory
+  pressure, input latency and physical devices at the release gate. The test
+  harness honours observed server backoff with the same 12-attempt cap.
+  Stop for owner review before any Phase 04C work.

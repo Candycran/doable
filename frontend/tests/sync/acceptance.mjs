@@ -65,10 +65,23 @@ async function sync(d) {
   const started = Date.now();
   for (let i = 0; i < 12; i++) {
     const interaction = setInterval(() => interact(d).catch(() => {}), 10000);
-    let result;
+    let result, retrySeconds = 0;
+    const observe = response => {
+      if (response.status() === 429) retrySeconds = Number(response.headers()["retry-after"]);
+    };
+    d.page.on("response", observe);
     try { result = await d.page.evaluate(() => coordinator.run()); }
-    finally { clearInterval(interaction); }
-    if (result === "retry_later") { await d.page.waitForTimeout(1000); continue; }
+    finally { clearInterval(interaction); d.page.off("response", observe); }
+    if (result === "retry_later") {
+      // Honour the server's actual window. Polling a persisted backoff once a
+      // second can consume all 12 attempts without another network request.
+      if (retrySeconds !== 0) {
+        assert.ok(Number.isInteger(retrySeconds) && retrySeconds > 0 && retrySeconds <= 60);
+        results.measurements.push({ task: "http-429-backoff", seconds: retrySeconds });
+      }
+      await d.page.waitForTimeout(1000 * (retrySeconds || 1));
+      continue;
+    }
     assert.equal(result, "completed");
     const queue = await d.page.evaluate(() => coordinator.storage.queue());
     const accepted = new Set(queue.filter(p => p.state === "acknowledged").map(p => p.intent.operation_id));
