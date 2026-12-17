@@ -49,7 +49,8 @@ function parse(value: unknown, rule: Schema, root: Schema): unknown {
     if (rule.format === "date" || rule.format === "uuid" || rule.enum) check(value === trim(value), "INVALID_INPUT");
     value = trim(value);
     const s = value as string; canonical(s);
-    check(Array.from(s).length >= (rule.minLength ?? 0) && Array.from(s).length <= (rule.maxLength ?? 10000), "INVALID_INPUT");
+    const length = /[\uD800-\uDBFF]/.test(s) ? Array.from(s).length : s.length;
+    check(length >= (rule.minLength ?? 0) && length <= (rule.maxLength ?? 10000), "INVALID_INPUT");
     if (rule.format === "decimal" && decimal(s) === 0n && s.startsWith("-")) value = s.slice(1);
     if (rule.format === "date") date(s);
     if (rule.format === "uuid") identifier(s);

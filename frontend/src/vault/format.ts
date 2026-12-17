@@ -33,13 +33,28 @@ export function uuid(value: string) {
   requireThat(typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value));
   return value;
 }
+const digits = "0123456789abcdef";
+const pairs = Array.from({ length: 256 }, (_, i) => digits[i >> 4]! + digits[i & 15]!);
 export function hex(bytes: Uint8Array<ArrayBuffer>) {
-  return Array.from(bytes, v => v.toString(16).padStart(2, "0")).join("");
+  const native = (bytes as { toHex?: () => string; }).toHex;
+  if (native) return native.call(bytes);
+  let result = "";
+  for (let i = 0; i < bytes.length; i += 4096) {
+    const chunk: string[] = [];
+    for (let j = i; j < Math.min(bytes.length, i + 4096); j++) chunk.push(pairs[bytes[j]!]!);
+    result += chunk.join("");
+  }
+  return result;
 }
 export function unhex(value: string, size?: number) {
-  requireThat(typeof value === "string" && value.length <= (MAX_BYTES + 16) * 2 && /^(?:[0-9a-f]{2})+$/.test(value));
+  requireThat(typeof value === "string" && value.length <= (MAX_BYTES + 16) * 2 && value.length > 0 && value.length % 2 === 0 && !/[^0-9a-f]/.test(value));
   requireThat(size === undefined || value.length === size * 2);
-  return Uint8Array.from(value.match(/../g)!, c => parseInt(c, 16));
+  const native = (Uint8Array as { fromHex?: (text: string) => Uint8Array<ArrayBuffer>; }).fromHex;
+  if (native) return native(value);
+  const bytes = new Uint8Array(value.length / 2);
+  const nibble = (code: number) => code <= 57 ? code - 48 : code - 87;
+  for (let i = 0; i < bytes.length; i++) bytes[i] = nibble(value.charCodeAt(2 * i)) * 16 + nibble(value.charCodeAt(2 * i + 1));
+  return bytes;
 }
 export const random = (size: number) => crypto.getRandomValues(new Uint8Array(size));
 export const utf8 = (s: string) => new TextEncoder().encode(s);

@@ -2,9 +2,12 @@
 import assert from "node:assert/strict";
 import { origin, devices, results, record, pass, interact, login, device } from "./acceptance.mjs";
 import { memoryMonitor } from "./memory.mjs";
+import { installMetrics } from "./profile.mjs";
 const stopMemory = memoryMonitor();
 try {
   const d = await device();
+  await d.page.evaluate(installMetrics);
+  const collect = async task => results.measurements.push({ task, ...await d.page.evaluate(() => readMetrics()) });
   const initial = await d.page.evaluate(() => coordinator.storage.state());
   const staging = await d.page.evaluate(async () => {
     const event = () => ({ schema_version: 1, event_kind: "upsert", kind: "history", id: crypto.randomUUID(), revision: 1, data: { synthetic: "staging integrity" } });
@@ -47,6 +50,7 @@ try {
       await route.fulfill({ response, body });
     };
     await d.context.route("**/api/v1/sync/bootstrap/page?*", observe);
+    await d.page.evaluate(() => readMetrics());
     const started = Date.now();
     try {
       activation = await d.page.evaluate(async () => {
@@ -56,8 +60,10 @@ try {
       });
     } finally { clearInterval(timer); await d.context.unroute("**/api/v1/sync/bootstrap/page?*", observe); }
     assert.ok(pageMax <= 256 * 1024);
+    await collect("bootstrap-" + bytes);
     const retained = await d.page.evaluate(async () => { const start = performance.now(); const count = (await queries.records("vision")).length; return { count, queryMilliseconds: performance.now() - start, packets: await vault.db.packets.count(), storage: await vault.storageStatus(), heap: performance.memory?.usedJSHeapSize ?? null }; });
     results.measurements.push({ task: "snapshot", bytes, milliseconds: Date.now() - started, activationMilliseconds: activation, pages, maximumPageBytes: pageMax, ...retained });
+    await collect("query-" + bytes);
     assert.ok(retained.count > 0);
     await pass(`${bytes}-byte snapshot activates with bounded pages and retained earlier staging`);
   }
@@ -90,10 +96,13 @@ try {
   await pass("Exact 8-MiB PostgreSQL group reconciles over retained maximum snapshot history");
   const commandTime = await d.page.evaluate(async () => {
     const row = (await queries.records("vision"))[0], start = performance.now();
+    readMetrics();
     await domain.execute({ command_id: crypto.randomUUID(), type: "vision.edit", entity_id: row.id, expected_revision: row.local_revision, payload: { vision: "Synthetic retained-history pending edit" } });
     return performance.now() - start;
   });
   results.measurements.push({ task: "local-command-with-retained-maximum-snapshots", milliseconds: commandTime });
+  await collect("edit");
+  await record("retained-history edit measured");
   // Independent lower-layer boundary fixtures exercise early rejection, not API promises.
   for (const mib of [8, 64]) {
     await record(`client ${mib}-MiB plus one byte rejection`); await interact(d);
