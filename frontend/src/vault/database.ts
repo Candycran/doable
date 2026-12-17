@@ -35,14 +35,21 @@ export async function reserveNonces(db: VaultDB, keyIds: string[], candidate = (
     const nonces = keyIds.map(() => candidate()); nonces.forEach(n => unhex(n, 12));
     try {
       await db.transaction("rw", db.nonces, db.budgets, async () => {
-        for (let i = 0; i < keyIds.length; i++) {
-          const keyId = keyIds[i]!;
-          const budget = await db.budgets.get(keyId);
-          const count = budget?.count ?? 0;
-          requireThat(Number.isSafeInteger(count) && count >= 0 && count < ATTEMPT_LIMIT, "KEY_ROTATION_REQUIRED");
-          await db.nonces.add({ keyId, nonce: nonces[i]! });
-          await db.budgets.put({ keyId, count: count + 1 });
-        }
+        // A batch may contain many writes under one purpose key. Charge every
+        // attempt, but only read and write the durable counter once per key.
+        const charges = new Map<string, number>();
+        for (const keyId of keyIds) charges.set(keyId, (charges.get(keyId) ?? 0) + 1);
+        const keys = [...charges.keys()];
+        const budgets = await db.budgets.bulkGet(keys);
+        const updates = keys.map((keyId, i) => {
+          const count = budgets[i]?.count ?? 0;
+          const charge = charges.get(keyId)!;
+          requireThat(Number.isSafeInteger(count) && count >= 0 && count <= ATTEMPT_LIMIT - charge, "KEY_ROTATION_REQUIRED");
+          return { keyId, count: count + charge };
+        });
+        // Each add still enforces uniqueness. Any collision aborts this entire transaction.
+        await Promise.all(keyIds.map((keyId, i) => db.nonces.add({ keyId, nonce: nonces[i]! })));
+        await Promise.all(updates.map(row => db.budgets.put(row)));
       });
       return nonces;
     } catch (error) {

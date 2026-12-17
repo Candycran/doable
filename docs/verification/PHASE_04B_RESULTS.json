@@ -1,5 +1,5 @@
 {
-  "status": "Verified WIP. WebKit daily writes and long-queue performance require owner review.",
+  "status": "In verification",
   "phase": "04B",
   "implementation": "3d519ac",
   "physicalDevicesTested": false,
@@ -1610,5 +1610,636 @@
     "serverCasesReused": 253,
     "baselineReusedFrom": "86d9185",
     "excluded": "Pre-batching WebKit lifecycle and diagnostic repeats excluded from final test totals."
+  },
+  "evidenceScope": "Top-level timings and verification through checkpoint 1fc2fcf are historical comparisons. See followUp for current evidence.",
+  "followUp": {
+    "phase": "04B",
+    "physicalDevicesTested": false,
+    "sourceDigest": "665b34f62625bb19261b3baed7e120a8cbe979c7beee0ffa9db9e56b07df79d5",
+    "methodology": "Desktop Playwright, isolated synthetic WebKit cases run sequentially. Times in milliseconds. Nearest-rank p95. Daily samples span 12 weeks and a process restart. Queue timings are single runs. Phase times overlap. Commit includes preflight, reserve, seal and atomic. Atomic includes revision, write requests, header and transaction completion. Insert-only uniqueness is checked during the write. Opening includes authenticated decryption, worker messaging and parsing. Pulse gap uses a 50 ms foreground timer. Counts are requests, packets or events, not independent trials.",
+    "isolatedWebKit": {
+      "record": {
+        "n": 33,
+        "median": 686,
+        "p95": 797,
+        "maximum": 798,
+        "medianPartsMs": {
+          "selection": 78,
+          "decrypt": 143,
+          "project": 0,
+          "validate": 0,
+          "plan": 32,
+          "preflight": 31,
+          "reserve": 184,
+          "seal": 66,
+          "revision": 15,
+          "write": 67,
+          "atomic": 114,
+          "commit": 393
+        }
+      },
+      "correct": {
+        "n": 22,
+        "median": 715.0,
+        "p95": 855,
+        "maximum": 868,
+        "medianPartsMs": {
+          "selection": 77.0,
+          "decrypt": 141.0,
+          "project": 0.0,
+          "validate": 0.0,
+          "plan": 31.0,
+          "preflight": 51.0,
+          "reserve": 183.5,
+          "seal": 66.0,
+          "revision": 30.0,
+          "write": 66.0,
+          "atomic": 119.0,
+          "commit": 418.5
+        }
+      },
+      "dashboard": {
+        "n": 33,
+        "median": 267,
+        "p95": 332,
+        "maximum": 333,
+        "medianPartsMs": {
+          "selection": 75,
+          "decrypt": 154,
+          "project": 0,
+          "validate": 0,
+          "plan": 2,
+          "commit": 0
+        }
+      }
+    },
+    "diagnosticQueue": {
+      "before": {
+        "sourceDigest": "6b11c03a6ff7783f9c3898720e89afab137bd5e4b8e4ef31b9ba1d4efa334a0a",
+        "startedAt": "2026-12-17T15:26:48.188Z",
+        "browser": "27.2",
+        "measurements": [
+          {
+            "task": "offline",
+            "times": {
+              "foregroundClick": {
+                "ms": 0,
+                "count": 16
+              },
+              "selection": {
+                "ms": 1451,
+                "count": 336
+              },
+              "decrypt": {
+                "ms": 1098,
+                "count": 336
+              },
+              "project": {
+                "ms": 2,
+                "count": 40
+              },
+              "validate": {
+                "ms": 2,
+                "count": 16
+              },
+              "plan": {
+                "ms": 261,
+                "count": 16
+              },
+              "commit": {
+                "ms": 4156,
+                "count": 40
+              },
+              "preflight": {
+                "ms": 730,
+                "count": 8
+              },
+              "reserve": {
+                "ms": 1701,
+                "count": 8
+              },
+              "seal": {
+                "ms": 492,
+                "count": 8
+              },
+              "revision": {
+                "ms": 552,
+                "count": 40
+              },
+              "write": {
+                "ms": 471,
+                "count": 40
+              },
+              "atomic": {
+                "ms": 1231,
+                "count": 8
+              }
+            },
+            "maxPulseGapMs": 84
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 22618,
+            "queue": 9
+          },
+          {
+            "task": "drain",
+            "times": {
+              "foregroundClick": {
+                "ms": 0,
+                "count": 3
+              },
+              "selection": {
+                "ms": 5422,
+                "count": 1683
+              },
+              "decrypt": {
+                "ms": 1812,
+                "count": 1683
+              },
+              "plan": {
+                "ms": 152,
+                "count": 55
+              },
+              "commit": {
+                "ms": 9278,
+                "count": 89
+              },
+              "state": {
+                "ms": 864,
+                "count": 10
+              },
+              "queue": {
+                "ms": 211,
+                "count": 3
+              },
+              "preflight": {
+                "ms": 1529,
+                "count": 41
+              },
+              "reserve": {
+                "ms": 3511,
+                "count": 41
+              },
+              "seal": {
+                "ms": 1036,
+                "count": 41
+              },
+              "revision": {
+                "ms": 1020,
+                "count": 89
+              },
+              "write": {
+                "ms": 1150,
+                "count": 89
+              },
+              "atomic": {
+                "ms": 3199,
+                "count": 41
+              },
+              "mark": {
+                "ms": 1844,
+                "count": 8
+              },
+              "stage": {
+                "ms": 7375,
+                "count": 16
+              },
+              "project": {
+                "ms": 2,
+                "count": 388
+              },
+              "validate": {
+                "ms": 1,
+                "count": 16
+              },
+              "acknowledge": {
+                "ms": 5577,
+                "count": 8
+              },
+              "activate": {
+                "ms": 4606,
+                "count": 8
+              }
+            },
+            "maxPulseGapMs": 72
+          }
+        ]
+      },
+      "round1": {
+        "sourceDigest": "53d742a0e85ff5ed105c15589e9cf9c0fe108178873c93ba15dfad51fc9d44c3",
+        "startedAt": "2026-12-17T15:28:47.786Z",
+        "browser": "27.2",
+        "measurements": [
+          {
+            "task": "offline",
+            "times": {
+              "foregroundClick": {
+                "ms": 0,
+                "count": 16
+              },
+              "selection": {
+                "ms": 1460,
+                "count": 336
+              },
+              "decrypt": {
+                "ms": 1128,
+                "count": 336
+              },
+              "project": {
+                "ms": 3,
+                "count": 40
+              },
+              "validate": {
+                "ms": 2,
+                "count": 16
+              },
+              "plan": {
+                "ms": 265,
+                "count": 16
+              },
+              "commit": {
+                "ms": 4178,
+                "count": 40
+              },
+              "preflight": {
+                "ms": 775,
+                "count": 8
+              },
+              "reserve": {
+                "ms": 1565,
+                "count": 8
+              },
+              "seal": {
+                "ms": 538,
+                "count": 8
+              },
+              "revision": {
+                "ms": 529,
+                "count": 40
+              },
+              "write": {
+                "ms": 561,
+                "count": 40
+              },
+              "atomic": {
+                "ms": 1299,
+                "count": 8
+              }
+            },
+            "maxPulseGapMs": 70
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 20716,
+            "queue": 9
+          },
+          {
+            "task": "drain",
+            "times": {
+              "foregroundClick": {
+                "ms": 0,
+                "count": 3
+              },
+              "selection": {
+                "ms": 4720,
+                "count": 983
+              },
+              "decrypt": {
+                "ms": 1331,
+                "count": 983
+              },
+              "plan": {
+                "ms": 214,
+                "count": 55
+              },
+              "commit": {
+                "ms": 8820,
+                "count": 89
+              },
+              "state": {
+                "ms": 611,
+                "count": 10
+              },
+              "queue": {
+                "ms": 225,
+                "count": 3
+              },
+              "preflight": {
+                "ms": 1325,
+                "count": 41
+              },
+              "reserve": {
+                "ms": 3453,
+                "count": 41
+              },
+              "seal": {
+                "ms": 977,
+                "count": 41
+              },
+              "revision": {
+                "ms": 1053,
+                "count": 89
+              },
+              "write": {
+                "ms": 962,
+                "count": 89
+              },
+              "atomic": {
+                "ms": 3061,
+                "count": 41
+              },
+              "mark": {
+                "ms": 1717,
+                "count": 8
+              },
+              "stage": {
+                "ms": 7067,
+                "count": 16
+              },
+              "project": {
+                "ms": 3,
+                "count": 388
+              },
+              "validate": {
+                "ms": 0,
+                "count": 16
+              },
+              "acknowledge": {
+                "ms": 4932,
+                "count": 8
+              },
+              "activate": {
+                "ms": 4013,
+                "count": 8
+              }
+            },
+            "maxPulseGapMs": 72
+          }
+        ]
+      },
+      "round2": {
+        "sourceDigest": "665b34f62625bb19261b3baed7e120a8cbe979c7beee0ffa9db9e56b07df79d5",
+        "startedAt": "2026-12-17T15:30:51.252Z",
+        "browser": "27.2",
+        "measurements": [
+          {
+            "task": "offline",
+            "times": {
+              "foregroundClick": {
+                "ms": 0,
+                "count": 16
+              },
+              "selection": {
+                "ms": 1428,
+                "count": 336
+              },
+              "decrypt": {
+                "ms": 1096,
+                "count": 336
+              },
+              "project": {
+                "ms": 2,
+                "count": 40
+              },
+              "validate": {
+                "ms": 4,
+                "count": 16
+              },
+              "plan": {
+                "ms": 260,
+                "count": 16
+              },
+              "commit": {
+                "ms": 3530,
+                "count": 40
+              },
+              "preflight": {
+                "ms": 447,
+                "count": 8
+              },
+              "reserve": {
+                "ms": 1568,
+                "count": 8
+              },
+              "seal": {
+                "ms": 537,
+                "count": 8
+              },
+              "revision": {
+                "ms": 223,
+                "count": 16
+              },
+              "write": {
+                "ms": 496,
+                "count": 40
+              },
+              "atomic": {
+                "ms": 978,
+                "count": 8
+              }
+            },
+            "maxPulseGapMs": 81
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 19387,
+            "queue": 9
+          },
+          {
+            "task": "drain",
+            "times": {
+              "foregroundClick": {
+                "ms": 0,
+                "count": 2
+              },
+              "selection": {
+                "ms": 2073,
+                "count": 983
+              },
+              "decrypt": {
+                "ms": 1496,
+                "count": 983
+              },
+              "plan": {
+                "ms": 212,
+                "count": 55
+              },
+              "commit": {
+                "ms": 8782,
+                "count": 89
+              },
+              "state": {
+                "ms": 905,
+                "count": 10
+              },
+              "queue": {
+                "ms": 258,
+                "count": 3
+              },
+              "preflight": {
+                "ms": 923,
+                "count": 41
+              },
+              "reserve": {
+                "ms": 3823,
+                "count": 41
+              },
+              "seal": {
+                "ms": 1220,
+                "count": 41
+              },
+              "revision": {
+                "ms": 459,
+                "count": 33
+              },
+              "write": {
+                "ms": 1184,
+                "count": 89
+              },
+              "atomic": {
+                "ms": 2814,
+                "count": 41
+              },
+              "mark": {
+                "ms": 1940,
+                "count": 8
+              },
+              "stage": {
+                "ms": 5821,
+                "count": 16
+              },
+              "project": {
+                "ms": 2,
+                "count": 388
+              },
+              "validate": {
+                "ms": 2,
+                "count": 16
+              },
+              "acknowledge": {
+                "ms": 4921,
+                "count": 8
+              },
+              "activate": {
+                "ms": 3135,
+                "count": 8
+              }
+            },
+            "maxPulseGapMs": 70
+          }
+        ]
+      }
+    },
+    "hashes": {
+      "frontend/package-lock.json": "7b00dfc9491dc2989f4e95e234e4215a845eb20626200d86304043f39d75175a",
+      "backend/uv.lock": "be1fcefc5eeece519d984ecf52a08b9443255fb5bb6b3574d619e353af6a9c72",
+      "frontend/tests/sync/profile.mjs": "10c81306513872503b6ce317e5aac6e646779da8bdb989dcd8ace909560412ec",
+      "frontend/tests/sync/queue.mjs": "7ed189b4c8b3d7a969c0add56e68388bee67a65f6052fb1a3d86d70663972ca6",
+      "frontend/tests/sync/recovery.mjs": "9771843f526849447317f2fc1e763d205289986221a9a2fed312eda63482be4d",
+      "frontend/tests/vault/scenarios.mjs": "eac1f9ca68199e749c0579cdd7ca9550075cae322d2c15001413477f7105c70d"
+    },
+    "controlledRecovery": {
+      "sourceDigest": "665b34f62625bb19261b3baed7e120a8cbe979c7beee0ffa9db9e56b07df79d5",
+      "startedAt": "2026-12-17T15:34:08.031Z",
+      "browser": "27.2",
+      "measurements": [
+        {
+          "task": "resnapshot-with-110-pending-commands",
+          "milliseconds": 2022
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 344125,
+          "queue": 113
+        },
+        {
+          "task": "drain",
+          "times": {
+            "foregroundClick": {
+              "ms": 0,
+              "count": 35
+            },
+            "selection": {
+              "ms": 65618,
+              "count": 135537
+            },
+            "decrypt": {
+              "ms": 86077,
+              "count": 135537
+            },
+            "plan": {
+              "ms": 3342,
+              "count": 677
+            },
+            "commit": {
+              "ms": 109832,
+              "count": 1212
+            },
+            "state": {
+              "ms": 8453,
+              "count": 114
+            },
+            "queue": {
+              "ms": 1012,
+              "count": 8
+            },
+            "preflight": {
+              "ms": 10899,
+              "count": 552
+            },
+            "reserve": {
+              "ms": 49666,
+              "count": 552
+            },
+            "seal": {
+              "ms": 14330,
+              "count": 552
+            },
+            "revision": {
+              "ms": 5203,
+              "count": 442
+            },
+            "write": {
+              "ms": 15210,
+              "count": 1212
+            },
+            "atomic": {
+              "ms": 34907,
+              "count": 552
+            },
+            "stage": {
+              "ms": 112798,
+              "count": 220
+            },
+            "project": {
+              "ms": 146,
+              "count": 56725
+            },
+            "validate": {
+              "ms": 193,
+              "count": 880
+            },
+            "acknowledge": {
+              "ms": 83670,
+              "count": 110
+            },
+            "mark": {
+              "ms": 24773,
+              "count": 109
+            },
+            "activate": {
+              "ms": 85970,
+              "count": 110
+            }
+          },
+          "maxPulseGapMs": 99
+        },
+        {
+          "task": "verified-receipts",
+          "matching": 113
+        }
+      ]
+    }
   }
 }

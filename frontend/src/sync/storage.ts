@@ -2,7 +2,7 @@
 import { Vault, Write } from "../vault/vault";
 import { hex, utf8 } from "../vault/format";
 import { canonical, check, Pending, SyncReceipt, SYNC_CREDENTIALS, uuid5, validateReceipt } from "../domain/contracts";
-import { Activation, activeEvents, DOMAIN_PURPOSES, pageRanges, project, ServerEvent, stageEvents, StageRecord, SyncState, SYNC_STATE, validateEvent, View } from "../domain/server-state";
+import { Activation, activeEvents, pageRanges, project, ServerEvent, stageEvents, StageRecord, SyncState, SYNC_STATE, validateEvent, View } from "../domain/server-state";
 import { Credentials } from "./transport";
 import { identifier } from "../domain/validation";
 export type Stage = { id: string; source: "bootstrap" | "group" | "ack"; epoch: string; seq: number; count: number; digest: string; };
@@ -21,7 +21,7 @@ export class SyncStorage {
       return { writes: [put(view, "control", SYNC_CREDENTIALS, credentials)], result: undefined };
     });
   }
-  async state() { return this.vault.transact(["control"], async view => ({ writes: [], result: view.find(p => p.id === SYNC_STATE)?.value as SyncState | undefined }), true); }
+  async state() { return this.vault.transact(["control"], async view => ({ writes: [], result: view.find(p => p.id === SYNC_STATE)?.value as SyncState | undefined }), true, { control: [SYNC_STATE] }); }
   async queue() { return this.vault.transact(["outbox"], async view => ({ writes: [], result: view.map(p => p.value as Pending) }), true); }
   async mark(id: string, state: Pending["state"], receipt?: SyncReceipt) {
     await this.vault.transact(["outbox"], async view => {
@@ -29,7 +29,7 @@ export class SyncStorage {
       check(!["acknowledged", "conflict", "rejected", "resolved_superseded"].includes(value.state), "TERMINAL_OPERATION");
       if (receipt) check(receipt.operation_id === id && receipt.digest === value.digest, "RECEIPT_IDENTITY_MISMATCH");
       return { writes: [put(view, "outbox", id, { ...value, state, blocked_by: receipt?.result.blocked_by ?? value.blocked_by, receipt: receipt ?? value.receipt })], result: undefined };
-    });
+    }, false, { outbox: [id] });
   }
   async stage(stage: Stage, start: number, items: ServerEvent[]) {
     identifier(stage.id); identifier(stage.epoch);
@@ -112,7 +112,7 @@ export class SyncStorage {
     return events;
   }
   async activate(stage: Stage, cursor: string, credentials: Credentials) {
-    await this.vault.transact(DOMAIN_PURPOSES, async view => {
+    await this.vault.transact(["control", "aliases", "shadow"], async view => {
       const events = await this.complete(view, stage);
       const previous = view.find(p => p.id === SYNC_STATE)?.value as SyncState | undefined;
       check(!previous || previous.owner_id === credentials.owner_id && previous.device_id === credentials.device_id, "OWNER_BINDING_MISMATCH");
@@ -131,7 +131,10 @@ export class SyncStorage {
   }
   async acknowledge(receipt: SyncReceipt, stage?: Stage, conflict?: unknown) {
     validateReceipt(receipt);
-    await this.vault.transact([...DOMAIN_PURPOSES, "history", "conflicts"], async view => {
+    // Resolve the original from authenticated intent for supersession. Ordinary
+    // receipts need only their own outbox row. Audit/conflict writes are inserts.
+    const addresses = receipt.result.resolution ? {} : { outbox: [receipt.operation_id] };
+    await this.vault.transact(["outbox", "control", "aliases", "shadow"], async view => {
       const packet = view.find(p => p.purpose === "outbox" && p.id === receipt.operation_id); check(packet, "OPERATION_MISSING"); const pending = packet.value as Pending;
       check(pending.digest === receipt.digest, "RECEIPT_IDENTITY_MISMATCH");
       if (["acknowledged", "conflict", "rejected"].includes(pending.state)) { check(canonical(pending.receipt) === canonical(receipt), "TERMINAL_RECEIPT_CHANGED"); return { writes: [], result: undefined }; }
@@ -161,6 +164,6 @@ export class SyncStorage {
       if (conflict) writes.push(put(view, "conflicts", crypto.randomUUID(), { operation_id: packet.id, receipt, conflict, local_intent: pending.intent }));
       // Local record packets are deliberately untouched: later edits retain their own intent/revision.
       return { writes, result: undefined };
-    });
+    }, false, addresses);
   }
 }

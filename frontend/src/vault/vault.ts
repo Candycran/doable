@@ -259,7 +259,12 @@ export class Vault {
           const all = keys ? undefined : await collection.toArray();
           this.check(ticket);
           for (let offset = 0; offset < (keys?.length ?? 1); offset += 16) {
-            const packets = all ?? (await this.db.packets.bulkGet(keys!.slice(offset, offset + 16))).filter((p): p is Packet => p !== undefined);
+            // A full shadow scan has contiguous, ordered primary keys. Fetch each
+            // range in one bounded request, then verify every expected address.
+            const group = keys?.slice(offset, offset + 16);
+            const packets = all ?? (selected === undefined
+              ? await this.db.packets.where(":id").between(group![0]!, group![group!.length - 1]!, true, true).limit(group!.length + 1).toArray()
+              : (await this.db.packets.bulkGet(group!)).filter((p): p is Packet => p !== undefined));
             if (keys && (selected === undefined || typeof selection === "function")) {
               requireThat(packets.length === Math.min(16, keys.length - offset), "CORRUPT_RECORD");
               packets.forEach((packet, i) => requireThat(packet.id === keys[offset + i]![2], "CORRUPT_RECORD"));
@@ -303,7 +308,8 @@ export class Vault {
     // Bound preflight reads independently of the final atomic revision checks.
     for (let offset = 0; offset < writes.length; offset += 16) {
       this.check(ticket);
-      const batch = writes.slice(offset, offset + 16);
+      const batch = writes.slice(offset, offset + 16).filter(w => w.expectedRevision !== 0);
+      if (!batch.length) continue;
       const rows = await this.db.packets.bulkGet(batch.map(w => [h.generation, w.purpose, w.id]));
       for (const [i, w] of batch.entries()) {
         this.check(ticket);
@@ -339,11 +345,26 @@ export class Vault {
       }
       await this.db.transaction("rw", this.db.meta, this.db.packets, async () => {
         await this.assertHeader(h, ticket);
-        for (let i = 0; i < writes.length; i++) {
-          const packet = prepared[i]!, w = writes[i]!;
-          const previous = await this.db.packets.get(packetKey(packet));
-          requireThat((previous?.revision ?? 0) === w.expectedRevision, "REVISION_CONFLICT");
-          await this.db.packets.put(packet);
+        // Batch requests inside the same transaction. A later mismatch still
+        // rolls back every earlier batch. Keep per-packet errors and hooks.
+        for (let offset = 0; offset < prepared.length; offset += 16) {
+          const batch = prepared.slice(offset, offset + 16);
+          const updates = batch.filter(packet => packet.revision > 1);
+          const current = updates.length ? await this.db.packets.bulkGet(updates.map(packetKey)) : [];
+          this.check(ticket);
+          for (const [i, packet] of updates.entries()) {
+            requireThat(current[i]?.revision === packet.revision - 1, "REVISION_CONFLICT");
+          }
+          // add enforces expected revision zero atomically, even on a racing
+          // insert. Never put over an existing packet without authenticating it.
+          try {
+            await Promise.all(batch.map(packet => packet.revision === 1
+              ? this.db.packets.add(packet) : this.db.packets.put(packet)));
+          } catch (error) {
+            if ((error as Error).name === "ConstraintError") throw new VaultError("REVISION_CONFLICT");
+            throw error;
+          }
+          this.check(ticket);
         }
         this.check(ticket);
       });
