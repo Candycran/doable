@@ -1,4 +1,5 @@
 {
+  "status": "Verified WIP. WebKit daily writes and long-queue performance require owner review.",
   "phase": "04B",
   "implementation": "3d519ac",
   "physicalDevicesTested": false,
@@ -1439,5 +1440,175 @@
       }
     }
   },
-  "integration": {}
+  "integration": {
+    "limits-chromium": {
+      "sourceDigest": "6b11c03a6ff7783f9c3898720e89afab137bd5e4b8e4ef31b9ba1d4efa334a0a",
+      "embedded": 7
+    },
+    "acceptance-chromium": {
+      "sourceDigest": "129cef70b7f2982de2bca0ab9a1bca772a39caf8798e97d45d3c4331ba2dba07",
+      "embedded": 3
+    },
+    "recovery-chromium": {
+      "sourceDigest": "6b11c03a6ff7783f9c3898720e89afab137bd5e4b8e4ef31b9ba1d4efa334a0a",
+      "embedded": 6,
+      "longQueue": [
+        {
+          "task": "resnapshot-with-110-pending-commands",
+          "milliseconds": 1148
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 86804,
+          "queue": 113
+        }
+      ]
+    },
+    "conflicts-chromium": {
+      "sourceDigest": "6b11c03a6ff7783f9c3898720e89afab137bd5e4b8e4ef31b9ba1d4efa334a0a",
+      "embedded": 2
+    },
+    "credit-chromium": {
+      "sourceDigest": "129cef70b7f2982de2bca0ab9a1bca772a39caf8798e97d45d3c4331ba2dba07",
+      "embedded": 1
+    },
+    "reconnect-chromium": {
+      "embedded": 15,
+      "copy": {
+        "habits": 100,
+        "recoveryMilliseconds": 3185
+      }
+    },
+    "limits-firefox": {
+      "sourceDigest": "6b11c03a6ff7783f9c3898720e89afab137bd5e4b8e4ef31b9ba1d4efa334a0a",
+      "embedded": 7
+    },
+    "acceptance-firefox": {
+      "sourceDigest": "129cef70b7f2982de2bca0ab9a1bca772a39caf8798e97d45d3c4331ba2dba07",
+      "embedded": 3
+    },
+    "recovery-firefox": {
+      "sourceDigest": "6b11c03a6ff7783f9c3898720e89afab137bd5e4b8e4ef31b9ba1d4efa334a0a",
+      "embedded": 6,
+      "longQueue": [
+        {
+          "task": "resnapshot-with-110-pending-commands",
+          "milliseconds": 648
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 125364,
+          "queue": 113
+        }
+      ]
+    },
+    "conflicts-firefox": {
+      "sourceDigest": "6b11c03a6ff7783f9c3898720e89afab137bd5e4b8e4ef31b9ba1d4efa334a0a",
+      "embedded": 2
+    },
+    "reconnect-firefox": {
+      "embedded": 15,
+      "copy": {
+        "habits": 100,
+        "recoveryMilliseconds": 3810
+      }
+    },
+    "limits-webkit": {
+      "sourceDigest": "6b11c03a6ff7783f9c3898720e89afab137bd5e4b8e4ef31b9ba1d4efa334a0a",
+      "embedded": 7
+    },
+    "acceptance-webkit": {
+      "sourceDigest": "6b11c03a6ff7783f9c3898720e89afab137bd5e4b8e4ef31b9ba1d4efa334a0a",
+      "embedded": 3
+    },
+    "recovery-webkit": {
+      "sourceDigest": "6b11c03a6ff7783f9c3898720e89afab137bd5e4b8e4ef31b9ba1d4efa334a0a",
+      "embedded": 6,
+      "longQueue": [
+        {
+          "task": "resnapshot-with-110-pending-commands",
+          "milliseconds": 2580
+        },
+        {
+          "task": "sync-pass",
+          "milliseconds": 1188056,
+          "queue": 113
+        }
+      ]
+    },
+    "conflicts-webkit": {
+      "sourceDigest": "6b11c03a6ff7783f9c3898720e89afab137bd5e4b8e4ef31b9ba1d4efa334a0a",
+      "embedded": 2
+    },
+    "reconnect-webkit": {
+      "embedded": 15,
+      "copy": {
+        "habits": 100,
+        "recoveryMilliseconds": 15639
+      }
+    }
+  },
+  "isolatedWebKit": {
+    "record": {
+      "n": 33,
+      "median": 948,
+      "p95": 1010,
+      "maximum": 1014,
+      "medianPartsMs": {
+        "selection": 77,
+        "decrypt": 168,
+        "project": 0,
+        "validate": 0,
+        "plan": 31,
+        "commit": 596
+      }
+    },
+    "correct": {
+      "n": 22,
+      "median": 968.0,
+      "p95": 1029,
+      "maximum": 1034,
+      "medianPartsMs": {
+        "selection": 77.0,
+        "decrypt": 167.0,
+        "project": 0.0,
+        "validate": 0.0,
+        "plan": 31.0,
+        "commit": 609.5
+      }
+    },
+    "dashboard": {
+      "n": 33,
+      "median": 305,
+      "p95": 369,
+      "maximum": 369,
+      "medianPartsMs": {
+        "selection": 77,
+        "decrypt": 167,
+        "project": 0,
+        "validate": 0,
+        "plan": 2,
+        "commit": 0
+      }
+    }
+  },
+  "verification": {
+    "postgresBrowserCases": 16,
+    "embeddedScenarios": 100,
+    "vault": 76,
+    "offline": 24,
+    "typescript": 129,
+    "secureAccessEngines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "expoDoctor": 20,
+    "npmFindings": 0,
+    "pythonFindings": 0,
+    "foundation": 12,
+    "serverCasesReused": 253,
+    "baselineReusedFrom": "86d9185",
+    "excluded": "Pre-batching WebKit lifecycle and diagnostic repeats excluded from final test totals."
+  }
 }

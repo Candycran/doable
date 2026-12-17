@@ -365,3 +365,7 @@ will use a dedicated development branch.
 - D04B-04 Align the existing Expo and Router pins to 58.1.4 and 58.1.1 after
   the SDK compatibility check flagged the previous patches. The compiled
   vault worker and synthetic test client remained byte-identical.
+- D04B-05 Keep the checkpoint open for owner review. WebKit daily writes
+  exceeded the 1 s p95 goal under isolation and the 113-operation run took
+  1188.06 s with competing load. Follow the focused investigation in
+  [the report](PHASE_04B_REPORT.md) before closing the performance gate.

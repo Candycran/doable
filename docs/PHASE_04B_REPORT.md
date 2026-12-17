@@ -1,6 +1,7 @@
 # Phase 04B desktop performance
 
-**Verified work in progress.** Branch `phase-04-core-mobile-ui`, implementation
+**Verified work in progress. Owner review required.** WebKit daily writes
+exceeded the 1 s objective even in isolation. Phase 04B remains open. Branch `phase-04-core-mobile-ui`, implementation
 `3d519ac`, starting point `b011aa9`. [Sanitised measurements](verification/PHASE_04B_RESULTS.json).
 No screens or later phases. The desktop objectives are engineering targets.
 
@@ -21,9 +22,16 @@ full list query are outside the edit clock, as in 03B.4.
 
 All retained edits met the 5 s target. Under overlapping test load WebKit
 recording missed the 1 s target by 2 ms at p95. That sample spent 663 ms
-in commit. Other daily p95s were within 1 s. Keep the concurrent result
-when assessing the separate isolated run. These samples share a machine and
-growing vault. They do not establish production tail latency.
+in commit. Other daily p95s in that run were within 1 s.
+
+A second WebKit lifecycle ran with no competing test jobs. Its recording
+latencies were **948 / 1010 / 1014 ms** (33 samples), corrections were
+**968 / 1029 / 1034 ms** (22) and dashboard reads were **305 / 369 / 369 ms**
+(33). Median commit took 596 ms for records and 609.5 ms for corrections.
+The preliminary batch experiment reached 952 / 950 ms p95 for writes. It
+used an earlier revision and cannot qualify the final implementation.
+These samples share a machine and growing vault. They do not establish
+production tail latency.
 
 ## Diagnosis and changes
 
@@ -93,6 +101,32 @@ and competing writes waiting on the writer remain unqualified. Profile
 durable IndexedDB writes, full projection and per-process allocation under
 real storage pressure before release. Preserve durable nonces and atomicity.
 
+## Integration and recovery
+
+| Desktop scenario | Chromium | Firefox | WebKit |
+| --- | ---: | ---: | ---: |
+| Resnapshot with 110 pending, seconds | 1.15 | 0.65 | 2.58 |
+| Sync with 113 queued, seconds | 86.80 | 125.36 | 1188.06 |
+| 03B.4 sync with 113 queued, seconds | 166.36 | 185.56 | 507.03 |
+| Interrupted 100-habit copy recovery, seconds | 3.19 | 3.81 | 15.64 |
+
+Each timing is one observation. The WebKit queue took over twice as long as
+the prior run. Other browser processes were active. The cause is unresolved.
+No queue timing is a percentile. Recovery preserved the chain, receipts,
+audit evidence and scores. Chromium reported the same rounded 24.5 MB heap
+at both snapshot sizes. Firefox and WebKit exposed no heap counter. Precise
+peak allocation remains unverified.
+
+All 16 distinct FastAPI/PostgreSQL browser cases passed on the final
+implementation, including the 100 embedded scenarios counted once. They
+covered two independently enrolled devices, offline weeks and reconnection,
+Python/TypeScript score parity, conflict and supersession, failed transactions,
+receipt retries, auth expiry, revocation, archive and definition-only copy.
+One earlier WebKit lifecycle ran before worker batching and was superseded.
+Reused 253 server cases from [03B.4](verification/PHASE_03B4_RESULTS.json).
+The entire backend tree, tests and Python lock are unchanged from `86d9185`.
+No repeat of the unaffected server suite.
+
 ## Verification and continuation
 
 TypeScript and formatting passed, with 129 unit tests. All 76 vault and
@@ -106,10 +140,35 @@ Expo Doctor initially passed 19/20. Updating the existing Expo and Router pins
 to 58.1.4 and 58.1.1 restored 20/20 and SDK compatibility. Test client and
 worker hashes matched before and after. Both vulnerability audits passed.
 Both web builds and 04A secure-access regressions passed on all three engines.
-No private fixture contents, profiles, credentials or databases are evidence.
+The 12 foundation checks passed. The 54 protected references, approved assets
+and backend tree are unchanged. `python scripts/check_repository.py` found
+zero issues in 366 candidates. `python scripts/check_history.py` found zero
+in 521 reachable blobs through the preceding checkpoint. The staged hook
+checks the final evidence again before commit. No private fixture contents,
+profiles, credentials or databases are evidence.
 
-Next, finish WebKit recovery, reconciliation and the final two-device lifecycle.
-Run one isolated WebKit daily measurement, then finalise the decision, report,
-history, security and protected-reference checks. Physical Android and iOS,
-installed PWA, offline cold launch, live authentication and production
-deployment remain outstanding.
+Reproduction used `npm --prefix frontend run typecheck`, `npm --prefix frontend test`,
+`node scripts/check_typescript_format.mjs`, `npm --prefix frontend audit --audit-level=low`,
+`uv run --project backend --frozen pip-audit`, Expo `check:expo`, `doctor` and
+`build:web`. A separate synthetic export used the 04A UI runner per engine.
+Browser harnesses used `DOABLE_PROFILE=after` and the cached Playwright engines.
+Run `node frontend/tests/vault/run.mjs` with and without `--domain`.
+The focused daily filter is `VAULT_TEST=D01` and `VAULT_ENGINE=webkit`.
+PostgreSQL used `uv run --project backend --frozen python scripts/run_postgres_tests.py --pg-bin tmp/postgres-runtime-18.7-2/pgsql/bin`
+with bounded filters for `combined_acceptance`, `real_browser_reconnection`
+and `activity_receipt_restarts`. Source digests beginning `129cef7` and
+`6b11c03` straddle the Expo patch update. Both produced the same browser
+bundles. The isolated WebKit baseline began at `feffa8b`.
+
+**Exact next action after review** is to instrument `Vault.commit` on a small
+WebKit fixture. Time preflight, durable nonce reservation, sealing and final
+revision checks and writes separately. Compare a bounded read of prior
+revisions inside the same atomic transaction with the current individual
+reads. Repeat a short queued acknowledgement chain with and without competing
+load to separate re-projection and write costs. Keep both durability barriers,
+per-record authentication, lock fences and all rollback assertions. Recheck
+the isolated 12-week distribution before closing 04B.
+
+Physical Android and iOS, installed PWA, offline cold launch, storage pressure,
+live authentication and production deployment remain outstanding. No Phase 04C
+work is authorised by this report.
