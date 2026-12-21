@@ -35,7 +35,7 @@ let session = false, denied = true, revoked = false, auth = 0, pulls = 0, hold;
 const errors = [], leaks = [];
 page.on("pageerror", () => errors.push("browser error"));
 function check(value) {
-  if ([token, phrase, device_secret, "isolated-credential"].some(v => value.includes(v))) leaks.push("exposure");
+  if ([token, phrase, device_secret, "isolated-credential", "Synthetic note only", "Unsaved private draft", "Finish my first task"].some(v => value.includes(v))) leaks.push("exposure");
 }
 page.on("console", message => check(message.text()));
 const intercept = async route => {
@@ -319,7 +319,8 @@ try {
   if (process.argv.includes("--daily")) {
     const { daily } = await import("./daily.mjs");
     await daily({ engine, page, context, root, origin, phrase, owner_id, device_id, device_secret, unlock,
-      tab, button, click, fill, see, label: value => { test = value; } });
+      tab, button, click, fill, see, intercept, label: value => { test = value; } });
+    check(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])));
     assert.equal(leaks.length, 0);
     assert.deepEqual(errors, []);
     console.log(engine + " daily execution passed");

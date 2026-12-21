@@ -5,6 +5,7 @@ import { access } from "./access";
 import { Action, Copy, Frame, Heading, HomeIntro, Tabs } from "./shared";
 import { DailyCommand, Do, EditorProps, Reading, s, Tap } from "./DailyControls";
 import { Editor, Home, Journal, Today } from "./DailyViews";
+import { CheckIn, Saved } from "./CheckIn";
 import { Activity } from "./Activity";
 
 function failure(error: unknown) {
@@ -101,6 +102,8 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
   const openToday = () => { if (home || day) go("/today"); edit(); select(undefined); };
   const form: EditorProps | undefined = data && { day: data, busy, error, close: () => edit(), save: command => void submit(command) } || undefined;
   if (form && editor && typeof editor === "object") return <Activity {...form} item={editor} />;
+  if (form && typeof editor === "string" && editor !== "return") return <CheckIn {...form} kind={editor} />;
+  if (data && success) return <Saved day={data} kind={saved} openToday={openToday} finish={() => home ? edit() : go("/home")} />;
   if (data && editor === "return") return <Frame lock={session.lock} footer={<Action label="Open Today" onPress={openToday} />}>
     <View style={{ paddingTop: 48, gap: 16 }}>
       <Do pose="encourage" size={180} event="recovery" />

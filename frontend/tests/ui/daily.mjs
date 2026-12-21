@@ -39,7 +39,7 @@ async function seed({ phrase, owner_id, device_id, device_secret }) {
 }
 
 export async function daily({ engine, page, context, root, origin, phrase, owner_id, device_id, device_secret,
-  unlock, tab, button, click, fill, see, label }) {
+  unlock, tab, button, click, fill, see, intercept, label }) {
   const dir = path.join(root, "tmp/phase04c/screens");
   await mkdir(dir, { recursive: true });
   const capture = async (name, width = 390, height = 844) => {
@@ -67,6 +67,13 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
   await page.reload();
   await see("Unlock Doable");
   assert.equal(await page.evaluate(() => !!window.vaultTest), false);
+  // Warm the real static worker with HTTP caching enabled, as in the access suite.
+  if (engine === "firefox") {
+    await context.unroute("**/*", intercept);
+    await fill("Local passphrase", "unrelated temporary validation input");
+    await click("Unlock");
+    await page.getByRole("alert").waitFor();
+  }
   await context.setOffline(true);
   assert.equal(await page.evaluate(() => navigator.onLine), false);
   label("offline dashboard");
@@ -111,5 +118,117 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
   await see("Make room for your first habit.");
   await capture("08C");
   await click("Return to today");
+  await see("2 of 3 complete");
+
+  label("atomic activity failure");
+  await activity("Read 20 pages");
+  await fill("Actual count", "20");
+  await page.evaluate(() => {
+    const add = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function (row, ...args) {
+      if (this.name === "packets" && row.purpose === "outbox") {
+        IDBObjectStore.prototype.add = add;
+        throw new DOMException("Synthetic quota", "QuotaExceededError");
+      }
+      return add.call(this, row, ...args);
+    };
+  });
+  await click("Save activity");
+  await see("Storage is full. Nothing saved. Free space without clearing Doable data.");
+  assert.equal(await page.getByText("Activity saved on device.").count(), 0);
+  assert.equal(await page.getByLabel("Actual count").inputValue(), "20");
+  await click("Back to Today");
+  await see("2 of 3 complete");
+
+  label("morning");
+  await tab("Home");
+  await see("3 of 23 committed");
+  await click("Morning check-in");
+  await click("Mood Good");
+  await capture("09A");
+  await click("Continue");
+  await click("Sleep quality Good");
+  await click("Energy level 4");
+  await capture("09D");
+  await click("Continue");
+  await fill("Main intention", "Finish my first task");
+  await capture("09C");
+  await click("Save check-in");
+  await see("Check-in saved");
+  await see("Finish my first task");
+  await capture("09B");
+  await click("Open Today");
+  await see("2 of 3 complete");
+  await tab("Home");
+  await see("Morning check-in saved on device.");
+  await see("3 of 23 committed");
+  await capture("07B");
+  await click("Open Today");
+
+  label("evening");
+  await click("Start Evening");
+  await see("2 of 3 planned activities complete");
+  await click("Productivity 4");
+  await capture("10A");
+  await fill("What went well?", "Practice went well");
+  await click("Mood, energy and reflection");
+  await click("Mood Great");
+  await click("Energy level 3");
+  await fill("Reflection", "Small steps");
+  await click("Save reflection");
+  await see("Your day is recorded.");
+  await capture("10B");
+  await click("Finish");
+  await see("3 of 23 committed");
+  await tab("Today");
+  await click("Edit Evening");
+  assert.equal(await page.getByLabel("What went well?").inputValue(), "Practice went well");
+  await click("Mood, energy and reflection");
+  assert.equal(await page.getByLabel("Reflection", { exact: true }).inputValue(), "Small steps");
+  await fill("What will change tomorrow?", "Start earlier");
+  await fill("Reason", "Add tomorrow’s plan");
+  await click("Save reflection");
+  await click("Return to Today");
+
+  label("notes and lock");
+  await click("Start Daily note");
+  await fill("Daily note", "Synthetic note only");
+  await click("Save note");
+  await see("Note saved on device.");
+  await click("Edit Daily note");
+  await fill("Daily note", "Unsaved private draft");
+  await click("Lock");
+  await see("Unlock Doable");
+  assert.equal(await page.locator("textarea").count(), 0);
+  assert.equal(await page.getByText("Morning walk").count(), 0);
+  await unlock();
+  await tab("Today");
+  await see("2 of 3 complete");
+  await click("Edit Daily note");
+  assert.equal(await page.getByLabel("Daily note").inputValue(), "Synthetic note only");
+  await click("Cancel");
+  await click("Edit Morning");
+  assert.equal(await button("Mood Good").getAttribute("aria-pressed"), "true");
+  await click("Continue");
+  assert.equal(await button("Energy level 4").getAttribute("aria-pressed"), "true");
+  await click("Continue");
+  assert.equal(await page.getByLabel("Main intention").inputValue(), "Finish my first task");
+  await fill("Possible obstacle (optional)", "Late start");
+  await click("Save check-in");
+  await see("Add a reason for this change.");
+  await fill("Reason", "Add context");
+  await click("Save check-in");
+  await click("Open Today");
+  await see("2 of 3 complete");
+  await tab("Home");
+  await see("3 of 23 committed");
+  label("reconnect with expired session");
+  if (engine === "firefox") await context.route("**/*", intercept);
+  await context.setOffline(false);
+  await see("Review paused sync");
+  await see("3 of 23 committed");
+  await click("Review paused sync");
+  await click("Continue offline");
+  await tab("Today");
   await see("2 of 3 complete");
 }
