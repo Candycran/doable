@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
 });
 
 type SymbolName = keyof typeof icons;
-function Icon({ name, color }: { name: SymbolName; color: string; }) {
+export function Icon({ name, color }: { name: SymbolName; color: string; }) {
   const svg = icons[name].replace("currentColor", color);
   return <Image accessible={false} style={{ width: 22, height: 22 }} source={{ uri: "data:image/svg+xml," + encodeURIComponent(svg) }} />;
 }
@@ -47,9 +47,10 @@ export function Copy({ children, small, center, alert, success }: {
 export function Heading({ children, hero }: { children: ReactNode; hero?: boolean; }) {
   return <Text accessibilityRole="header" style={[styles.heading, hero && { fontSize: 34, lineHeight: 39, fontWeight: "600", textAlign: "center", maxWidth: layout.hero, alignSelf: "center" }]}>{children}</Text>;
 }
-export function HomeIntro() {
+export function HomeIntro({ date }: { date?: string; }) {
   return <>
     <Text accessibilityRole="header" style={[styles.heading, { fontWeight: "600", fontSize: 32, lineHeight: 36 }]}>Good morning, Miracle.</Text>
+    {date && <Copy small>{date}</Copy>}
     <Image accessible={false} source={require("../../assets/mascots/sit.webp")} style={{ width: "100%", height: 144 }} resizeMode="contain" />
   </>;
 }
@@ -95,7 +96,7 @@ export function Action({ label, onPress, secondary, link, icon, disabled }: {
     </>}
   </Pressable>;
 }
-function revealField(target: HTMLElement) {
+export function revealField(target: HTMLElement) {
   requestAnimationFrame(() => {
     if (!target.isConnected) return;
     const bounds = target.getBoundingClientRect();
@@ -159,8 +160,8 @@ export function Tabs({ current, select }: { current: Tab; select: (tab: Tab) => 
   </View>;
 }
 
-export function Frame({ children, signin, footer, navigation, lock, busy, error, notice }: {
-  children: ReactNode; signin?: boolean; footer?: ReactNode; navigation?: ReactNode; lock?: () => void;
+export function Frame({ children, status, signin, footer, navigation, lock, busy, error, notice }: {
+  children: ReactNode; status?: ReactNode; signin?: boolean; footer?: ReactNode; navigation?: ReactNode; lock?: () => void;
   busy?: boolean; error?: string; notice?: string;
 }) {
   const insets = useSafeAreaInsets();
@@ -171,7 +172,7 @@ export function Frame({ children, signin, footer, navigation, lock, busy, error,
     const fit = () => {
       resize(visual && visual.scale === 1 ? visual.height : window.innerHeight);
       const field = document.activeElement;
-      if (field instanceof HTMLInputElement) revealField(field);
+      if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) revealField(field);
     };
     fit();
     visual?.addEventListener("resize", fit);
@@ -195,6 +196,7 @@ export function Frame({ children, signin, footer, navigation, lock, busy, error,
       paddingTop: signin && !compact ? 40 : 6, paddingBottom: 9
     }}>
       <Text style={[styles.brand, signin && { fontSize: compact ? 42 : 52, lineHeight: compact ? 48 : 58 }]}>Doable</Text>
+      {status}
       {lock && <Action link icon="lock" label="Lock" onPress={lock} />}
     </View>
     <ScrollView testID="content" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: layout.page, paddingTop: compact ? 8 : signin ? 52 : 16, paddingBottom: 16, gap: compact ? 10 : 14 }}>

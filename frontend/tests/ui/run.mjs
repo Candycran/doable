@@ -85,7 +85,7 @@ const intercept = async route => {
     throw new Error("Unexpected API route");
   }
   const ext = path.extname(p);
-  const type = { ".js": "text/javascript", ".webp": "image/webp", ".ttf": "font/ttf", ".png": "image/png", ".css": "text/css" }[ext];
+  const type = { ".js": "text/javascript", ".webp": "image/webp", ".gif": "image/gif", ".ttf": "font/ttf", ".png": "image/png", ".css": "text/css" }[ext];
   if (!type && ext) return route.fulfill({ status: 404 });
   const file = path.resolve(build, type ? "." + decodeURIComponent(p) : "index.html");
   assert.ok(file.startsWith(build + path.sep));
@@ -129,7 +129,7 @@ const selectKit = async (label, buffer) => {
   await click(label);
   await (await chooser).setFiles({ name: "kit.json", mimeType: "application/json", buffer });
 };
-try {
+async function secureAccess() {
   test = "public entry and owner denial";
   await page.goto(origin + "/today");
   await see("Turning your plans into habits.");
@@ -222,7 +222,7 @@ try {
   await button("Synthetic owner").waitFor();
   await widths("19B");
   await click("Continue offline");
-  await see("Home is in development.");
+  await see("No active cycle for today");
   await click("Review paused sync");
   revoked = true;
   await click("Synthetic owner");
@@ -314,8 +314,18 @@ try {
   assert.equal(leaks.length, 0);
   assert.deepEqual(errors, []);
   console.log(engine + " secure access and shell passed");
+}
+try {
+  if (process.argv.includes("--daily")) {
+    const { daily } = await import("./daily.mjs");
+    await daily({ engine, page, context, root, origin, phrase, owner_id, device_id, device_secret, unlock,
+      tab, button, click, fill, see, label: value => { test = value; } });
+    assert.equal(leaks.length, 0);
+    assert.deepEqual(errors, []);
+    console.log(engine + " daily execution passed");
+  } else await secureAccess();
 } catch (e) {
-  console.error(engine, test, e.name, e.stack?.match(/run\.mjs:\d+/)?.[0], errors);
+  console.error(engine, test, e.name, e.stack?.match(/(?:daily|run)\.mjs:\d+/)?.[0], errors);
   console.error("Route", new URL(page.url()).pathname);
   process.exitCode = 1;
 } finally {

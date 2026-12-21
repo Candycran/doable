@@ -2,8 +2,9 @@ import { Href, router, usePathname } from "expo-router";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Image, useWindowDimensions, View } from "react-native";
 import { access } from "./access";
+import { Daily } from "./Daily";
 import { Google } from "./Google";
-import { Action, Card, Copy, Frame, Heading, HomeIntro, layout, MenuItem, PendingCount, Row, Secret, Tabs, tabs } from "./shared";
+import { Action, Card, Copy, Frame, Heading, layout, MenuItem, PendingCount, Row, Secret, Tabs, tabs } from "./shared";
 
 function go(path: string) {
   access().dismiss();
@@ -141,6 +142,7 @@ function Private({ path }: { path: string; }) {
   const tab = tabs.find(t => path === "/" + t.toLowerCase()) ?? (path.startsWith("/settings") || path === "/reauthenticate" ? "More" : "Home");
   const reauth = path === "/reauthenticate";
   const readiness = m.stage === "ready" || path === "/setup/readiness";
+  if (!readiness && (tab === "Home" || tab === "Today")) return <Daily home={tab === "Home"} go={go} />;
   if (!readiness && path === "/settings/passphrase") return <Form mode="change" />;
   return <Frame {...m} lock={session.lock} navigation={!readiness &&
     <Tabs current={tab} select={t => go("/" + t.toLowerCase())} />}>
@@ -166,7 +168,7 @@ function Private({ path }: { path: string; }) {
         </View>
         <Action secondary label="Lock Doable" onPress={session.lock} />
       </> : <>
-        {tab === "Home" ? <HomeIntro /> : <Heading>{tab}</Heading>}
+        <Heading>{tab}</Heading>
         <Copy>{tab} is in development.</Copy>
         {m.reason ? <Action label="Review paused sync" onPress={() => go("/reauthenticate")} /> :
           <Action secondary label="Sync and storage" icon="sync" onPress={() => go("/settings/sync")} />}

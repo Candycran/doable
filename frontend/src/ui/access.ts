@@ -1,3 +1,6 @@
+import { LocalDomain } from "../domain/commands";
+import { Command } from "../domain/entities";
+import { LocalQueries } from "../domain/queries";
 import Dexie from "dexie";
 import { SYNC_CREDENTIALS } from "../domain/contracts";
 import { SYNC_STATE } from "../domain/server-state";
@@ -9,12 +12,12 @@ import { capabilities, Vault } from "../vault/vault";
 type Stage = "loading" | "unsupported" | "signin" | "setup" | "locked" | "kit" | "ready" | "open";
 type Summary = { pending: number; conflicts: number; rejected: number; };
 type Model = {
-  stage: Stage; epoch: number; online: boolean; busy: boolean; error: string;
+  stage: Stage; epoch: number; syncVersion: number; online: boolean; busy: boolean; error: string;
   bound: boolean; data: boolean; hasKit: boolean; reason: string; notice: string;
   summary?: Summary; persistent?: boolean;
 };
 const fresh = (stage: Stage, epoch: number): Model => ({
-  stage, epoch, online: navigator.onLine, busy: false, error: "", notice: "",
+  stage, epoch, syncVersion: 0, online: navigator.onLine, busy: false, error: "", notice: "",
   bound: false, data: false, hasKit: false, reason: ""
 });
 const invalidKit = "Choose the matching Doable recovery kit. Your records have not been changed.";
@@ -273,6 +276,23 @@ class Access {
     this.update({ notice: "Passphrase changed on this device." });
   });
   enter = () => { if (this.model.stage === "ready") this.update({ stage: "open" }); };
+  private dailyVault(epoch: number) {
+    if (this.model.epoch !== epoch || this.model.stage !== "open" || !this.vault?.isUnlocked || document.hidden)
+      throw new VaultError("LOCKED");
+    return this.vault;
+  }
+  async execution(epoch: number, day?: string) {
+    const result = await new LocalQueries(this.dailyVault(epoch)).execution(day);
+    this.dailyVault(epoch);
+    return result;
+  }
+  async saveDaily(epoch: number, command: Extract<Command, { type: "activity.record" | "activity.correct" | "journal.save"; }>) {
+    const result = await new LocalDomain(this.dailyVault(epoch)).execute(command);
+    this.dailyVault(epoch);
+    this.update({ summary: undefined });
+    if (this.model.online && this.model.bound && !this.model.reason && !this.model.busy) void this.sync();
+    return result;
+  }
   async status() {
     await this.task(async id => {
       const storage = await this.vault!.storageStatus().catch(() => undefined);
@@ -302,6 +322,7 @@ class Access {
     }
     const outcome = await coordinator.run();
     this.check(id);
+    this.update({ syncVersion: this.model.syncVersion + 1 });
     if (outcome === "authentication_required") { this.update({ reason: paused }); return; }
     const data = !!await this.vault!.read("control", SYNC_STATE);
     this.check(id);

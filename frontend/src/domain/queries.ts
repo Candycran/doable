@@ -1,17 +1,17 @@
 import { Vault } from "../vault/vault";
-import { boundaries, completion, elapsed, localDate, score } from "./calculations";
+import { add, boundaries, completion, elapsed, localDate, score } from "./calculations";
 import { AnyEntity, Entity } from "./entities";
 import { DomainState, proposals } from "./planning";
 import { orderPending, Pending } from "./contracts";
 import { date, decimal } from "./validation";
-import { DOMAIN_PURPOSES, domainRecords, activeEvents, selectPages } from "./server-state";
+import { DOMAIN_PURPOSES, domainRecords, activeEvents, selectPages, View } from "./server-state";
 
 export class LocalQueries {
   constructor(private vault: Vault, private clock: () => string = () => new Date().toISOString()) { }
-  private async snapshot<T>(query: (s: DomainState) => T | Promise<T>, daily = false) {
+  private async snapshot<T>(query: (s: DomainState, rows: View) => T | Promise<T>, daily = false) {
     return this.vault.transact(DOMAIN_PURPOSES, async rows => {
       const s = new DomainState(domainRecords(rows)); const detach = this.vault.onLock(() => s.clear());
-      try { return { writes: [], result: await query(s) }; } finally { s.clear(); detach(); }
+      try { return { writes: [], result: await query(s, rows) }; } finally { s.clear(); detach(); }
     }, true, daily ? { shadow: selectPages() } : {});
   }
   async records(kind?: AnyEntity["kind"], cycleId?: string) {
@@ -51,6 +51,46 @@ export class LocalQueries {
       const cycle = s.cycle(cycleId, false);
       return { cycle, today: this.daily(s, cycleId, day), score: this.totals(s, cycle) };
     }, true);
+  }
+  /** One authenticated read for the active cycle and its daily execution context. */
+  async execution(day?: string) {
+    return this.snapshot((s, rows) => {
+      const pending = rows.filter(row => row.purpose === "outbox").map(row => row.value as Pending)
+        .filter(p => !["acknowledged", "resolved_superseded"].includes(p.state));
+      const sync = { count: pending.length, attention: pending.some(p => ["conflict", "rejected", "blocked_dependency", "awaiting_declaration"].includes(p.state)) };
+      const cycle = s.all("cycle").find(c => c.data.status === "active");
+      if (!cycle) return { sync, data: null };
+      const { start_date, end_date, timezone } = cycle.data;
+      const now = localDate(this.clock(), timezone);
+      const selected = day && day >= start_date && day <= end_date ? day : now;
+      const position = elapsed(start_date, selected);
+      if (!position.week || !position.day) return { sync, data: null };
+      const week = position.week;
+      const start = boundaries(start_date, week).week_start;
+      const today = this.daily(s, cycle.id, selected);
+      const weekly = this.totals(s, cycle, week);
+      const goals = new Map(s.all("goal").filter(g => g.data.cycle_id === cycle.id).map(g => [g.id, g.data.title]));
+      const returning = selected === now && this.afterMiss(s, cycle.id, now);
+      return {
+        sync, data: {
+          cycle, now, today, weekly, goals, returning, week, dayNumber: position.day,
+          dates: Array.from({ length: 7 }, (_, i) => add(start, i))
+        }
+      };
+    }, true);
+  }
+  private afterMiss(s: DomainState, cycleId: string, now: string) {
+    const logs = new Map(this.logs(s, cycleId).map(log => [log.occurrence_id, log]));
+    const latest = new Map<string, string>(), completed = new Map<string, string>();
+    for (const occurrence of s.all("occurrence")) {
+      const { habit_id, scheduled_date, cycle_id, target } = occurrence.data;
+      if (cycle_id !== cycleId || !habit_id || !scheduled_date || scheduled_date >= now) continue;
+      if ((latest.get(habit_id) ?? "") < scheduled_date) latest.set(habit_id, scheduled_date);
+      const log = logs.get(occurrence.id);
+      if (log && completion(log.value, target, log.status) === "completed" && (completed.get(habit_id) ?? "") < scheduled_date)
+        completed.set(habit_id, scheduled_date);
+    }
+    return [...completed].some(([habit, day]) => latest.get(habit)! > day);
   }
   private daily(s: DomainState, cycleId: string, day?: string) {
     const c = s.cycle(cycleId, false); const today = localDate(this.clock(), c.data.timezone); const selected = day ?? today; date(selected);
