@@ -39,6 +39,7 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
   const success = saved === "morning" || saved === "evening";
   const edit = (next?: Editor) => {
     if (writing.current) return;
+    token.current++;
     setEditor(next); setError(""); setSaved(undefined); setEvent(undefined);
     if (!next) refresh(r => r + 1);
   };
@@ -56,7 +57,7 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
     };
     void read();
     return () => { if (token.current === id) token.current++; };
-  }, [day, editor, success, m.epoch, m.syncVersion, revision, session]);
+  }, [day, m.epoch, m.syncVersion, revision, session]);
   useEffect(() => {
     if (!data || editor || success) return;
     const timer = setInterval(() => {
@@ -105,7 +106,7 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
   if (form && typeof editor === "string" && editor !== "return") return <CheckIn {...form} kind={editor} />;
   if (data && success) return <Saved day={data} kind={saved} openToday={openToday} finish={() => home ? edit() : go("/home")} />;
   if (data && editor === "return") return <Frame lock={session.lock} footer={<Action label="Open Today" onPress={openToday} />}>
-    <View style={{ paddingTop: 48, gap: 16 }}>
+    <View style={{ paddingTop: 80, gap: 16 }}>
       <Do pose="encourage" size={180} event="recovery" />
       <Text style={[s.title, { textAlign: "center" }]}>Ready to begin again?</Text>
       <Copy center>Your previous progress is still here. Start with one planned action today.</Copy>
@@ -113,11 +114,11 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
   </Frame>;
   const sync = reading?.sync;
   const status = m.reason ? "Sync paused" : m.busy ? "Syncing" : sync?.attention ? "Review sync" :
-    sync?.count ? sync.count + " pending sync" : !m.online ? "Offline" : m.bound ? "On device" : "Local only";
+    !m.online && home ? "Offline" : sync?.count ? sync.count + " pending sync" : !m.online ? "Offline" : m.bound ? "On device" : "Local only";
   const syncPath = m.reason ? "/reauthenticate" : "/settings/sync";
   return <Frame lock={session.lock} busy={busy} error={error || m.error}
     notice={saved === "activity" ? "Activity saved on device." : saved === "note" ? "Note saved on device." : undefined}
-    status={<Tap label="Sync status" press={() => go(syncPath)}><Copy small>{status}</Copy></Tap>}
+    status={<Tap label="Sync status" wide press={() => go(syncPath)}><Copy small center>{status}</Copy></Tap>}
     navigation={<Tabs current={home ? "Home" : "Today"} select={t => go("/" + t.toLowerCase())} />}>
     {!reading ? error ? <Action label="Reload local data" onPress={() => refresh(r => r + 1)} /> : <Copy>Opening local data…</Copy> :
       !data ? <>

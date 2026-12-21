@@ -44,6 +44,7 @@ export function Activity({ item, day, busy, error, close, save }: EditorProps & 
             onPress={() => change(v)} disabled={busy} />
         </View>)}
       </View> : <Field numeric label={"Actual " + data.target_type} value={value} change={change} disabled={busy} hint={unit(item)} />)}
+      {log && item.state === "completed" && !skip && <Action link label="Undo completion" disabled={busy} onPress={() => change("0")} />}
       <Field label="Note" hint="Optional" value={note} change={annotate} disabled={busy} />
       <Copy small>{skip ? "Skipped activities stay in your commitments." : "Completion is calculated against the target."}</Copy>
       <Action link label={skip ? "Record a value" : "Skip this activity"} onPress={() => setSkip(!skip)} disabled={busy} />

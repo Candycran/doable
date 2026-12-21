@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { add } from "../domain/calculations";
 import { Action, Copy, Heading, HomeIntro, Icon, palette as c, type } from "./shared";
@@ -9,11 +10,12 @@ type Props = { day: Day; edit: (editor: Editor) => void; };
 export function Home({ day, edit, openToday }: Props & { openToday: () => void; }) {
   const { cycle, weekly, today, dayNumber, week } = day;
   const morning = today.journals.some(j => j.data.kind === "morning");
+  const evening = today.journals.some(j => j.data.kind === "evening");
   const progress = 100 * dayNumber / 84;
   return <>
-    <HomeIntro date={format(today.day, { weekday: "long", day: "numeric", month: "long" })} />
+    <HomeIntro date={format(today.day, { weekday: "long" }) + ", " + format(today.day)} />
     <View style={s.panel}>
-      <Copy small>Current cycle</Copy>
+      <View style={s.row}><Copy small>Current cycle</Copy><Copy small>{cycle.data.identity}</Copy></View>
       <Text style={s.sub}>{cycle.data.title}</Text>
       <View style={s.row}><Copy small>Week {week} of 12</Copy><Copy small>Day {dayNumber} of 84 · {percent(progress)}</Copy></View>
       <Meter percent={progress} />
@@ -34,6 +36,7 @@ export function Home({ day, edit, openToday }: Props & { openToday: () => void; 
       <Copy small center>{morning ? "Morning check-in saved on device." : today.dated.length || today.flexible.length
         ? "Your activities are ready for today." : "No activities planned for today."}</Copy>
     </View>
+    <Action link label={evening ? "Edit evening reflection" : "Evening check-in"} onPress={() => edit("evening")} />
     {day.returning && <Action link label="Ready to begin again?" onPress={() => edit("return")} />}
   </>;
 }
@@ -47,7 +50,7 @@ function Dates({ day, select }: { day: Day; select: (day: string) => void; }) {
     <View style={s.row}>
       <View style={{ flex: 1, gap: 8 }}>
         <Text accessibilityRole="header" style={s.title}>{shown === now ? "Today" : format(shown)}</Text>
-        <Copy small>{format(shown)} · Week {week} of 12</Copy>
+        <Copy small>{shown === now ? format(shown) : format(shown, { weekday: "long" })} · Week {week} of 12</Copy>
       </View>
       <View style={{ flexDirection: "row" }}>
         {week > 1 && <Tap label="Previous week" press={() => select(add(shown, -7))}>
@@ -108,6 +111,14 @@ export function Today({ day, select, edit, quick, event }: Props & {
 }) {
   const { today, now } = day;
   const { dated, flexible, score, journals, unplanned } = today;
+  const [expanded, toggle] = useState(false);
+  const sessions = flexible.filter(item => item.state === "completed").length;
+  const byGoal = new Map<string, Item[]>();
+  for (const item of dated) {
+    const group = byGoal.get(item.data.goal_id) ?? [];
+    group.push(item);
+    byGoal.set(item.data.goal_id, group);
+  }
   const future = today.day > now;
   const rows = (items: Item[]) => items.map(item => <ActivityRow key={item.id} item={item} day={day} edit={edit} quick={quick} />);
   return <>
@@ -121,9 +132,23 @@ export function Today({ day, select, edit, quick, event }: Props & {
         </View>
         <Do size={84} pose="sit" event={event} />
       </View>
-      {!!dated.length && <View><Heading>Today’s habits</Heading>{rows(dated)}</View>}
-      {!!flexible.length && <View><Heading>Flexible weekly actions</Heading>
-        <Copy small>These count towards weekly execution.</Copy>{rows(flexible)}</View>}
+      {!!dated.length && <View>
+        <Heading>{today.day === now ? "Today’s habits" : "Planned habits"}</Heading>
+        {Array.from(byGoal, ([id, items]) => <View key={id}>
+          {byGoal.size > 1 && <Text style={[s.label, { marginTop: 12 }]}>{day.goals.get(id)}</Text>}
+          {rows(items)}
+        </View>)}
+      </View>}
+      {!!flexible.length && <View>
+        <Tap label="Flexible weekly action" selected={expanded} press={() => toggle(!expanded)}>
+          <View style={[s.row, { borderBottomWidth: 1, borderColor: c.line, paddingBottom: 10 }]}>
+            <View style={{ flex: 1 }}><Text style={s.label}>Flexible weekly action</Text>
+              <Copy small>{sessions} of {flexible.length} sessions</Copy></View>
+            <Text style={s.link}>{expanded ? "Close" : "Open"}</Text>
+          </View>
+        </Tap>
+        {expanded && rows(flexible)}
+      </View>}
     </> : <View style={{ paddingVertical: 32, gap: 14 }}>
       <Do pose="encourage" size={144} />
       <Text style={[s.sub, { textAlign: "center" }]}>Make room for your first habit.</Text>

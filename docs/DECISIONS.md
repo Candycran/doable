@@ -378,3 +378,17 @@ will use a dedicated development branch.
   pressure, input latency and physical devices at the release gate. The test
   harness honours observed server backoff with the same 12-attempt cap.
   Stop for owner review before any Phase 04C work.
+
+## Phase 04C daily execution
+
+- D04C-01 The owner approved 04B at `07501b6`. Home and Today use a single
+  authenticated daily view and the existing local commands. Calendar progress,
+  dated completions and weekly execution have distinct labels. A flexible
+  session affects its week. Journals have no execution credit.
+- D04C-02 Undo prepares a zero-value correction for review. Saving needs a
+  reason and the current revision. No commitment or log is deleted. The UI
+  reports local success only after the transaction and keeps sync status separate.
+- D04C-03 The three 09D sleep choices map to 1, 3 and 5 on the domain scale.
+  Existing intermediate ratings stay visible and unchanged until explicitly
+  replaced. 10B uses static Reflective Do per OPEN-03. 08C omits the creation
+  action until habit planning is implemented. The release gates from 04B remain.

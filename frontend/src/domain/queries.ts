@@ -68,6 +68,8 @@ export class LocalQueries {
       const week = position.week;
       const start = boundaries(start_date, week).week_start;
       const today = this.daily(s, cycle.id, selected);
+      for (const items of [today.dated, today.flexible])
+        items.sort((a, b) => a.data.title.localeCompare(b.data.title) || a.data.slot - b.data.slot || a.id.localeCompare(b.id));
       const weekly = this.totals(s, cycle, week);
       const goals = new Map(s.all("goal").filter(g => g.data.cycle_id === cycle.id).map(g => [g.id, g.data.title]));
       const returning = selected === now && this.afterMiss(s, cycle.id, now);

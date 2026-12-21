@@ -80,9 +80,11 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
   await unlock();
   await see("Build momentum");
   await see("0 of 23 committed");
+  await see("Offline");
   await capture("07A");
   await tab("Today");
   await see("0 of 3 complete");
+  await see("10 pending sync");
   await capture("08A", 320, 568);
   await page.setViewportSize({ width: 390, height: 844 });
   label("record and correct");
@@ -103,6 +105,7 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
   await click("Save correction");
   await see("2 of 3 complete");
   await capture("08A");
+  await click("Flexible weekly action");
   await activity("Practice drawing · Session 1");
   await fill("Actual quantity", "2.5");
   await click("Save activity");
@@ -153,6 +156,8 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
   await click("Continue");
   await fill("Main intention", "Finish my first task");
   await capture("09C");
+  await capture("09C", 360, 412);
+  await page.setViewportSize({ width: 390, height: 844 });
   await click("Save check-in");
   await see("Check-in saved");
   await see("Finish my first task");
@@ -178,6 +183,7 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
   await click("Save reflection");
   await see("Your day is recorded.");
   await capture("10B");
+  if (engine === "chromium") assert.equal(await page.locator("img").evaluateAll(nodes => nodes.some(i => i.src.endsWith(".gif"))), false);
   await click("Finish");
   await see("3 of 23 committed");
   await tab("Today");
@@ -197,6 +203,22 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
   await see("Note saved on device.");
   await click("Edit Daily note");
   await fill("Daily note", "Unsaved private draft");
+  await fill("Reason", "Interrupted change");
+  // Hold a worker request before encryption, then discard the vault during the write.
+  await page.evaluate(() => {
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (msg, ...args) {
+      if (msg.method === "seal") {
+        Worker.prototype.postMessage = post;
+        window.heldWrite = true;
+        return;
+      }
+      return post.call(this, msg, ...args);
+    };
+  });
+  await click("Save note");
+  await page.waitForFunction(() => window.heldWrite);
+  assert.equal(await page.getByText("Note saved on device.").count(), 0);
   await click("Lock");
   await see("Unlock Doable");
   assert.equal(await page.locator("textarea").count(), 0);
@@ -231,4 +253,25 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
   await click("Continue offline");
   await tab("Today");
   await see("2 of 3 complete");
+  label("paused sync, undo and backdate");
+  await activity("Morning walk");
+  await click("Undo completion");
+  await fill("Reason", "Recorded in error");
+  await click("Save correction");
+  await see("1 of 3 complete");
+  await tab("Home");
+  await see("2 of 23 committed");
+  await tab("Today");
+  label("historical skip");
+  await click("Monday 21 December");
+  await activity("Read 20 pages");
+  await click("Skip this activity");
+  await click("Save activity");
+  await see("Add a reason for this change.");
+  await fill("Reason", "Missed the reading session");
+  await click("Save activity");
+  await see("0 / 20 pages · skipped");
+  await tab("Home");
+  await see("2 of 23 committed");
+  await see("Sync paused");
 }

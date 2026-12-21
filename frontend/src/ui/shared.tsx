@@ -49,7 +49,7 @@ export function Heading({ children, hero }: { children: ReactNode; hero?: boolea
 }
 export function HomeIntro({ date }: { date?: string; }) {
   return <>
-    <Text accessibilityRole="header" style={[styles.heading, { fontWeight: "600", fontSize: 32, lineHeight: 36 }]}>Good morning, Miracle.</Text>
+    <Text accessibilityRole="header" style={[styles.heading, { fontWeight: "600", fontSize: 32, lineHeight: 36, maxWidth: date ? 310 : undefined }]}>Good morning, Miracle.</Text>
     {date && <Copy small>{date}</Copy>}
     <Image accessible={false} source={require("../../assets/mascots/sit.webp")} style={{ width: "100%", height: 144 }} resizeMode="contain" />
   </>;
