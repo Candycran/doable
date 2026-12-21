@@ -40,7 +40,7 @@ async function seed({ phrase, owner_id, device_id, device_secret }) {
 
 export async function daily({ engine, page, context, root, origin, phrase, owner_id, device_id, device_secret,
   unlock, tab, button, click, fill, see, intercept, label }) {
-  const dir = path.join(root, "tmp/phase04c/screens");
+  const dir = path.join(root, "tmp/phase04d/daily");
   await mkdir(dir, { recursive: true });
   const capture = async (name, width = 390, height = 844) => {
     if (engine !== "chromium") return;
@@ -56,6 +56,24 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
         return box.width < 43.9 || box.height < 43.9;
       })), false, name + " control size or viewport");
     await page.screenshot({ path: path.join(dir, name + "-" + width + "x" + height + ".png") });
+  };
+  const keyboard = async (fields, name, primary, height) => {
+    await page.setViewportSize({ width: 320, height });
+    for (const field of fields) {
+      const input = page.getByLabel(field, { exact: true });
+      await input.focus();
+      await page.waitForFunction(() => {
+        const view = document.querySelector('[data-testid="content"]').getBoundingClientRect();
+        const field = document.activeElement.getBoundingClientRect();
+        return field.top >= view.top - 1 && field.bottom <= view.bottom + 1;
+      });
+    }
+    await capture(name, 320, height);
+    const submit = button(primary);
+    await submit.scrollIntoViewIfNeeded();
+    const box = await submit.boundingBox();
+    assert.ok(box && box.y >= 0 && box.y + box.height <= height);
+    await page.setViewportSize({ width: 390, height: 844 });
   };
   label("synthetic enrolment");
   await page.clock.setFixedTime(new Date("2026-12-22T12:00:00Z"));
@@ -85,7 +103,12 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
   await tab("Today");
   await see("0 of 3 complete");
   await see("10 pending sync");
+  await page.setViewportSize({ width: 320, height: 568 });
   await capture("08A", 320, 568);
+  const brand = await page.getByText("Doable", { exact: true }).boundingBox();
+  const pending = await page.getByText("10 pending sync", { exact: true }).boundingBox();
+  const lock = await button("Lock").boundingBox();
+  assert.ok(pending.x - brand.x - brand.width >= 9 && lock.x - pending.x - pending.width >= 9);
   await page.setViewportSize({ width: 390, height: 844 });
   label("record and correct");
   await click("Complete Morning walk");
@@ -157,6 +180,9 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
   await fill("Main intention", "Finish my first task");
   await capture("09C");
   await capture("09C", 360, 412);
+  label("morning keyboard");
+  await click("Add a note");
+  await keyboard(["Main intention", "Possible obstacle (optional)", "Morning note"], "09C", "Save check-in", 360);
   await page.setViewportSize({ width: 390, height: 844 });
   await click("Save check-in");
   await see("Check-in saved");
@@ -180,6 +206,8 @@ export async function daily({ engine, page, context, root, origin, phrase, owner
   await click("Mood Great");
   await click("Energy level 3");
   await fill("Reflection", "Small steps");
+  label("evening keyboard");
+  await keyboard(["What went well?", "What got in the way?", "What will change tomorrow?", "Reflection"], "10A", "Save reflection", 320);
   await click("Save reflection");
   await see("Your day is recorded.");
   await capture("10B");

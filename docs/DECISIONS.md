@@ -392,3 +392,21 @@ will use a dedicated development branch.
   Existing intermediate ratings stay visible and unchanged until explicitly
   replaced. 10B uses static Reflective Do per OPEN-03. 08C omits the creation
   action until habit planning is implemented. The release gates from 04B remain.
+
+## Phase 04D first use and core acceptance
+
+- D04D-01 Owner approved 04C at `d8bc981`. After enrolment and snapshot
+  activation, continue through 04A–06B. Returning owners with an active
+  cycle go to Home. An unlocked owner can resume a saved draft. Expired
+  drafts remain stored and do not prevent fresh setup.
+- D04D-02 Get started opens vision entry. Skip introduction goes directly
+  to cycle details, with Back available for vision. The cycle command
+  accepts a nullable vision link and snapshots the chosen vision. Resume
+  uses committed vault records. Unsaved field values clear on lock.
+- D04D-03 The draft uses the device time zone by default and accepts an
+  explicit zone before saving. Dates and zone are fixed on draft creation.
+  Use the four 05A markers and five 05B identities. The review uses the
+  chosen static identity. No example goals, schedules or commitments.
+- D04D-04 Initial goal entry supports the one-to-five start requirement.
+  No weekly commitments are confirmed during onboarding. Management,
+  lead actions and planning stay in Phase 05 pending separate approval.

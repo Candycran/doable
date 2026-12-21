@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { localDate } from "../domain/calculations";
 import { access } from "./access";
 import { Action, Copy, Frame, Heading, HomeIntro, Tabs } from "./shared";
-import { DailyCommand, Do, EditorProps, Reading, s, Tap } from "./DailyControls";
+import { DailyCommand, Do, EditorProps, format, Reading, s, Tap } from "./DailyControls";
 import { Editor, Home, Journal, Today } from "./DailyViews";
 import { CheckIn, Saved } from "./CheckIn";
 import { Activity } from "./Activity";
@@ -59,14 +59,16 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
     return () => { if (token.current === id) token.current++; };
   }, [day, m.epoch, m.syncVersion, revision, session]);
   useEffect(() => {
-    if (!data || editor || success) return;
+    const zone = data?.cycle.data.timezone ?? reading?.outside?.timezone;
+    const now = data?.now ?? reading?.outside?.now;
+    if (!zone || !now || editor || success) return;
     const timer = setInterval(() => {
-      if (!writing.current && localDate(new Date().toISOString(), data.cycle.data.timezone) !== data.now) {
+      if (!writing.current && localDate(new Date().toISOString(), zone) !== now) {
         setSaved(undefined); select(undefined); refresh(r => r + 1);
       }
     }, 60000);
     return () => clearInterval(timer);
-  }, [data, editor, success]);
+  }, [data, reading, editor, success]);
 
   const submit = async (command: DailyCommand) => {
     if (!data || writing.current) return;
@@ -74,7 +76,7 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
     writing.current = true; setBusy(true); setError(""); setSaved(undefined); setEvent(undefined);
     let committed = false;
     try {
-      await session.saveDaily(m.epoch, command);
+      await session.saveLocal(m.epoch, command);
       committed = true;
       if (token.current !== id) return;
       const next = await session.execution(m.epoch, data.today.day);
@@ -123,8 +125,15 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
     {!reading ? error ? <Action label="Reload local data" onPress={() => refresh(r => r + 1)} /> : <Copy>Opening local data…</Copy> :
       !data ? <>
         {home ? <HomeIntro /> : <Heading>Today</Heading>}
-        <Heading>No active cycle for today</Heading>
-        <Copy>Activities and check-ins will appear here when a cycle covers today.</Copy>
+        {reading.outside ? <>
+          <Heading>{reading.outside.title}</Heading>
+          <Copy>{reading.outside.now < reading.outside.start_date ? "Starts " + format(reading.outside.start_date, { dateStyle: "long" })
+            : "Ended " + format(reading.outside.end_date, { dateStyle: "long" })}</Copy>
+        </> : <>
+          <Heading>No active cycle for today</Heading>
+          <Copy>Activities and check-ins will appear here when a cycle covers today.</Copy>
+          {m.data && m.bound && <Action label={reading.draft ? "Resume cycle setup" : "Set up my cycle"} onPress={() => go("/setup/cycle")} />}
+        </>}
         <Action label="Sync and storage" icon="sync" secondary onPress={() => go("/settings/sync")} />
       </> : home ? <Home day={data} edit={edit} openToday={openToday} /> :
         <Today day={data} event={event} edit={edit} select={date => {

@@ -1,0 +1,67 @@
+{
+  "base": "d8bc981",
+  "scope": "Isolated desktop Expo export. Synthetic auth and empty bootstrap for setup. Loaded app offline and page reload.",
+  "passed": {
+    "chromium": {
+      "setup": true,
+      "daily": true,
+      "access": true
+    },
+    "firefox": {
+      "setup": true,
+      "daily": true,
+      "access": true
+    },
+    "webkit": {
+      "setup": true,
+      "daily": true,
+      "access": true
+    }
+  },
+  "priorFailures": [
+    "WebKit access timeout on reauthentication route",
+    "WebKit access immediate bounds assertion after unlock viewport resize"
+  ],
+  "unitPassed": 129,
+  "foundationPassed": 12,
+  "referenceIds": [
+    "04A",
+    "04B",
+    "05A",
+    "05B",
+    "06A",
+    "06B"
+  ],
+  "chromiumScreenshotsSha256": {
+    "04A-320x568.png": "32afe7e89312f95bea9b4be219dfda1b9accb89d3be7f4364526b32c22199488",
+    "04A-360x800.png": "1dbaa725ee0e06285404a6fcf8535ba5ab26377d4177ceb859b6c9c77207ea94",
+    "04A-390x844.png": "57672029a072a7541f7abeb937a3f5f3c90cf8d072350ed50a770908499028b9",
+    "04A-430x932.png": "f2e75d34fd70e28de3af2bcb2dc46fb26443ae3c7562fdbb45d69e6d592d1b82",
+    "04B-320x568.png": "9e13b5eab4c87288c3d8272f6d4aafbf7c96206489d471870ae8414c7b7bfab4",
+    "04B-360x800.png": "4e3f5f670387992d31c372faac3427dfba7bab68cccf06a152268f58af480acc",
+    "04B-390x844.png": "0e71fde3b553b76006376016d95f57fad66c114a68aca0ac1ec5482fe697f962",
+    "04B-430x932.png": "e35b2927e3893a8409fa322316a89b9304a58d3df05aea9553da21c8b36b6ed4",
+    "05A-320x568.png": "c77b44d78986474d6efee5fbddf647facbe3cced0dfc5e23d647550b364e8850",
+    "05A-360x800.png": "09804b33cf624d0fa07940e2e7a9c82ae46f442a72170302534513649d781a40",
+    "05A-390x844.png": "68ec18608b8e68d5a1577bbb9e263ac7609e97e7ee4cdde23c1878f051f758ec",
+    "05A-430x932.png": "dc0f63ff5f7f61fb9ce993e1d7621eff1b36c8538d8dde03a45b32ee204c9469",
+    "05B-320x568.png": "06c8c7c74f73b80018fcbe58498fe4947da85ee73a670747c2bed39c24d1d58c",
+    "05B-360x800.png": "e7f05894ed4357b0e8ae89e5884021b481bb8ee453408dcf79e08ef1905e6f0f",
+    "05B-390x844.png": "22aefc5466eef878400032bdfb713028e87ccc333c7733689df381f06efcd6ad",
+    "05B-430x932.png": "3fe8820c6a5a37b080576524e962be70b851c3337cc61cb4ad2be6d2ca2ea850",
+    "06A-320x568.png": "5347203c358735ca6384d27e3ffd81e56a88d2a5d45c2af0f8b9bdc607078b3a",
+    "06A-360x800.png": "cc165ec577f6a39f29131f465ebf3fb757b31c93811c3bfbcf86e9c522acdc78",
+    "06A-390x844.png": "6eed1293d7bece89648cc438ec72a418b20a9698fc9f0881b3363ee702884a3c",
+    "06A-430x932.png": "f0c33b7095687593d72fde7c8861cbf97887d8cbdff5b8521c12966ca61ff81c",
+    "06A-entry-390x844.png": "6c3d183986dc491f046f158ac5f49b9377551dcd4875e887d5ef29cfe63b0e7d",
+    "06B-320x568.png": "fe65ff4f26baff35a710fbe05d82860adf1fdcc76c2422d243dc71f5d12499ca",
+    "06B-360x800.png": "e9273bdc8eff590707e850fccab5aab3cfcc551fa8c7cdf7d07c4de642e81449",
+    "06B-390x844.png": "ecdf4af78b19845c0b97b86229f4314f42a0727768ea6a935b9483b8512428c3",
+    "06B-430x932.png": "309733f0f230031285b36158d9f2ec61c97a630587a33428dbee36602efa0a89",
+    "07A-390x844.png": "639463e523280191c9018a20f491f945a9613a79f258a3b7b7056ca1dfb7b5b9",
+    "08A-320x568.png": "a27fdd2d996236a4688260d7ff736dbb2ae5a7c93addfe4787719dbe189ace0c",
+    "08C-390x844.png": "a620275eedc9af853d7bdbf8d27ee04457bf03731835ceb767a58ca6ba94f90e",
+    "09C-320x360.png": "717a224598101bdec7356a44df8f8c2706b0dee14cc2dc7b1b1508422402ea3f",
+    "10A-320x320.png": "6fc60a57a32070f280e23091cb4f79b04ce06bc7250efa640db248c55b1a8318"
+  }
+}

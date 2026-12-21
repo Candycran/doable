@@ -52,6 +52,15 @@ export class LocalQueries {
       return { cycle, today: this.daily(s, cycleId, day), score: this.totals(s, cycle) };
     }, true);
   }
+  async setup(includeVision: boolean) {
+    return this.snapshot(s => {
+      const cycles = s.all("cycle");
+      const drafts = cycles.filter(c => c.data.status === "draft" && c.data.end_date >= localDate(this.clock(), c.data.timezone));
+      const goals = s.all("goal").filter(g => g.data.active && drafts.some(c => c.id === g.data.cycle_id));
+      const visions = includeVision ? s.all("vision").filter(v => !v.data.archived_at) : [];
+      return { active: cycles.some(c => c.data.status === "active"), drafts, goals, visions };
+    }, !includeVision);
+  }
   /** One authenticated read for the active cycle and its daily execution context. */
   async execution(day?: string) {
     return this.snapshot((s, rows) => {
@@ -59,12 +68,12 @@ export class LocalQueries {
         .filter(p => !["acknowledged", "resolved_superseded"].includes(p.state));
       const sync = { count: pending.length, attention: pending.some(p => ["conflict", "rejected", "blocked_dependency", "awaiting_declaration"].includes(p.state)) };
       const cycle = s.all("cycle").find(c => c.data.status === "active");
-      if (!cycle) return { sync, data: null };
+      if (!cycle) return { sync, data: null, draft: s.all("cycle").some(c => c.data.status === "draft" && c.data.end_date >= localDate(this.clock(), c.data.timezone)) };
       const { start_date, end_date, timezone } = cycle.data;
       const now = localDate(this.clock(), timezone);
       const selected = day && day >= start_date && day <= end_date ? day : now;
       const position = elapsed(start_date, selected);
-      if (!position.week || !position.day) return { sync, data: null };
+      if (!position.week || !position.day) return { sync, data: null, outside: { title: cycle.data.title, start_date, end_date, now, timezone } };
       const week = position.week;
       const start = boundaries(start_date, week).week_start;
       const today = this.daily(s, cycle.id, selected);

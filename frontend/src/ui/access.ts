@@ -286,7 +286,17 @@ class Access {
     this.dailyVault(epoch);
     return result;
   }
-  async saveDaily(epoch: number, command: Extract<Command, { type: "activity.record" | "activity.correct" | "journal.save"; }>) {
+  async setupState(epoch: number, includeVision: boolean) {
+    const vault = this.dailyVault(epoch);
+    if (!this.model.bound || !this.model.data) throw new VaultError("LOCKED");
+    const state = await new LocalQueries(vault).setup(includeVision);
+    this.dailyVault(epoch);
+    return state;
+  }
+  async saveLocal(epoch: number, command: Extract<Command, {
+    type: "activity.record" | "activity.correct" | "journal.save" |
+    "vision.create" | "vision.edit" | "cycle.create" | "cycle.edit" | "goal.create" | "cycle.start";
+  }>) {
     const result = await new LocalDomain(this.dailyVault(epoch)).execute(command);
     this.dailyVault(epoch);
     this.update({ summary: undefined });

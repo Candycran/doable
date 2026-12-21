@@ -7,7 +7,7 @@ export const palette = {
   canvas: "#F7F7F2", surface: "#EEF1EB", ink: "#152033", slate: "#1E293B", black: "#111111",
   red: "#E24A33", green: "#4CAF50", deep: "#2E7D32", yellow: "#FFF975", error: "#C53B28",
   line: "#CDD4C9", muted: "#475569", control: "#64748B"
-};
+} as const;
 const c = palette;
 const compactHeight = 735;
 export const layout = {
@@ -165,7 +165,7 @@ export function Frame({ children, status, signin, footer, navigation, lock, busy
   busy?: boolean; error?: string; notice?: string;
 }) {
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
   const [viewport, resize] = useState(height);
   useEffect(() => {
     const visual = window.visualViewport;
@@ -192,7 +192,7 @@ export function Frame({ children, status, signin, footer, navigation, lock, busy
     paddingLeft: insets.left, paddingRight: insets.right
   }]}>
     <View style={{
-      flexDirection: "row", alignItems: "center", justifyContent: signin ? "center" : "space-between", paddingHorizontal: 20,
+      flexDirection: "row", alignItems: "center", justifyContent: signin ? "center" : "space-between", paddingHorizontal: status && width < 360 ? 14 : 20, gap: status ? 10 : 0,
       paddingTop: signin && !compact ? 40 : 6, paddingBottom: 9
     }}>
       <Text style={[styles.brand, signin && { fontSize: compact ? 42 : 52, lineHeight: compact ? 48 : 58 }]}>Doable</Text>

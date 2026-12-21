@@ -35,7 +35,7 @@ let session = false, denied = true, revoked = false, auth = 0, pulls = 0, hold;
 const errors = [], leaks = [];
 page.on("pageerror", () => errors.push("browser error"));
 function check(value) {
-  if ([token, phrase, device_secret, "isolated-credential", "Synthetic note only", "Unsaved private draft", "Finish my first task"].some(v => value.includes(v))) leaks.push("exposure");
+  if ([token, phrase, device_secret, "isolated-credential", "Synthetic note only", "Unsaved private draft", "Finish my first task", "Make time to publish my work", "My studio season"].some(v => value.includes(v))) leaks.push("exposure");
 }
 page.on("console", message => check(message.text()));
 const intercept = async route => {
@@ -130,6 +130,8 @@ const selectKit = async (label, buffer) => {
   await (await chooser).setFiles({ name: "kit.json", mimeType: "application/json", buffer });
 };
 async function secureAccess() {
+  const setup = process.argv.includes("--setup");
+  if (setup) await page.clock.setFixedTime(new Date("2026-12-07T12:00:00Z"));
   test = "public entry and owner denial";
   await page.goto(origin + "/today");
   await see("Turning your plans into habits.");
@@ -197,6 +199,20 @@ async function secureAccess() {
   await see("Initial snapshot activated");
   await widths("03B");
   await click("Continue in browser");
+  test = "first use";
+  await see("Meet Do");
+  if (setup) {
+    const { firstUse } = await import("./setup.mjs");
+    await firstUse({ engine, root, page, context, button, click, see, fill, tab, unlock,
+      expire: () => { session = false; }, label: value => { test = value; } });
+    check(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])));
+    assert.equal(leaks.length, 0);
+    assert.deepEqual(errors, []);
+    console.log(engine + " first use passed");
+    return;
+  }
+  await click("Get started");
+  await click("Finish later");
   await see("Good morning, Miracle.");
   await widths("shell");
 
@@ -224,12 +240,15 @@ async function secureAccess() {
   await click("Continue offline");
   await see("No active cycle for today");
   await click("Review paused sync");
+  test = "revoked device reauthentication";
   revoked = true;
   await click("Synthetic owner");
   await page.getByText(/may have been revoked/).waitFor();
+  test = "authorised sign-in retry";
   revoked = false;
   await click("Retry sign-in");
   await click("Synthetic owner");
+  test = "return to sync after reauthentication";
   await click("View sync status");
   test = "lock fences delayed sync";
   let release;
@@ -254,8 +273,15 @@ async function secureAccess() {
   await click("Hide local passphrase");
   assert.equal(await page.locator("input").evaluate(el => el.type), "password");
   await shot("landscape", 844, 390);
+  test = "unlock keyboard layout";
   await page.setViewportSize({ width: 360, height: 412 });
   await page.getByLabel("Local passphrase", { exact: true }).focus();
+  // Non-Chromium runs skip shot(), including its wait for the resized layout.
+  await page.waitForFunction(() => {
+    const input = document.querySelector("input").getBoundingClientRect();
+    const view = document.querySelector('[data-testid="content"]').getBoundingClientRect();
+    return innerHeight === 412 && input.top >= view.top && input.bottom <= view.bottom && view.bottom <= innerHeight;
+  }, undefined, { timeout: 3000 });
   await shot("02B-keyboard", 360, 412);
   assert.equal(await page.locator("input").evaluate(el => document.activeElement === el), true);
   for (const control of [page.locator("input"), button("Unlock")]) {
@@ -326,7 +352,7 @@ try {
     console.log(engine + " daily execution passed");
   } else await secureAccess();
 } catch (e) {
-  console.error(engine, test, e.name, e.stack?.match(/(?:daily|run)\.mjs:\d+/)?.[0], errors);
+  console.error(engine, test, e.name, e.stack?.match(/(?:daily|run|setup)\.mjs:\d+/)?.[0], errors);
   console.error("Route", new URL(page.url()).pathname);
   process.exitCode = 1;
 } finally {

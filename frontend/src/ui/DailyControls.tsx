@@ -7,7 +7,7 @@ import type { access } from "./access";
 export type Reading = Awaited<ReturnType<LocalQueries["execution"]>>;
 export type Day = NonNullable<Reading["data"]>;
 export type Item = Day["today"]["dated"][number];
-export type DailyCommand = Parameters<ReturnType<typeof access>["saveDaily"]>[1];
+export type DailyCommand = Extract<Parameters<ReturnType<typeof access>["saveLocal"]>[1], { type: "activity.record" | "activity.correct" | "journal.save"; }>;
 export type EditorProps = {
   day: Day; busy: boolean; error: string; close: () => void; save: (command: DailyCommand) => void;
 };
@@ -32,17 +32,17 @@ export function Tap({ label, selected, disabled, press, children, wide }: {
     style={({ pressed }) => [{ minWidth: 44, minHeight: 44, justifyContent: "center", flex: wide ? 1 : undefined },
     pressed && { backgroundColor: c.surface }, focused && s.focus]}>{children}</Pressable>;
 }
-export function Field({ label, value, change, numeric, disabled, hint, short }: {
-  label: string; value: string; change: (text: string) => void; numeric?: boolean; disabled?: boolean; hint?: string; short?: boolean;
+export function Field({ label, value, change, numeric, disabled, hint, short, single }: {
+  label: string; value: string; change: (text: string) => void; numeric?: boolean; disabled?: boolean; hint?: string; short?: boolean; single?: boolean;
 }) {
   const [focus, set] = useState(false);
   return <View style={{ gap: 6 }}>
     <Text style={[s.label, { fontSize: 13 }]}>{label}</Text>
     <TextInput accessibilityLabel={label} editable={!disabled} value={value} onChangeText={change}
-      placeholder={hint} placeholderTextColor={c.muted} multiline={!numeric} inputMode={numeric ? "decimal" : "text"}
+      placeholder={hint} placeholderTextColor={c.muted} multiline={!numeric && !single} inputMode={numeric ? "decimal" : "text"}
       autoComplete="off" autoCorrect={false} spellCheck={false} autoCapitalize="none"
       onFocus={() => { set(true); revealField(document.activeElement as HTMLElement); }} onBlur={() => set(false)}
-      style={[s.field, !numeric && { minHeight: short ? 64 : 80, textAlignVertical: "top" }, focus && s.focus]} />
+      style={[s.field, !numeric && !single && { minHeight: short ? 64 : 80, textAlignVertical: "top" }, focus && s.focus]} />
   </View>;
 }
 export function Info({ label, value }: { label: string; value: string; }) {
@@ -54,6 +54,10 @@ export function Meter({ percent }: { percent: number | null; }) {
   </View>;
 }
 const poses = {
+  wave: require("../../assets/mascots/wave.webp"),
+  explorer: require("../../assets/mascots/explorer.webp"), builder: require("../../assets/mascots/builder.webp"),
+  athlete: require("../../assets/mascots/athlete.webp"), zen: require("../../assets/mascots/zen.webp"),
+  scholar: require("../../assets/mascots/scholar.webp"),
   sit: require("../../assets/mascots/sit.webp"), encourage: require("../../assets/mascots/encourage.webp"),
   reflect: require("../../assets/mascots/reflect.webp"), calm: require("../../assets/mascots/calm.webp"),
   planner: require("../../assets/mascots/planner.webp"), celebrate: require("../../assets/mascots/celebrate.webp")

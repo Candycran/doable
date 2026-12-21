@@ -2,6 +2,7 @@ import { Href, router, usePathname } from "expo-router";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Image, useWindowDimensions, View } from "react-native";
 import { access } from "./access";
+import { Setup } from "./Setup";
 import { Daily } from "./Daily";
 import { Google } from "./Google";
 import { Action, Card, Copy, Frame, Heading, layout, MenuItem, PendingCount, Row, Secret, Tabs, tabs } from "./shared";
@@ -111,7 +112,9 @@ function Status({ readiness }: { readiness: boolean; }) {
     {m.reason ? <Action label="Review paused sync" onPress={() => go("/reauthenticate")} /> :
       <Action label={m.bound ? "Sync now" : "Enrol and download"} disabled={!m.online || m.busy} onPress={() => void session.sync()} />}
     {!m.online && <Copy small>Reconnect to sync. Local access remains available.</Copy>}
-    {readiness && <Action secondary label="Continue in browser" disabled={m.busy} onPress={() => { session.enter(); go("/home"); }} />}
+    {readiness && <Action secondary label="Continue in browser" disabled={m.busy} onPress={() => {
+      session.enter(); go(m.stage === "ready" && m.data && m.bound ? "/setup/cycle" : "/home");
+    }} />}
   </>;
 }
 
@@ -142,6 +145,7 @@ function Private({ path }: { path: string; }) {
   const tab = tabs.find(t => path === "/" + t.toLowerCase()) ?? (path.startsWith("/settings") || path === "/reauthenticate" ? "More" : "Home");
   const reauth = path === "/reauthenticate";
   const readiness = m.stage === "ready" || path === "/setup/readiness";
+  if (!readiness && path === "/setup/cycle" && m.bound && m.data) return <Setup home={() => go("/home")} />;
   if (!readiness && (tab === "Home" || tab === "Today")) return <Daily home={tab === "Home"} go={go} />;
   if (!readiness && path === "/settings/passphrase") return <Form mode="change" />;
   return <Frame {...m} lock={session.lock} navigation={!readiness &&
