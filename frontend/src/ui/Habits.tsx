@@ -1,18 +1,22 @@
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { Text, View } from "react-native";
 import { completion } from "../domain/calculations";
 import { Entity, ScheduleInput, TargetType } from "../domain/entities";
 import { access } from "./access";
 import { Action, Copy, Frame, Heading } from "./shared";
-import { Field, format, Info, s } from "./DailyControls";
+import { Field, format, Info, s, Tap } from "./DailyControls";
 import { Choices, id, ListRow, Plan, Props, Route } from "./PlanControls";
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-function describe(schedule: ScheduleInput) {
-  const frequency = schedule.kind === "daily" ? "Daily" : schedule.kind === "quota" ? schedule.quota + " per week" :
+function frequencyText(schedule: ScheduleInput) {
+  return schedule.kind === "daily" ? "Daily" : schedule.kind === "quota" ? schedule.quota + " per week" :
     schedule.weekdays!.map(n => days[n - 1]).join(" / ");
-  const target = schedule.target_type === "binary" ? "Complete once" : schedule.target + " " + (schedule.unit || schedule.target_type);
-  return (schedule.enabled === false ? "Paused · " : "") + frequency + " · " + target;
+}
+function targetText(schedule: ScheduleInput) {
+  return schedule.target_type === "binary" ? "Complete once" : schedule.target + " " + (schedule.unit || schedule.target_type);
+}
+function describe(schedule: ScheduleInput) {
+  return (schedule.enabled === false ? "Paused · " : "") + frequencyText(schedule) + " · " + targetText(schedule);
 }
 function future(plan: Plan, last = 0) {
   const locked = Math.max(last, ...plan.timeline.filter(w => w.confirmed).map(w => w.number));
@@ -54,6 +58,14 @@ function HabitForm({ plan, route, open, save, busy, error, habit, latest }: Prop
     target_type: prior?.target_type ?? "binary", enabled: prior?.enabled ?? true,
     start_date: prior?.start_date ?? null, end_date: prior?.end_date ?? null
   }));
+  const [expanded, expand] = useState("");
+  const option = (label: string, summary: string, children: ReactNode) => <View style={{ gap: 6 }}>
+    <Text style={[s.label, { fontSize: 13 }]}>{label}</Text>
+    <Tap disabled={busy} label={label} selected={expanded === label} press={() => expand(expanded === label ? "" : label)}>
+      <Text style={s.field}>{summary}</Text>
+    </Tap>
+    {expanded === label && children}
+  </View>;
   const update = (patch: Partial<ScheduleInput>) => set(p => ({ ...p, ...patch }));
   const detail: Route = { page: "habit", habit: habit?.id };
   const list: Route = { page: "habits" };
@@ -81,30 +93,36 @@ function HabitForm({ plan, route, open, save, busy, error, habit, latest }: Prop
   </>}>
     <Heading>{archive ? "Archive habit" : !habit ? "Add habit" : fields ? "Edit habit" : "Edit future schedule"}</Heading>
     {fields && <Field single label="Name" value={title} change={name} disabled={busy} />}
-    {!habit && (goals.length ? <Choices label="Linked goal" options={goals.map(g => [g.id, g.data.title])} value={goal} change={link} /> :
+    {!habit && (goals.length ? option("Linked goal", goals.find(g => g.id === goal)?.data.title ?? "Choose goal", <Choices label="Linked goal" options={goals.map(g => [g.id, g.data.title])} value={goal} change={v => { link(v); expand(""); }} />) :
       <Copy>Add an active goal first.</Copy>)}
     {archive ? <>
       <Copy>{h?.title} will be read-only. Prior logs and confirmed commitments will remain.</Copy>
       <Field label="Reason" value={reason} change={explain} disabled={busy} />
     </> : route.page !== "rename" && (choices.length ? <>
-      <TargetFields type={schedule.target_type} value={schedule.target} unit={schedule.unit ?? ""}
-        change={(target_type, target, unit) => update({ target_type, target, unit })} />
-      <Choices label="Schedule" options={[["daily", "Daily"], ["weekdays", "Weekdays"], ["quota", "Weekly quota"]]} value={schedule.kind}
-        change={kind => update({ kind: kind as ScheduleInput["kind"], weekdays: [] })} />
-      {schedule.kind === "weekdays" && <Choices label="Days" options={days.map((day, i) => [String(i + 1), day])}
-        value={schedule.weekdays!.map(String)} change={key => {
-          const selected = schedule.weekdays!, n = Number(key);
-          update({ weekdays: selected.includes(n) ? selected.filter(v => v !== n) : [...selected, n].sort((a, b) => a - b) });
+      {option("Type and target", schedule.target_type === "binary" ? "Complete once" :
+        schedule.target_type[0]!.toUpperCase() + schedule.target_type.slice(1) + " · " + targetText(schedule),
+        <TargetFields type={schedule.target_type} value={schedule.target} unit={schedule.unit ?? ""}
+          change={(target_type, target, unit) => update({ target_type, target, unit })} />)}
+      {option("Schedule", frequencyText(schedule) || "Choose days", <>
+        <Choices label="Schedule" options={[["daily", "Daily"], ["weekdays", "Weekdays"], ["quota", "Weekly quota"]]} value={schedule.kind}
+          change={kind => update({ kind: kind as ScheduleInput["kind"], weekdays: [] })} />
+        {schedule.kind === "weekdays" && <Choices label="Days" options={days.map((day, i) => [String(i + 1), day])}
+          value={schedule.weekdays!.map(String)} change={key => {
+            const selected = schedule.weekdays!, n = Number(key);
+            update({ weekdays: selected.includes(n) ? selected.filter(v => v !== n) : [...selected, n].sort((a, b) => a - b) });
+          }} />}
+        {schedule.kind === "quota" && <Field numeric label="Sessions per week" value={String(schedule.quota || "")} change={v => {
+          if (/^\d{0,2}$/.test(v)) update({ quota: Number(v) });
         }} />}
-      {schedule.kind === "quota" && <Field numeric label="Sessions per week" value={String(schedule.quota || "")} change={v => {
-        if (/^\d{0,2}$/.test(v)) update({ quota: Number(v) });
-      }} />}
-      <Choices label="Effective start" value={String(schedule.effective_week)}
-        options={choices.map(w => [String(w.number), "W" + w.number + " · " + format(w.week_start, { day: "numeric", month: "short" })])}
-        change={v => update({ effective_week: Number(v) })} />
-      {prior && !prior.enabled && <Copy small>This version stays paused. Use Resume habit to restart.</Copy>}
-      <Field single label="Start date (optional)" hint="YYYY-MM-DD" value={schedule.start_date ?? ""} change={v => update({ start_date: v || null })} />
-      <Field single label="End date (optional)" hint="YYYY-MM-DD" value={schedule.end_date ?? ""} change={v => update({ end_date: v || null })} />
+      </>)}
+      {option("Effective start", format(choices.find(w => w.number === schedule.effective_week)!.week_start, { dateStyle: "long" }), <>
+        <Choices label="Effective start" value={String(schedule.effective_week)}
+          options={choices.map(w => [String(w.number), "W" + w.number + " · " + format(w.week_start, { day: "numeric", month: "short" })])}
+          change={v => update({ effective_week: Number(v) })} />
+        {prior && !prior.enabled && <Copy small>This version stays paused. Use Resume habit to restart.</Copy>}
+        <Field single label="Start date (optional)" hint="YYYY-MM-DD" value={schedule.start_date ?? ""} change={v => update({ start_date: v || null })} />
+        <Field single label="End date (optional)" hint="YYYY-MM-DD" value={schedule.end_date ?? ""} change={v => update({ end_date: v || null })} />
+      </>)}
     </> : <Copy>No eligible future week remains. Confirmed weeks cannot be rescheduled.</Copy>)}
     {fields && <Field label="Note" hint="Optional" value={note} change={annotate} disabled={busy} />}
   </Frame>;

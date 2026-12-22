@@ -34,7 +34,7 @@ export function Planning({ initial, draft, go }: { initial: Page; draft?: string
   const serial = useRef(0);
   const writing = useRef(false);
   const library = ["habits", "habit", "newHabit", "schedule", "rename", "archiveHabit"].includes(route.page);
-  const forms = ["newHabit", "schedule", "rename", "archiveHabit", "newGoal", "editGoal", "archiveGoal", "outcome", "cycle"].includes(route.page);
+  const forms = ["newHabit", "schedule", "rename", "archiveHabit", "newGoal", "editGoal", "archiveGoal", "outcome", "cycle", "vision"].includes(route.page);
   const open = (next: Route) => {
     if (writing.current) return;
     warn(""); notify("");
@@ -86,7 +86,7 @@ export function Planning({ initial, draft, go }: { initial: Page; draft?: string
   const props = { plan, route, open, busy, error, save };
   const status = m.reason ? "Sync paused" : m.busy ? "Syncing" : plan.sync.attention ? "Review sync" :
     plan.sync.count ? plan.sync.count + " pending sync" : m.online ? "Saved on device" : "Offline";
-  const body = ["plan", "weekly", "week", "cycle"].includes(route.page) ? <Weeks {...props} /> : library ? <Habits {...props} /> : <Goals {...props} />;
+  const body = ["plan", "weekly", "week", "cycle", "vision"].includes(route.page) ? <Weeks {...props} /> : library ? <Habits {...props} /> : <Goals {...props} />;
   if (forms) return body;
   const footer = route.page === "goals" && plan.goals.filter(g => g.data.active).length < 5 ?
     <Action label="Add goal" onPress={() => open({ page: "newGoal" })} /> :

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { add, score } from "../domain/calculations";
-import { OneOff } from "../domain/entities";
+import { Entity, OneOff } from "../domain/entities";
 import { validate } from "../domain/validation";
 import { access } from "./access";
-import { Action, Copy, Heading, palette as c } from "./shared";
+import { Action, Copy, Frame, Heading, palette as c } from "./shared";
 import { Do, Field, format, Info, Meter, percent, s } from "./DailyControls";
 import { Choices, id, ListRow, Plan, Props } from "./PlanControls";
 import { CycleDetails } from "./CycleDetails";
@@ -153,11 +153,46 @@ function Weekly({ plan, route, open, save, busy }: Props) {
   </>;
 }
 
+function Vision({ plan, open, save, error, busy }: Props) {
+  const [vision, load] = useState<Entity<"vision"> | null>();
+  const [values, set] = useState({ vision: "", annual_direction: "", reason: "" });
+  const linked = plan.cycle.data.vision_id;
+  useEffect(() => {
+    if (!linked) return;
+    const session = access();
+    let live = true;
+    void session.linkedVision(session.snapshot().epoch, linked).then(row => {
+      if (!live) return;
+      if (row) {
+        const { vision, annual_direction, reason } = row.data;
+        set({ vision, annual_direction, reason });
+      }
+      load(row);
+    }).catch(() => { if (live) load(null); });
+    return () => { live = false; };
+  }, [linked]);
+  return <Frame lock={access().lock} busy={busy} error={error} footer={<>
+    {vision && <Action label="Save vision" disabled={busy || !values.vision.trim()} onPress={() => save({
+      type: "vision.edit", command_id: id(), entity_id: vision.id, expected_revision: vision.local_revision, payload: values
+    }, { page: "plan" })} />}
+    <Action link label="Back to plan" disabled={busy} onPress={() => open({ page: "plan" })} />
+  </>}>
+    <Heading>Vision</Heading>
+    {vision ? <>
+      <Field label="Longer-term vision" value={values.vision} change={vision => set({ ...values, vision })} disabled={busy} />
+      <Field label="Annual direction" value={values.annual_direction} change={annual_direction => set({ ...values, annual_direction })} disabled={busy} />
+      <Field label="Why this matters" value={values.reason} change={reason => set({ ...values, reason })} disabled={busy} />
+      <Copy small>The vision saved when you created this cycle stays unchanged.</Copy>
+    </> : <Copy>{vision === null ? "Linked vision unavailable." : "Opening local vision…"}</Copy>}
+  </Frame>;
+}
+
 export function Weeks(props: Props) {
   const { plan, route, open, save, busy, error } = props;
   const { cycle, elapsed, timeline, now } = plan;
   const c = cycle.data;
   const day = elapsed.day ?? elapsed.elapsed_days;
+  if (route.page === "vision") return <Vision {...props} />;
   if (route.week) return <Weekly key={plan.week?.local_revision ?? 0} {...props} />;
   if (route.page === "cycle") return <CycleDetails draft={cycle} busy={busy} error={error} back={() => open({ page: "plan" })}
     submit={({ title, mission, identity, color }) => save({
@@ -180,6 +215,7 @@ export function Weeks(props: Props) {
       press={() => open({ page: "week", week: w.number })} />)}</View>
     <Action label="View goals" onPress={() => open({ page: "goals" })} />
     <Action secondary label="Habit library" onPress={() => open({ page: "habits" })} />
+    {c.vision_id && <Action link label="Edit vision" onPress={() => open({ page: "vision" })} />}
     <Action link label="Edit cycle" onPress={() => open({ page: "cycle" })} />
   </>;
 }

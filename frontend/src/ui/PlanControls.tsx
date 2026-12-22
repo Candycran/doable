@@ -6,7 +6,7 @@ import { Tap, s } from "./DailyControls";
 
 export type Plan = NonNullable<Awaited<ReturnType<LocalQueries["planning"]>>>;
 export type Page = "plan" | "week" | "weekly" | "habits" | "habit" | "newHabit" | "schedule" | "rename" | "archiveHabit" |
-  "goals" | "goal" | "newGoal" | "editGoal" | "archiveGoal" | "outcome" | "cycle";
+  "goals" | "goal" | "newGoal" | "editGoal" | "archiveGoal" | "outcome" | "cycle" | "vision";
 export type Route = { page: Page; habit?: string; goal?: string; week?: number; outcome?: string; };
 export type Save = Parameters<ReturnType<typeof access>["saveLocal"]>[1];
 export type Props = {

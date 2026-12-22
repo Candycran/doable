@@ -410,3 +410,14 @@ will use a dedicated development branch.
 - D04D-04 Initial goal entry supports the one-to-five start requirement.
   No weekly commitments are confirmed during onboarding. Management,
   lead actions and planning stay in Phase 05 pending separate approval.
+
+## Phase 05A planning
+
+- D05A-01 Link Week 1 lead actions during draft setup. Active-cycle
+  schedule changes are prospective. Archived habits remain read-only.
+- D05A-02 Confirm the reviewed proposal under the local writer guard.
+  One-off additions remain visibly unsaved until confirmation. Subsequent
+  revisions require a reason and can only add future commitments.
+- D05A-03 Measured activity check controls open recording. Keep daily detail
+  on row titles and show a receipt only after durable local success.
+  Goal outcomes and check-ins remain separate from execution.

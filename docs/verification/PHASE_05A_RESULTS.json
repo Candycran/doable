@@ -1,0 +1,157 @@
+{
+  "phase": "05A",
+  "base": "a81bf480d4818118d7854ac0c0ea38d57fc51f93",
+  "checkpoints": [
+    "9a67418",
+    "74b8309"
+  ],
+  "environment": "Desktop Playwright, isolated synthetic sign-in and bootstrap, real IndexedDB, Web Crypto and local commands",
+  "ui": [
+    "chromium planning passed",
+    "firefox planning passed",
+    "webkit planning passed",
+    "chromium daily execution passed",
+    "firefox daily execution passed",
+    "webkit daily execution passed",
+    "chromium secure access and shell passed"
+  ],
+  "domain": {
+    "reviewedProposal": [
+      {
+        "name": "chromium",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "name": "firefox",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "name": "webkit",
+        "passed": 1,
+        "failed": 0
+      }
+    ],
+    "D02-D05 and D02-D06": [
+      {
+        "name": "chromium",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "name": "firefox",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "name": "webkit",
+        "passed": 2,
+        "failed": 0
+      }
+    ]
+  },
+  "journey": {
+    "creation": "Empty account, UI input only",
+    "weeklyOriginal": 4,
+    "futureAdditions": 1,
+    "durationMinutes": [
+      30,
+      35
+    ],
+    "completed": 1,
+    "weeklyPercent": 20,
+    "targetPercent": 85,
+    "quotaFailuresRetried": [
+      "habit",
+      "confirmation",
+      "activity"
+    ],
+    "reconnect": "Expired authentication paused sync",
+    "restart": "Page reload, locked, then unlocked with local progress intact"
+  },
+  "checks": {
+    "unitPassed": 129,
+    "foundationPassed": 12,
+    "protectedViews": 54,
+    "typecheck": "pass",
+    "typescriptFormat": "pass",
+    "webExport": "pass",
+    "pythonAudit": "pass",
+    "npmAudit": {
+      "exitCode": 1,
+      "high": 11,
+      "critical": 0,
+      "advisory": "GHSA-rwwr-mcmf-whxp",
+      "status": "Open, unchanged Expo dependency tree, no force fix"
+    }
+  },
+  "outstanding": [
+    "Live authentication and successful server replay in this UI journey",
+    "WebKit timing",
+    "Physical accessibility and keyboards",
+    "Large queues, memory and storage pressure",
+    "Installed PWA cold launch offline",
+    "Production security and npm advisory triage"
+  ],
+  "captures": {
+    "engine": "chromium",
+    "viewports": [
+      "320x568",
+      "360x800",
+      "390x844",
+      "430x932"
+    ],
+    "folder": "phase05a",
+    "sha256": {
+      "11A-320x568.png": "4ccadbebdec81f44c1ba3eb5efa8de5839e7b5c87a410fed62d7e89485e80a61",
+      "11A-360x800.png": "1c7b9375c51b3beccdc40a741d25cfeb02d17c96cd96d4230a016c06a96051c6",
+      "11A-390x844.png": "28fc6960d5a70a7294b8423dface28ed4c0ad736704ab0010fab7290e207e51a",
+      "11A-430x932.png": "1dc9f7be1f35cb8e3b99429ab6c56ceedc017c09cdaf8eca802bb38fae83c1c1",
+      "11B-320x568.png": "987c5dd5897be1437619abfd64116fcc65a36f1bb02b69ac8ae2b471b8d8f0fc",
+      "11B-360x800.png": "3969220598c2d93a9dc42f33cdeca766c00899536bd590b32105562b18f89556",
+      "11B-390x844.png": "22eb3a0d2358239c3044c80b53e7f1be17fdc96ddf248f959e2fb7dad8894ebc",
+      "11B-430x932.png": "ada29ed860e63625f4b4d4fb0fe37b1aa6d73ebacfe777f7146046426f5e965d",
+      "12A-320x568.png": "71efac7b1d2fdb36f7c66499b75ca83fd0597fb38d69bee687b247c49cf1120b",
+      "12A-360x800.png": "4af029fb70bb2c673e2ba896ed3dd018b3d65f43f8d3eb21207727927c21ffd7",
+      "12A-390x844.png": "a325251abf81f864727e0b9e5fc6d038154473edf41b7244050ab79dd1c37984",
+      "12A-430x932.png": "d73d6dddd0b727e8b1c8aedb27d38f46704952a1e8c1657b1e9f9f086ae13d50",
+      "12B-320x568.png": "f3ed4998825f57bf9c01aaa1cb721905a9264063b55777b5fbe0fa6c939388b9",
+      "12B-360x800.png": "e0d4e6c3cbc90a297fc489a9e06659d8669b43956e2e19472141871bdd15fb95",
+      "12B-390x844.png": "9ad07404dccf478ff080faaa16a3f459511dd9364e4c9a46fff002d20bd48968",
+      "12B-430x932.png": "7197a7fedd6c5881b05d362729de6d4fd83a0981c3fbc1dde6bd67a184c7facb",
+      "13A-320x568.png": "b324df1bc6b65a955e9f89419559c4cd17bc9fc22c06cb097d672b313cdf3144",
+      "13A-360x800.png": "214e211fc0d9d1617f12e3d238cc777ac07a305f44c24e69076095f6861c245b",
+      "13A-390x844.png": "dcd8086a656c058471de04c0f8ca67818617bce6f619ff5466522d5d1196831e",
+      "13A-430x932.png": "5f88b8159b091004e6b678f53e304b1d4b988cef09b98cda94bbdaa0e1622b68",
+      "13B-320x568.png": "0d97b542fb183ce9bb8cf98fa67ed2f4949464d1487e6efea7fdc0c02f67dc26",
+      "13B-360x800.png": "7762e7eac74e2adba0768e1c0520eee8fd0a8d6e14d814bd6c918be5e311e37c",
+      "13B-390x844.png": "7f5a40bc677dcc75da8d1ab8aadedc97727e325d6ce93501acdbc6d715908c22",
+      "13B-430x932.png": "ec2e1977f16dae2ffe1f62003c9a1021d70a3ad827090ceb7a3c9bc11f3b470b",
+      "14A-320x568.png": "5733832f7da3239573f33b5aea1b155ac921ba27aa8f3ddf2a83cac23b2a2f9a",
+      "14A-360x800.png": "827c4d5cb13ab9ca626ade1674b09f3d94848a67b0ce5c5ca4d009ed82db752f",
+      "14A-390x844.png": "48e9ce1c5761965eca2f5fafd8ab798af3544f40294400519a9d8b9945abba64",
+      "14A-430x932.png": "1281b0e5bfd68b37c3cca5b4396cdc03fa783abacb7cc11c4acb432d44f66b21",
+      "14B-320x568.png": "ea29bd820834b1bdfe4fbd0729b1a8b7a3dfa313f7811b02bb0b5ad18e71b54f",
+      "14B-360x800.png": "a211d0dbdd6823f71a456c761a675d6927ec0053062d68c94d57b9daaa55955e",
+      "14B-390x844.png": "01a73882b2e2dd5d9265b75434a3f6ab2c7f14f93285c8139bbc3580f271279a",
+      "14B-430x932.png": "40ea35cfd29db51642a17951c92bdf86cd2a1dd4e643d863f0db7f801a57b230",
+      "20A-320x568.png": "d0ddaf6bd44b28b05a77af0a40915e9b2063b5249342a490ba5449a105998507",
+      "20A-360x800.png": "7101f485a202000e6709d84230a0b168c84495ea0fb0847fedd99a29be0f3805",
+      "20A-390x844.png": "be812702a13f35f5c18a8e2c196b9591d7180a778d982c57bf692214585bf7ce",
+      "20A-430x932.png": "c9fb150c9ffe752a3b9d2a536eb132b040e4f080ec37968b059895d1c20cab10",
+      "20B-320x568.png": "6d6dd0f7a2e0a56bb1c69adf1601ad314f7e0ce18457c95f9e47717f104eed15",
+      "20B-360x800.png": "1caaf031f52f4a5f792f35af05329e1cf81e46d0f90d56cf1d532dfb11c9b875",
+      "20B-390x844.png": "e50449d5b34637d5938216829935a555fb792ab04e04d71b5785f6e746b147fc",
+      "20B-430x932.png": "c9779fa8526dadb9ee8ce173b977cc3a6ae5cd12c05301ab68d696228cac0a8b",
+      "21A-320x568.png": "686ff51d67cd7b70080dd894b09f7831753f604301edcacbb086a7a59a5f3258",
+      "21A-360x800.png": "1ffeae434906def63801c675724915626eccc6ea18d8afefd54a192cb87ab130",
+      "21A-390x844.png": "f9f173f4878468af70180ae3026b1fdeaf2997dad1d575938ea80fedb3e077da",
+      "21A-430x932.png": "01261f3374d243e24c62bdede9251be55260955317bc842136df9726de10b2ec",
+      "21B-320x568.png": "75fecea50522b7d423fa18bcb108823319575a9c5f3be18f154fb1e21e80d85e",
+      "21B-360x800.png": "e2918f124d16dd61bfc058418ba62fd4e952713a8c9448f66211a7dc91204bd4",
+      "21B-390x844.png": "7e6ba1045dab971a83f5162bf36ef9c14a261d2bedaa879eb1f57afdbd2c5543",
+      "21B-430x932.png": "cd8ad63756f091779b6ddf829a5d6f99322064b8234e5b832902c66dd67258fb"
+    }
+  }
+}

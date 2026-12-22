@@ -66,6 +66,12 @@ export class LocalQueries {
       return { goal_id: g.id, value, progress_percent: 100 * Number(decimal(value) - decimal(g.data.baseline)) / Number(decimal(g.data.target) - decimal(g.data.baseline)) };
     });
   }
+  async linkedVision(id: string) {
+    return this.vault.transact(DOMAIN_PURPOSES, async rows => {
+      const entity = domainRecords(rows, true).find(r => r.kind === "vision" && r.id === id);
+      return { writes: [], result: entity?.kind === "vision" && !entity.data.archived_at ? entity : null };
+    }, true, { shadow: selectPages(id) });
+  }
   async planning(draftId?: string, number?: number) {
     return this.snapshot(async (s, rows) => {
       const cycle = s.all("cycle").find(c => draftId ? c.id === draftId && c.data.status === "draft" : c.data.status === "active");

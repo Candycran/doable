@@ -298,6 +298,11 @@ class Access {
     this.dailyVault(epoch);
     return plan;
   }
+  async linkedVision(epoch: number, id: string) {
+    const entity = await new LocalQueries(this.dailyVault(epoch)).linkedVision(id);
+    this.dailyVault(epoch);
+    return entity;
+  }
   async revisions(epoch: number, week: string) {
     const events = await new LocalQueries(this.dailyVault(epoch)).history(week);
     this.dailyVault(epoch);
