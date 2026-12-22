@@ -5,7 +5,9 @@ export async function run({ page, context, capture, click, label, fill, see, tab
   await page.clock.setFixedTime(new Date("2026-12-14T12:00:00Z"));
   await page.reload();
   await unlock();
+  await page.getByRole("tab", { name: "Insights" }).waitFor();
   await context.setOffline(true);
+  assert.equal(await page.evaluate(() => navigator.onLine), false);
   await tab("Insights");
   await see("1 of 5 committed · provisional");
   await capture("16A");

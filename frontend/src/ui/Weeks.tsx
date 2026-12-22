@@ -106,7 +106,7 @@ function Weekly({ plan, route, open, save, busy }: Props) {
       <Heading>{title}</Heading>
       <Execution result={info.score} />
     </> : <>
-      <View style={s.row}><Heading>Weekly Plan</Heading><Do pose="planner" size={76} /></View>
+      <View style={s.row}><Heading>Weekly Plan</Heading><Do pose="planner" event="planning" size={76} /></View>
       <Info label="Week" value={String(n).padStart(2, "0") + " · " + dates} />
     </>}
     {goals.map(g => {

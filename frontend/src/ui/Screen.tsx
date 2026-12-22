@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Image, useWindowDimensions, View } from "react-native";
 import { access } from "./access";
 import { Setup } from "./Setup";
+import { Conflicts } from "./Conflicts";
 import { Reflection } from "./Reflection";
 import { Planning } from "./Planning";
 import { Daily } from "./Daily";
@@ -108,6 +109,7 @@ function Status({ readiness }: { readiness: boolean; }) {
       {!readiness && <>
         <Row label="Storage" value={m.persistent === undefined ? "Not checked" : m.persistent ? "Persistent storage granted" : "Browser may clear local storage"} />
         {count && <><PendingCount count={count.pending} /><Row label="Needs review" value={count.conflicts + " in conflict, " + count.rejected + " rejected"} /></>}
+        {!!count?.conflicts && <Action secondary label="Review conflicts" onPress={() => go("/settings/sync/conflicts")} />}
         <Action link label="Check local status" disabled={m.busy} onPress={() => void session.status()} />
       </>}
     </View>
@@ -147,6 +149,7 @@ function Private({ path }: { path: string; }) {
   const tab = tabs.find(t => path === "/" + t.toLowerCase()) ?? (path.startsWith("/settings") || path === "/reauthenticate" ? "More" : "Home");
   const reauth = path === "/reauthenticate";
   const readiness = m.stage === "ready" || path === "/setup/readiness";
+  if (!readiness && path === "/settings/sync/conflicts") return <Conflicts close={() => go("/settings/sync")} />;
   if (!readiness && ["/insights", "/reviews", "/archive"].includes(path))
     return <Reflection initial={path === "/archive" ? "archive" : path === "/reviews" ? "reviews" : "insights"} go={go} />;
   if (!readiness && ["/plan", "/goals", "/habits", "/habits/new"].includes(path))

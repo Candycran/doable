@@ -13,7 +13,7 @@ export function Home({ day, edit, openToday }: Props & { openToday: () => void; 
   const evening = today.journals.some(j => j.data.kind === "evening");
   const progress = 100 * dayNumber / 84;
   return <>
-    <HomeIntro date={format(today.day, { weekday: "long" }) + ", " + format(today.day)} />
+    <HomeIntro mascot={<Do pose="sit" size={144} event="idle" />} date={format(today.day, { weekday: "long" }) + ", " + format(today.day)} />
     <View style={s.panel}>
       <View style={s.row}><Copy small>Current cycle</Copy><Copy small>{cycle.data.identity}</Copy></View>
       <Text style={s.sub}>{cycle.data.title}</Text>

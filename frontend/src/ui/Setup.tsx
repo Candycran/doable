@@ -109,7 +109,7 @@ export function Setup({ home }: { home: () => void; }) {
   </>}>
     <View style={{ paddingTop: height < 700 ? 0 : 18, gap: height < 700 ? 10 : 18, alignItems: "center" }}>
       <Text accessibilityRole="header" style={[s.title, { fontWeight: "500" }]}>Meet Do</Text>
-      <Do pose="wave" size={height < 700 ? 170 : 252} />
+      <Do pose="wave" event="welcome" size={height < 700 ? 170 : 252} />
       <View style={{ maxWidth: 300, gap: 12 }}>
         <Copy center>I’m Do, your companion for the next 12 weeks.</Copy>
         <Copy small center>Plan your week, record your habits and see how far you’ve come.</Copy>

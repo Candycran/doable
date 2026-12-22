@@ -7,6 +7,8 @@ import { Day, Do, EditorProps, Field, format, Info, Item, s, target, unit } from
 
 export function Activity({ item, day, busy, error, close, save, focused }: EditorProps & { item: Item; focused: boolean; }) {
   const { data, log } = item;
+  const full = error.startsWith("Storage is full.");
+  const [tips, show] = useState(false);
   const binary = data.target_type === "binary";
   const [value, change] = useState(log?.value ?? "");
   const [note, annotate] = useState(log?.note ?? "");
@@ -35,9 +37,15 @@ export function Activity({ item, day, busy, error, close, save, focused }: Edito
       : { type: "activity.record", command_id, entity_id: item.id, payload });
   };
   return <Frame lock={access().lock} busy={busy} error={invalid || error} footer={<>
-    {!future && <Action label={log ? "Save correction" : "Save activity"} onPress={submit} disabled={busy} />}
+    {!future && <Action label={full ? "Retry" : log ? "Save correction" : "Save activity"} onPress={submit} disabled={busy} />}
     <Action link label="Back to Today" onPress={close} disabled={busy} />
   </>}>
+    {full && <>
+      <Heading>Save failed</Heading>
+      <Copy>Your draft remains in this form. Previously saved records are available.</Copy>
+      <Action secondary label="Manage storage" onPress={() => show(!tips)} />
+      {tips && <Copy small>Free space on your device outside Doable, then retry. Clearing browser data could erase unsynced records. Leaving this form discards the draft.</Copy>}
+    </>}
     <Heading>{focused ? "Record activity" : data.title}</Heading>
     {focused ? <Info label={data.title} value={"Planned target: " + target(item)} /> : <View>
       <Info label="Goal" value={day.goals.get(data.goal_id) ?? "Goal unavailable"} />

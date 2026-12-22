@@ -153,7 +153,10 @@ export async function active({ see, click, fill, label, tab, capture, button, pa
   await click("Save activity");
   await see(storageWarning);
   assert.equal(await page.getByText("Activity saved", { exact: true }).count(), 0);
-  await click("Save activity");
+  await capture("25A");
+  await click("Manage storage");
+  await see("Free space on your device outside Doable, then retry. Clearing browser data could erase unsynced records. Leaving this form discards the draft.");
+  await click("Retry");
   await see("Activity saved");
   await see("30 / 30 minutes · completed");
   await capture("20B");
