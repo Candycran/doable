@@ -140,7 +140,12 @@ test("D01-D08 complete 12-week offline lifecycle with actual browser process res
       const raw = JSON.stringify(await v.db.packets.toArray());
       const records = await q.records();
       const history = await q.history();
+      const full = (await q.reflection(s.cycle)).report;
+      const empty = (await q.reflection(s.cycle, 5)).report;
       return { insights: await q.insights(s.cycle), score: await q.scores(s.cycle), copied, replay,
+        archive: { score: full.score, weeks: full.weeks.map(w => w.percent), paired: full.energy_association,
+          reset: full.journals.some(j => j.data.kind === "retrospective" && j.data.data.reset_week),
+          filtered: empty.habits.every(h => !h.total) && empty.weekdays.every(d => !d.total) && !empty.energy_association.paired_days },
         copyKinds: (await q.records(undefined, copied.entity_id)).map(r => r.kind).sort(), copyScore: await q.scores(copied.entity_id),
         leaks: ["Synthetic", s.cycle, s.goal, s.vision, "2028-01-03"].filter(x => raw.includes(x)),
         packetsUseDomainIds: (await v.db.packets.toArray()).filter(p => p.purpose === "records" && records.some(r => r.id === p.id)).length,
@@ -154,6 +159,10 @@ test("D01-D08 complete 12-week offline lifecycle with actual browser process res
     assert.deepEqual(final.leaks, []); assert.ok(final.allDigests && final.allUnbound && final.allMutationsAudited);
     assert.equal(final.packetsUseDomainIds, 0); assert.equal(final.score.percent, 100 * 24 / 92);
     assert.equal(final.insights.outcomes[0].progress_percent, 110); assert.equal(final.insights.energy_association.paired_days, 7);
+    assert.deepEqual(final.archive.score, final.score);
+    assert.deepEqual(final.archive.weeks, final.insights.weeks.map(w => w.percent));
+    assert.deepEqual(final.archive.paired, final.insights.energy_association);
+    assert.ok(final.archive.reset && final.archive.filtered);
     assert.equal(final.insights.weeks[4].percent, null); assert.deepEqual(final.violations, []);
   } finally { await context?.close(); }
 });

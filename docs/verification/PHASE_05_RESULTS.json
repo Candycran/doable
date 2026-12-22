@@ -1,0 +1,230 @@
+{
+  "scope": "Phase 05 desktop synthetic verification",
+  "implementation": "a8887c78dcb37fb67e909755f3b3bf969b98925b",
+  "ui": [
+    "chromium planning and reflection passed",
+    "firefox planning and reflection passed",
+    "webkit planning and reflection passed",
+    "chromium daily execution passed",
+    "firefox daily execution passed",
+    "webkit daily execution passed",
+    "chromium motion, milestone and conflict review passed",
+    "firefox motion, milestone and conflict review passed",
+    "webkit motion, milestone and conflict review passed",
+    "chromium secure access and shell passed"
+  ],
+  "lifecycle": [
+    {
+      "name": "chromium",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "name": "firefox",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "name": "webkit",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "lifecycleChecks": {
+    "completed": 24,
+    "committed": 92,
+    "pairedDays": 7,
+    "resetWeekScored": false,
+    "copiedTotal": 0
+  },
+  "verification": {
+    "unitPassed": 129,
+    "foundationPassed": 12,
+    "typescriptFiles": 48,
+    "typecheck": "pass",
+    "productionExport": "pass",
+    "expoCheck": "pass",
+    "pythonAudit": "pass",
+    "npmAudit": {
+      "high": 11,
+      "critical": 0,
+      "advisory": "GHSA-rwwr-mcmf-whxp",
+      "releaseBlocked": true
+    }
+  },
+  "coverage": {
+    "referenceCount": 54,
+    "guides": [
+      "01A",
+      "01B"
+    ],
+    "earlierCaptures": [
+      "02A",
+      "02B",
+      "03A",
+      "03B",
+      "04A",
+      "04B",
+      "05A",
+      "05B",
+      "06A",
+      "06B",
+      "07A",
+      "07B",
+      "08A",
+      "08B",
+      "08C",
+      "09A",
+      "09B",
+      "09C",
+      "09D",
+      "09E",
+      "10A",
+      "10B",
+      "11A",
+      "11B",
+      "12A",
+      "12B",
+      "13A",
+      "13B",
+      "14A",
+      "14B",
+      "18A",
+      "18B",
+      "19A",
+      "19B",
+      "20A",
+      "20B",
+      "21A",
+      "21B"
+    ],
+    "newCaptures": [
+      "15A",
+      "15B",
+      "16A",
+      "16B",
+      "17A",
+      "17B",
+      "22A",
+      "22B",
+      "23A",
+      "23B",
+      "24B",
+      "25A"
+    ],
+    "phase06": [
+      "24A",
+      "25B"
+    ]
+  },
+  "corrections": [
+    "Review route stale input cleared before mounting editor",
+    "Matched timestamped audit reason",
+    "Firefox waits for unlocked navigation before offline transition",
+    "Production GIF paths rechecked by SHA-256"
+  ],
+  "limits": [
+    "Desktop browsers only",
+    "No production Google or hosted sync acceptance",
+    "Complex conflicts remain preserved",
+    "Large workload latency, memory and storage pressure",
+    "Physical device keyboard, accessibility, motion and installed offline launch"
+  ],
+  "assets": {
+    "welcome.gif": {
+      "sha256": "8abff855c9cbbb7244efcfc7a796ab6130749a1e89cd8e105856f123381b1a89",
+      "durationMs": 1080,
+      "frames": 6,
+      "fallback": "wave"
+    },
+    "idle.gif": {
+      "sha256": "87fd4a3e76c09e2940943503b717a641896468acdbfd0aa3957618772f2c15b9",
+      "durationMs": 1320,
+      "frames": 6,
+      "fallback": "sit"
+    },
+    "check-in.gif": {
+      "sha256": "21d31eba46874d7d68f1e1438805d5c7c1452e1cb53e78553659b84f6438737f",
+      "durationMs": 1080,
+      "frames": 6,
+      "fallback": "celebrate"
+    },
+    "recovery.gif": {
+      "sha256": "f740e704d25a9b853d2ef4ed341042f7221956ce38a30a021b3e9c12b15e18e1",
+      "durationMs": 1320,
+      "frames": 6,
+      "fallback": "encourage"
+    },
+    "habit-success.gif": {
+      "sha256": "52962c5cdc186538d15480e1d203f9b4816e47a5df48ce0220b047f2d2b405ee",
+      "durationMs": 1020,
+      "frames": 6,
+      "fallback": "encourage"
+    },
+    "milestone.gif": {
+      "sha256": "33a703bc5fb217c3a5a1c8fa8ec4d2281d2f17d4801d90bc38e525b313090aa2",
+      "durationMs": 1080,
+      "frames": 6,
+      "fallback": "celebrate"
+    },
+    "planning.gif": {
+      "sha256": "105369223778e9da911b0fffd74f419c02c0b279b4a1e3e400a5f45f1248b33c",
+      "durationMs": 1140,
+      "frames": 6,
+      "fallback": "planner"
+    }
+  },
+  "chromiumScreenshots": {
+    "directory": "phase05",
+    "sha256": {
+      "15A-320x568.png": "4d7de0bd3d4dca4548e3805607f1d71149a8be73c838c622658a2bbb731dfe06",
+      "15A-360x800.png": "7850449c9b4150607af38030fc65d709e58b730e8bbb940545eaba2999ef3cd3",
+      "15A-390x844.png": "8dc86a6069b5305d36ec78ff53541a24a66312af2bac726f07225b0057dcc58b",
+      "15A-430x932.png": "cf5eaa2a82df57dc30b7f0a955cd9a7dbfd2d6d9850913c8b80afae385171a4d",
+      "15B-320x568.png": "37542e1966d694ac8141c48c0486212b005679a43210e54188e07850619e7400",
+      "15B-360x800.png": "110b7f850ef0a3f972a712d0f036c383062b167c90a51c7cdd5366e89f55a5e6",
+      "15B-390x844.png": "8b3cf4e3d1fe4e01328f7190733cb3beb2a8443450b70d05d29a4338e2cab3d8",
+      "15B-430x932.png": "21ae6f5cef8d890f913b12772bb0067f22edaca81a64b13c160d88f84b17b1c1",
+      "16A-320x568.png": "c8926276ec8c2bbe5ec64a3115a7cbf9f2f93e14642c311621d3353c1af159dd",
+      "16A-360x800.png": "ee58891becd64bf91ea392e26bcc3036d783b21f0e91c3382de0d7890781335a",
+      "16A-390x844.png": "8da4f3f7456c8e742ce1d1023aa76587532819b62c2a3f62851d60dec4470c05",
+      "16A-430x932.png": "6ebdcb5f235be7df2e1f704a459008c162c3086cfd766eddb5c49fa2751a24fa",
+      "16B-320x568.png": "41db3c4b1e79824b36b5140748e5d0452710dae3ff6bd1b0bb7cdb36847b2054",
+      "16B-360x800.png": "58017d1fdaf259b56c175544bc889ae4a78613e1c9a1fd877e2dda189673fbfb",
+      "16B-390x844.png": "c59504eb5d3e196a5b553b715539191bb078a8874c4532488a10c0a430b29466",
+      "16B-430x932.png": "3c76f8450560b02d970a6665fb6839df57e1f164fd90b3d37a71f142e7947aef",
+      "17A-320x568.png": "90d8fff03c22edafb704f4bb3d090b4c52394698b8b76bdba4a3f561d2648906",
+      "17A-360x800.png": "14dab705e58533fa4884679e35324f9327041c6def978f755ebd017cbfdb1bfb",
+      "17A-390x844.png": "e8350fc7aceb2d5a47ac2ac55f424c9b0aeb37d9df5eb07fa65e28ccd562b769",
+      "17A-430x932.png": "f9874432158ad61f1363433a13e6a1258cecc955e87c07e6a564863e5dcbc3d3",
+      "17B-320x568.png": "c7d2db9c29ee9e71b782843ec9f98fe2669d3418833ff2e99b5e8b6bbf94c904",
+      "17B-360x800.png": "5264fea43921cfe71672ee05ed51a300cb092ea2f18d348662b1f912c7481efb",
+      "17B-390x844.png": "e5a91ae03fd15529be8dea48825085c73fd6a6c327d81a9d4e55528b2de48301",
+      "17B-430x932.png": "cd6a4beac56c0bce68c9981add24cb0e51bd921e385b69f21192bf39778ec01b",
+      "22A-320x568.png": "09296c8e2692a97a871de8e8a3be125c2719926d3beb31f1dc1431f8b7e0e4d8",
+      "22A-360x800.png": "1d7d4249c107bcd8e243fa40af04357194da483c4b8e0f15531f3cde8966975c",
+      "22A-390x844.png": "cd7e1272dcb20080fac1f577dd563730c5f5b51b297f0b4b32795850f7793b14",
+      "22A-430x932.png": "9cf78820d18167038add3ea414d7545bb6a8704f7f49518461252b4b48f98097",
+      "22B-320x568.png": "3b8096936b33a3400357c911f436ad2758008382b166c1fa13771176b52a7fe4",
+      "22B-360x800.png": "e64afc1b2a8557539e51034c2a6113735d108720fe1ded4136fc2e22d960a9e6",
+      "22B-390x844.png": "8b77765e7d93321c7634099bd4cec3743d9ebc7803c3995abc94aebe01cf953b",
+      "22B-430x932.png": "45f8921cdf34657e67b4406eab641623194b13450a441ff042bae48bc81d283f",
+      "23A-320x568.png": "24723f870dd4ca2b0b5977851b1a8e4f293d732501248a14f92886c4d2b88fbb",
+      "23A-360x800.png": "54467981a3a6685eac409b6a5ba7ad45152fb86e8bee01c60de96a5286aa6e29",
+      "23A-390x844.png": "531ca275ae3da288b03fc4b5e42af48e51f94a4942c980273337750260d59947",
+      "23A-430x932.png": "487d6777b6d0902cda5ed5d4abc2848678d4912a98ac97256eccc8c940db4c9c",
+      "23B-320x568.png": "c8b9177e6ff10cfd20ad600ee71fcf83f4a4bc02fc925ffb7af34ed701085afb",
+      "23B-360x800.png": "47932289eb777a0e40299031120af7efd1318fe1efaabdfc3ea81eb70be30763",
+      "23B-390x844.png": "312b0f58f31a3f007aed9cf3de2986decc57a4d8659a34fbc35dd2a98003ac40",
+      "23B-430x932.png": "78c2e79a5b80bb8d79de2a558fe343bbc8132ee209ba514311b75cd7b374ceca",
+      "24B-320x568.png": "3bdef300a73592c360dea976dbdd1df8a27b22e77a6382d83b82d245bda1b93c",
+      "24B-360x800.png": "8edeecd701ef26b6dac4d9b61756c420d65f0c7e65296611abff1e78135dbb08",
+      "24B-390x844.png": "5b95783d5fc8208a515ff04ae5106cabf56ebc76630cf1e8f334a8622f6a2307",
+      "24B-430x932.png": "1c612a9f294265840fb86c93af1311191b67809b8380eab014edc7023068fd8d",
+      "25A-320x568.png": "6e89ae85a711049c6fc08b7032f2321158e98c9235a85ce1ccce988b440455b7",
+      "25A-360x800.png": "2b8b504a258ab0039e52c9d979c6aaf99b0426ab4ea5b963a8fe12480ea346c3",
+      "25A-390x844.png": "071d7bf9396619402d8e9f174d0714d796c278213643aaddba80c45570404084",
+      "25A-430x932.png": "f05b8d9b71b8516a9c632bc7c19389c1398a200473a7d03b2422f8e47acdee06"
+    }
+  }
+}
