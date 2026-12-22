@@ -303,6 +303,25 @@ class Access {
     this.dailyVault(epoch);
     return entity;
   }
+  async reflection(epoch: number, cycleId?: string, period?: number) {
+    const result = await new LocalQueries(this.dailyVault(epoch)).reflection(cycleId, period);
+    this.dailyVault(epoch);
+    return result;
+  }
+  async auditTrail(epoch: number, ids: string[]) {
+    const events = await new LocalQueries(this.dailyVault(epoch)).history();
+    this.dailyVault(epoch);
+    const selected = new Set(ids);
+    return events.filter(e => selected.has(String(e.entity_id))).map(e => {
+      const after = e.after as { data?: Record<string, unknown>; } | undefined;
+      const snapshot = after?.data ?? (e.snapshot as Record<string, unknown> | undefined);
+      return {
+        id: String(e.entity_id), at: String(e.client_recorded_at ?? e.created_at ?? ""),
+        reason: String(e.reason ?? ""), value: String(snapshot?.value ?? ""),
+        text: Object.values((snapshot?.data ?? {}) as Record<string, unknown>).filter(v => typeof v === "string" && v).join(" · ")
+      };
+    }).sort((a, b) => a.at.localeCompare(b.at));
+  }
   async revisions(epoch: number, week: string) {
     const events = await new LocalQueries(this.dailyVault(epoch)).history(week);
     this.dailyVault(epoch);
@@ -311,7 +330,7 @@ class Access {
   async saveLocal(epoch: number, command: Extract<Command, {
     type: "activity.record" | "activity.correct" | "journal.save" |
     "vision.create" | "vision.edit" | "cycle.create" | "cycle.edit" | "goal.create" | "cycle.start" | "goal.edit" | "habit.create" | "habit.edit" | "habit.archive" |
-    "schedule.append" | "outcome.record" | "outcome.correct" | "week.confirm" | "week.revise";
+    "cycle.end" | "cycle.archive" | "cycle.copy" | "schedule.append" | "outcome.record" | "outcome.correct" | "week.confirm" | "week.revise";
   }>, reviewedProposal?: string) {
     const result = await new LocalDomain(this.dailyVault(epoch)).execute(command, reviewedProposal);
     this.dailyVault(epoch);

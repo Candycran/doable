@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Image, useWindowDimensions, View } from "react-native";
 import { access } from "./access";
 import { Setup } from "./Setup";
+import { Reflection } from "./Reflection";
 import { Planning } from "./Planning";
 import { Daily } from "./Daily";
 import { Google } from "./Google";
@@ -146,6 +147,8 @@ function Private({ path }: { path: string; }) {
   const tab = tabs.find(t => path === "/" + t.toLowerCase()) ?? (path.startsWith("/settings") || path === "/reauthenticate" ? "More" : "Home");
   const reauth = path === "/reauthenticate";
   const readiness = m.stage === "ready" || path === "/setup/readiness";
+  if (!readiness && ["/insights", "/reviews", "/archive"].includes(path))
+    return <Reflection initial={path === "/archive" ? "archive" : path === "/reviews" ? "reviews" : "insights"} go={go} />;
   if (!readiness && ["/plan", "/goals", "/habits", "/habits/new"].includes(path))
     return <Planning initial={path === "/goals" ? "goals" : path === "/habits/new" ? "newHabit" : path === "/habits" ? "habits" : "plan"} go={go} />;
   if (!readiness && path === "/setup/cycle" && m.bound && m.data) return <Setup home={() => go("/home")} />;
@@ -168,6 +171,7 @@ function Private({ path }: { path: string; }) {
       path === "/settings" ? <Settings /> : tab === "More" ? <>
         <Heading>More</Heading>
         <View>
+          <MenuItem label="Archive" detail="Past cycles and retrospectives" onPress={() => go("/archive")} />
           <MenuItem label="Settings" detail="Account and local access" onPress={() => go("/settings")} />
           <MenuItem label="Sync and storage" detail="Connection and changes" onPress={() => go("/settings/sync")} />
           <MenuItem label="Offline readiness" detail="Vault and application files" onPress={() => go("/setup/readiness")} />

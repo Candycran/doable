@@ -7,7 +7,7 @@ import { Weeks } from "./Weeks";
 import { Goals } from "./Goals";
 import { Habits } from "./Habits";
 
-function failure(e: unknown) {
+export function failure(e: unknown) {
   switch ((e as { code?: string; })?.code) {
     case "STORAGE_FULL_NOT_SAVED": return "Storage is full. Nothing saved. Free space without clearing Doable data.";
     case "REVISION_CONFLICT": case "CONFIRMED_IMMUTABLE": case "SCHEDULE_ORDER": case "ARCHIVED":

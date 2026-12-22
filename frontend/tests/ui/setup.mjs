@@ -5,10 +5,11 @@ import { mkdir } from "node:fs/promises";
 
 export async function firstUse({ engine, root, page, context, button, click, see, fill, tab, unlock, expire, label }) {
   const planning = process.argv.includes("--planning") ? await import("./planning.mjs") : null;
-  const dir = path.join(root, planning ? "tmp/phase05a/screens" : "tmp/phase04d/screens");
+  const reflection = process.argv.includes("--reflection");
+  const dir = path.join(root, reflection ? "tmp/phase05/screens" : planning ? "tmp/phase05a/screens" : "tmp/phase04d/screens");
   await mkdir(dir, { recursive: true });
   const capture = async (name, all = true) => {
-    if (engine !== "chromium") return;
+    if (engine !== "chromium" || (reflection && !/^(1[567]|2[2345])/.test(name))) return;
     for (const [width, height] of all ? [[320, 568], [360, 800], [430, 932], [390, 844]] : [[390, 844]]) {
       await page.setViewportSize({ width, height });
       await page.evaluate(async reset => {
@@ -150,7 +151,11 @@ export async function firstUse({ engine, root, page, context, button, click, see
   await see("builder");
   await see("Not scored");
   await see("0 of 0 committed");
-  if (planning) return planning.active(api);
+  if (planning) {
+    await planning.active(api);
+    if (reflection) await (await import("./reflection.mjs")).run(api);
+    return;
+  }
   await capture("07A", false);
   await tab("Today");
   await see("5 pending sync");

@@ -174,41 +174,74 @@ export class LocalQueries {
     };
   }
   async insights(cycleId: string) {
-    return this.snapshot(s => {
-      const c = s.cycle(cycleId, false), today = localDate(this.clock(), c.data.timezone);
-      const occurrences = s.all("occurrence").filter(o => o.data.cycle_id === cycleId), logs = this.logs(s, cycleId);
-      const byOccurrence = new Map(logs.filter(l => l.occurrence_id).map(l => [l.occurrence_id!, l]));
-      const rate = (selected: Entity<"occurrence">[]) => score(selected.map(o => ({ id: o.id, target: o.data.target })), logs);
-      const habits = s.all("habit").filter(h => h.data.cycle_id === cycleId).map(h => {
-        const selected = occurrences.filter(o => o.data.habit_id === h.id).sort((a, b) =>
-          a.data.due_date < b.data.due_date ? -1 : a.data.due_date > b.data.due_date ? 1 : a.data.key < b.data.key ? -1 : 1);
-        let current = 0, longest = 0;
-        for (const o of selected) {
-          const l = byOccurrence.get(o.id);
-          if (l && completion(l.value, o.data.target, l.status) === "completed") { current++; longest = Math.max(longest, current); }
-          else if (o.data.due_date < today) current = 0;
-        }
-        return { habit_id: h.id, ...rate(selected), current_scheduled_streak: current, longest_scheduled_streak: longest };
-      });
-      const outcomes = this.outcomeProgress(s, cycleId);
-      const weekdays = Array.from({ length: 7 }, (_, i) => ({
-        weekday: i + 1,
-        ...rate(occurrences.filter(o => o.data.scheduled_date && (new Date(`${o.data.scheduled_date}T00:00:00Z`).getUTCDay() || 7) === i + 1))
+    return this.snapshot(s => this.patterns(s, cycleId));
+  }
+  async reflection(cycleId?: string, period?: number) {
+    return this.snapshot((s, rows) => {
+      const cycles = s.all("cycle").filter(c => c.data.status !== "draft")
+        .sort((a, b) => b.data.start_date.localeCompare(a.data.start_date));
+      const cycle = cycleId ? cycles.find(c => c.id === cycleId) :
+        cycles.find(c => c.data.status === "active") ?? cycles.find(c => c.data.status === "review");
+      const sync = this.syncStatus(rows);
+      if (!cycle) return { cycles, sync, report: null };
+      const id = cycle.id;
+      const now = localDate(this.clock(), cycle.data.timezone);
+      const plans = s.all("week").filter(w => w.data.cycle_id === id);
+      const insights = this.patterns(s, id, period);
+      const weeks = insights.weeks.map(w => ({
+        ...w, ...boundaries(cycle.data.start_date, w.week),
+        plan: plans.find(p => p.data.number === w.week)
       }));
-      const pairs: { energy: number; percent: number; }[] = [];
-      for (const j of s.all("journal").filter(j => j.data.cycle_id === cycleId && j.data.kind === "morning")) {
-        const daily = this.totals(s, c, undefined, j.data.local_date!);
-        if (daily.total && typeof j.data.data.energy === "number") pairs.push({ energy: j.data.data.energy, percent: daily.percent! });
-      }
-      const energy_groups = pairs.length < 7 ? [] : [1, 2, 3, 4, 5].flatMap(energy => {
-        const group = pairs.filter(p => p.energy === energy);
-        return group.length ? [{ energy, days: group.length, mean_daily_execution: group.reduce((n, p) => n + p.percent, 0) / group.length }] : [];
-      });
+      const journals = s.all("journal").filter(j => j.data.cycle_id === id &&
+        (j.data.kind === "review" || j.data.kind === "retrospective"));
+      const goals = s.all("goal").filter(g => g.data.cycle_id === id);
+      const outcomes = s.all("outcome").filter(o => o.data.cycle_id === id)
+        .sort((a, b) => a.data.local_date.localeCompare(b.data.local_date) || a.created_at.localeCompare(b.created_at));
+      const habits = insights.habits.map(h => ({ ...h, title: s.get("habit", h.habit_id).data.title }));
+      const actions = s.all("occurrence").filter(o => o.data.cycle_id === id);
+      const logs = this.logs(s, id);
       return {
-        habits, outcomes, weekdays, elapsed: elapsed(c.data.start_date, today), energy_association: { paired_days: pairs.length, minimum: 7, energy_groups },
-        weeks: Array.from({ length: 12 }, (_, i) => ({ week: i + 1, ...this.totals(s, c, i + 1) }))
+        cycles, sync, report: {
+          ...insights, progress: insights.outcomes, weeks, habits, cycle, now, goals, outcomes, journals, actions, logs, score: this.totals(s, cycle)
+        }
       };
+    }, true);
+  }
+  private patterns(s: DomainState, cycleId: string, period?: number) {
+    const periodId = period && s.all("week").find(w => w.data.cycle_id === cycleId && w.data.number === period)?.id;
+    const c = s.cycle(cycleId, false), today = localDate(this.clock(), c.data.timezone);
+    const occurrences = s.all("occurrence").filter(o => o.data.cycle_id === cycleId && (!period || o.data.week_id === periodId)), logs = this.logs(s, cycleId);
+    const byOccurrence = new Map(logs.filter(l => l.occurrence_id).map(l => [l.occurrence_id!, l]));
+    const rate = (selected: Entity<"occurrence">[]) => score(selected.map(o => ({ id: o.id, target: o.data.target })), logs);
+    const habits = s.all("habit").filter(h => h.data.cycle_id === cycleId).map(h => {
+      const selected = occurrences.filter(o => o.data.habit_id === h.id).sort((a, b) =>
+        a.data.due_date < b.data.due_date ? -1 : a.data.due_date > b.data.due_date ? 1 : a.data.key < b.data.key ? -1 : 1);
+      let current = 0, longest = 0;
+      for (const o of selected) {
+        const l = byOccurrence.get(o.id);
+        if (l && completion(l.value, o.data.target, l.status) === "completed") { current++; longest = Math.max(longest, current); }
+        else if (o.data.due_date < today) current = 0;
+      }
+      return { habit_id: h.id, ...rate(selected), current_scheduled_streak: current, longest_scheduled_streak: longest };
     });
+    const outcomes = this.outcomeProgress(s, cycleId);
+    const weekdays = Array.from({ length: 7 }, (_, i) => ({
+      weekday: i + 1,
+      ...rate(occurrences.filter(o => o.data.scheduled_date && (new Date(`${o.data.scheduled_date}T00:00:00Z`).getUTCDay() || 7) === i + 1))
+    }));
+    const pairs: { energy: number; percent: number; }[] = [];
+    for (const j of s.all("journal").filter(j => j.data.cycle_id === cycleId && j.data.kind === "morning")) {
+      const daily = this.totals(s, c, period, j.data.local_date!);
+      if (daily.total && typeof j.data.data.energy === "number") pairs.push({ energy: j.data.data.energy, percent: daily.percent! });
+    }
+    const energy_groups = pairs.length < 7 ? [] : [1, 2, 3, 4, 5].flatMap(energy => {
+      const group = pairs.filter(p => p.energy === energy);
+      return group.length ? [{ energy, days: group.length, mean_daily_execution: group.reduce((n, p) => n + p.percent, 0) / group.length }] : [];
+    });
+    return {
+      habits, outcomes, weekdays, elapsed: elapsed(c.data.start_date, today), energy_association: { paired_days: pairs.length, minimum: 7, energy_groups },
+      weeks: Array.from({ length: 12 }, (_, i) => ({ week: i + 1, ...this.totals(s, c, i + 1) }))
+    };
   }
   async history(entityId?: string) {
     return this.vault.transact([...DOMAIN_PURPOSES, "history"], async rows => ({
