@@ -35,7 +35,7 @@ let session = false, denied = true, revoked = false, auth = 0, pulls = 0, hold;
 const errors = [], leaks = [];
 page.on("pageerror", () => errors.push("browser error"));
 function check(value) {
-  if ([token, phrase, device_secret, "isolated-credential", "Synthetic note only", "Unsaved private draft", "Finish my first task", "Make time to publish my work", "My studio season"].some(v => value.includes(v))) leaks.push("exposure");
+  if ([token, phrase, device_secret, "isolated-credential", "Synthetic note only", "Unsaved private draft", "Finish my first task", "Make time to publish my work", "My studio season", "Print prototypes"].some(v => value.includes(v))) leaks.push("exposure");
 }
 page.on("console", message => check(message.text()));
 const intercept = async route => {
@@ -130,7 +130,7 @@ const selectKit = async (label, buffer) => {
   await (await chooser).setFiles({ name: "kit.json", mimeType: "application/json", buffer });
 };
 async function secureAccess() {
-  const setup = process.argv.includes("--setup");
+  const setup = process.argv.includes("--setup") || process.argv.includes("--planning");
   if (setup) await page.clock.setFixedTime(new Date("2026-12-07T12:00:00Z"));
   test = "public entry and owner denial";
   await page.goto(origin + "/today");
@@ -208,7 +208,7 @@ async function secureAccess() {
     check(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])));
     assert.equal(leaks.length, 0);
     assert.deepEqual(errors, []);
-    console.log(engine + " first use passed");
+    console.log(engine + (process.argv.includes("--planning") ? " planning passed" : " first use passed"));
     return;
   }
   await click("Get started");
@@ -352,7 +352,7 @@ try {
     console.log(engine + " daily execution passed");
   } else await secureAccess();
 } catch (e) {
-  console.error(engine, test, e.name, e.stack?.match(/(?:daily|run|setup)\.mjs:\d+/)?.[0], errors);
+  console.error(engine, test, e.name, e.stack?.match(/(?:daily|run|setup|planning)\.mjs:\d+/)?.[0], errors);
   console.error("Route", new URL(page.url()).pathname);
   process.exitCode = 1;
 } finally {

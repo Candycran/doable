@@ -52,6 +52,45 @@ export class LocalQueries {
       return { cycle, today: this.daily(s, cycleId, day), score: this.totals(s, cycle) };
     }, true);
   }
+  private syncStatus(rows: View) {
+    const pending = rows.filter(row => row.purpose === "outbox").map(row => row.value as Pending)
+      .filter(p => !["acknowledged", "resolved_superseded"].includes(p.state));
+    return { count: pending.length, attention: pending.some(p => ["conflict", "rejected", "blocked_dependency", "awaiting_declaration"].includes(p.state)) };
+  }
+  private outcomeProgress(s: DomainState, cycleId: string) {
+    return s.all("goal").filter(g => g.data.cycle_id === cycleId).map(g => {
+      const latest = s.all("outcome").filter(o => o.data.goal_id === g.id).sort((a, b) =>
+        b.data.local_date.localeCompare(a.data.local_date) || b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id))[0];
+      const value = latest?.data.value ?? g.data.baseline;
+      // BigInt subtraction preserves tiny changes at large baselines; convert only the final ratio.
+      return { goal_id: g.id, value, progress_percent: 100 * Number(decimal(value) - decimal(g.data.baseline)) / Number(decimal(g.data.target) - decimal(g.data.baseline)) };
+    });
+  }
+  async planning(draftId?: string, number?: number) {
+    return this.snapshot(async (s, rows) => {
+      const cycle = s.all("cycle").find(c => draftId ? c.id === draftId && c.data.status === "draft" : c.data.status === "active");
+      if (!cycle) return null;
+      const { start_date, timezone } = cycle.data;
+      const now = localDate(this.clock(), timezone);
+      const weeks = s.all("week").filter(w => w.data.cycle_id === cycle.id);
+      const timeline = Array.from({ length: 12 }, (_, i) => ({
+        number: i + 1, ...boundaries(start_date, i + 1), confirmed: weeks.some(w => w.data.number === i + 1),
+        score: this.totals(s, cycle, i + 1)
+      }));
+      const occurrences = s.all("occurrence").filter(o => o.data.cycle_id === cycle.id);
+      const logs = this.logs(s, cycle.id);
+      const week = weeks.find(w => w.data.number === number);
+      const actions = number ? week ? occurrences.filter(o => o.data.week_id === week.id) : await proposals(s, cycle.id, number) : [];
+      return {
+        cycle, now, timeline, elapsed: elapsed(start_date, now), week, actions, occurrences, logs, sync: this.syncStatus(rows),
+        goals: s.all("goal").filter(g => g.data.cycle_id === cycle.id),
+        habits: s.all("habit").filter(h => h.data.cycle_id === cycle.id),
+        schedules: s.all("schedule").filter(h => h.data.cycle_id === cycle.id).sort((a, b) => b.data.effective_week - a.data.effective_week),
+        outcomes: s.all("outcome").filter(o => o.data.cycle_id === cycle.id).sort((a, b) => b.data.local_date.localeCompare(a.data.local_date)),
+        progress: this.outcomeProgress(s, cycle.id)
+      };
+    }, true);
+  }
   async setup(includeVision: boolean) {
     return this.snapshot(s => {
       const cycles = s.all("cycle");
@@ -64,9 +103,7 @@ export class LocalQueries {
   /** One authenticated read for the active cycle and its daily execution context. */
   async execution(day?: string) {
     return this.snapshot((s, rows) => {
-      const pending = rows.filter(row => row.purpose === "outbox").map(row => row.value as Pending)
-        .filter(p => !["acknowledged", "resolved_superseded"].includes(p.state));
-      const sync = { count: pending.length, attention: pending.some(p => ["conflict", "rejected", "blocked_dependency", "awaiting_declaration"].includes(p.state)) };
+      const sync = this.syncStatus(rows);
       const cycle = s.all("cycle").find(c => c.data.status === "active");
       if (!cycle) return { sync, data: null, draft: s.all("cycle").some(c => c.data.status === "draft" && c.data.end_date >= localDate(this.clock(), c.data.timezone)) };
       const { start_date, end_date, timezone } = cycle.data;
@@ -137,13 +174,7 @@ export class LocalQueries {
         }
         return { habit_id: h.id, ...rate(selected), current_scheduled_streak: current, longest_scheduled_streak: longest };
       });
-      const outcomes = s.all("goal").filter(g => g.data.cycle_id === cycleId).map(g => {
-        const latest = s.all("outcome").filter(o => o.data.goal_id === g.id).sort((a, b) =>
-          b.data.local_date.localeCompare(a.data.local_date) || b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id))[0];
-        const value = latest?.data.value ?? g.data.baseline;
-        // BigInt subtraction preserves tiny changes at large baselines; convert only the final ratio.
-        return { goal_id: g.id, value, progress_percent: 100 * Number(decimal(value) - decimal(g.data.baseline)) / Number(decimal(g.data.target) - decimal(g.data.baseline)) };
-      });
+      const outcomes = this.outcomeProgress(s, cycleId);
       const weekdays = Array.from({ length: 7 }, (_, i) => ({
         weekday: i + 1,
         ...rate(occurrences.filter(o => o.data.scheduled_date && (new Date(`${o.data.scheduled_date}T00:00:00Z`).getUTCDay() || 7) === i + 1))

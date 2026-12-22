@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Image, useWindowDimensions, View } from "react-native";
 import { access } from "./access";
 import { Setup } from "./Setup";
+import { Planning } from "./Planning";
 import { Daily } from "./Daily";
 import { Google } from "./Google";
 import { Action, Card, Copy, Frame, Heading, layout, MenuItem, PendingCount, Row, Secret, Tabs, tabs } from "./shared";
@@ -145,6 +146,8 @@ function Private({ path }: { path: string; }) {
   const tab = tabs.find(t => path === "/" + t.toLowerCase()) ?? (path.startsWith("/settings") || path === "/reauthenticate" ? "More" : "Home");
   const reauth = path === "/reauthenticate";
   const readiness = m.stage === "ready" || path === "/setup/readiness";
+  if (!readiness && ["/plan", "/goals", "/habits", "/habits/new"].includes(path))
+    return <Planning initial={path === "/goals" ? "goals" : path === "/habits/new" ? "newHabit" : path === "/habits" ? "habits" : "plan"} go={go} />;
   if (!readiness && path === "/setup/cycle" && m.bound && m.data) return <Setup home={() => go("/home")} />;
   if (!readiness && (tab === "Home" || tab === "Today")) return <Daily home={tab === "Home"} go={go} />;
   if (!readiness && path === "/settings/passphrase") return <Form mode="change" />;

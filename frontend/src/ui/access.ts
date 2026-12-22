@@ -293,9 +293,15 @@ class Access {
     this.dailyVault(epoch);
     return state;
   }
+  async planning(epoch: number, draft?: string, week?: number) {
+    const plan = await new LocalQueries(this.dailyVault(epoch)).planning(draft, week);
+    this.dailyVault(epoch);
+    return plan;
+  }
   async saveLocal(epoch: number, command: Extract<Command, {
     type: "activity.record" | "activity.correct" | "journal.save" |
-    "vision.create" | "vision.edit" | "cycle.create" | "cycle.edit" | "goal.create" | "cycle.start";
+    "vision.create" | "vision.edit" | "cycle.create" | "cycle.edit" | "goal.create" | "cycle.start" | "goal.edit" | "habit.create" | "habit.edit" | "habit.archive" |
+    "schedule.append" | "outcome.record" | "outcome.correct" | "week.confirm" | "week.revise";
   }>) {
     const result = await new LocalDomain(this.dailyVault(epoch)).execute(command);
     this.dailyVault(epoch);

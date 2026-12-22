@@ -106,7 +106,8 @@ function ActivityRow({ item, day, edit, quick }: Props & { item: Item; quick: (i
     </Tap>
   </View>;
 }
-export function Today({ day, select, edit, quick, event }: Props & {
+export function Today({ day, select, edit, quick, event, habits }: Props & {
+  habits: (create: boolean) => void;
   select: (date: string) => void; quick: (item: Item) => void; event?: "habit" | "milestone";
 }) {
   const { today, now } = day;
@@ -153,7 +154,9 @@ export function Today({ day, select, edit, quick, event }: Props & {
       <Do pose="encourage" size={144} />
       <Text style={[s.sub, { textAlign: "center" }]}>Make room for your first habit.</Text>
       <Copy small center>You have no activities planned for this day.</Copy>
+      <Action secondary label="Add a habit" onPress={() => habits(true)} />
     </View>}
+    <Action link label="Habit library" onPress={() => habits(false)} />
     {!!unplanned.length && <Copy small>{unplanned.length} extra activities outside your score.</Copy>}
     {future ? <Copy>Recording opens on this date.</Copy> : <View>
       <Heading>Check-ins</Heading>

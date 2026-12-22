@@ -4,7 +4,8 @@ import path from "node:path";
 import { mkdir } from "node:fs/promises";
 
 export async function firstUse({ engine, root, page, context, button, click, see, fill, tab, unlock, expire, label }) {
-  const dir = path.join(root, "tmp/phase04d/screens");
+  const planning = process.argv.includes("--planning") ? await import("./planning.mjs") : null;
+  const dir = path.join(root, planning ? "tmp/phase05a/screens" : "tmp/phase04d/screens");
   await mkdir(dir, { recursive: true });
   const capture = async (name, all = true) => {
     if (engine !== "chromium") return;
@@ -111,6 +112,8 @@ export async function firstUse({ engine, root, page, context, button, click, see
   await capture("06A-entry", false);
   await click("Save goal");
   await see("2 of 5 active goals");
+  const api = { engine, page, context, see, click, fill, label, quotaFault, storageWarning, tab, unlock, button, capture };
+  if (planning) await planning.draft(api);
   await capture("06A");
   await click("Review cycle");
   await see("My studio season");
@@ -146,6 +149,7 @@ export async function firstUse({ engine, root, page, context, button, click, see
   await see("builder");
   await see("Not scored");
   await see("0 of 0 committed");
+  if (planning) return planning.active(api);
   await capture("07A", false);
   await tab("Today");
   await see("5 pending sync");

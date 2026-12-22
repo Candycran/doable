@@ -136,7 +136,7 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
         </>}
         <Action label="Sync and storage" icon="sync" secondary onPress={() => go("/settings/sync")} />
       </> : home ? <Home day={data} edit={edit} openToday={openToday} /> :
-        <Today day={data} event={event} edit={edit} select={date => {
+        <Today day={data} habits={create => go(create ? "/habits/new" : "/habits")} event={event} edit={edit} select={date => {
           if (writing.current || date === data.today.day) return;
           setReading(undefined); select(date); setError(""); setSaved(undefined); setEvent(undefined);
         }} quick={item => void submit({
