@@ -1,5 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { domainRecords, View } from "../src/domain/server-state";
+import { domainRecords, pageRanges, selectPages, SYNC_STATE, View } from "../src/domain/server-state";
+
+describe("authenticated activation selection", () => {
+  it("includes mixed pages, mapped IDs and newer acknowledgements, with legacy fallback", () => {
+    const pages = [
+      ["old", ["vision", "x"]], ["mixed", ["vision", "c"], ["habit", "a"], ["vision", "a"]],
+      ["audit", ["history", "b"]], ["tasks", ["occurrence", "d"]]
+    ].map(([id, ...events]) => ({
+      id, purpose: "shadow", value: {
+        kind: "sync_stage", stage_id: "base", events: events.map(([kind, id]) => ({ kind, id }))
+      }
+    })) as unknown as View;
+    const directory = pageRanges(pages, "base");
+    const state = { epoch: "epoch", base_stage: "base", base_seq: 4, applied_seq: 5, base_pages: directory };
+    const activation = (seq: number, source = "ack") => ({
+      purpose: "control", value: {
+        kind: "sync_activation", epoch: state.epoch, source, seq, pages: [{ id: source + seq, first: "b", last: "b" }]
+      }
+    });
+    const view = [{ purpose: "control", id: SYNC_STATE, value: state },
+    { purpose: "aliases", value: { local_id: "local", canonical_id: "b" } },
+    activation(4), activation(5, "group"), activation(6, "group"), activation(7)] as unknown as View;
+    expect(selectPages("local")(view)).toEqual(["mixed", "group5", "ack7"]);
+    expect(selectPages()(view)).toEqual(["mixed", "tasks"]);
+    expect(selectPages("z")(view)).toEqual([]);
+    state.base_pages = null;
+    expect(selectPages("local")(view)).toBeUndefined();
+  });
+});
 
 describe("confirmed plan projection", () => {
   it("uses only selected membership while retaining the source packets", () => {

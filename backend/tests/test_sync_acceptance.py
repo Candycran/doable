@@ -7,6 +7,10 @@ from tests.test_sync_browser import run_browser
 pytestmark = pytest.mark.postgres
 
 
+def test_short_queue_profile(settings, admin_engine, signed_token, clock):
+    run_browser(settings, admin_engine, signed_token, clock, "webkit", "queue.mjs", timeout=240)
+
+
 def test_activity_receipt_restarts(settings, admin_engine, signed_token, clock):
     run_browser(settings, admin_engine, signed_token, clock, "chromium", "credit.mjs", timeout=240)
 

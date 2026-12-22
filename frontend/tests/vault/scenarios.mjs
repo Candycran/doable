@@ -149,6 +149,43 @@ test("real transaction abort and quota-error fault injection are atomic", async 
   assert.equal(r.reservations, 6);
 });
 
+test("batch collisions, repeated key budgets and late write failures are atomic", async ({ page, assert }) => {
+  await setup(page);
+  const results = await page.evaluate(async () => {
+    const { reserveNonces, ATTEMPT_LIMIT } = vaultTest;
+    const key = (await v.db.header()).keyId + ":drafts";
+    let collision, budget, abort;
+    try { await reserveNonces(v.db, [key, key], () => "11".repeat(12)); } catch (e) { collision = e.code; }
+    const collisionRows = await v.db.nonces.count();
+    const writes = Array.from({ length: 18 }, (_, index) => ({
+      purpose: "drafts", id: crypto.randomUUID(), expectedRevision: 0, value: { index }
+    }));
+    const reject = (_key, packet) => {
+      if (packet.id === writes[17].id) throw new DOMException("Synthetic last write", "QuotaExceededError");
+    };
+    v.db.packets.hook("creating", reject);
+    try { await v.transact([], async () => ({ writes, result: null })); } catch (e) { abort = e.code; }
+    finally { v.db.packets.hook("creating").unsubscribe(reject); }
+    const charged = (await v.db.budgets.get(key)).count;
+    await v.db.budgets.put({ keyId: key, count: ATTEMPT_LIMIT - 1 });
+    try { await reserveNonces(v.db, [key, key]); } catch (e) { budget = e.code; }
+    return { collision, collisionRows, abort, charged, budget, reservations: await v.db.nonces.count(),
+      remaining: ATTEMPT_LIMIT - (await v.db.budgets.get(key)).count, packets: await v.db.packets.count() };
+  });
+  const duplicate = await page.evaluate(async () => {
+    const id = crypto.randomUUID(), other = crypto.randomUUID();
+    const put = key => ({ purpose: "records", id: key, expectedRevision: 0, value: { synthetic: true } });
+    await v.transact([], async () => ({ writes: [put(id)], result: null }));
+    let code;
+    try { await v.transact([], async () => ({ writes: [put(other), put(id)], result: null })); }
+    catch (e) { code = e.code; }
+    return { code, original: await v.read("records", id), packets: await v.db.packets.count() };
+  });
+  assert.deepEqual(duplicate, { code: "REVISION_CONFLICT", original: { synthetic: true }, packets: 1 });
+  assert.deepEqual(results, { collision: "NONCE_COLLISION", collisionRows: 0, abort: "STORAGE_FULL_NOT_SAVED",
+    charged: 18, budget: "KEY_ROTATION_REQUIRED", reservations: 18, remaining: 1, packets: 0 });
+});
+
 test("nonce reservations precede encryption, survive failure and enforce budget", async ({ page, assert }) => {
   await setup(page);
   const r = await page.evaluate(async () => {

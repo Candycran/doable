@@ -328,3 +328,85 @@ will use a dedicated development branch.
   [the report](PHASE_03B4_REPORT.md). Maximum-history latency and memory
   remain release risks. Keep archive immutability, all security controls and
   physical-device and deployment gates. Stop for owner review.
+
+## Phase 04A, 15 December 2026
+
+- D04A-01: Owner approved Phase 03 desktop and functional acceptance. Fast-forwarded
+  main from 797b72a to 86d9185 and branched phase-04-core-mobile-ui from there.
+  Physical, performance and release gates remain open.
+- D04A-02: Use the existing Expo Web stack, local fonts, approved SVG geometry
+  and byte-identical walk/sit assets. Guard private routes using the in-memory
+  vault session. Explicit development states replace unimplemented tab content.
+  Authorised security changes supersede PIN examples and install claims.
+- D04A-03: Google is for server access only. First setup checks the owner session.
+  Keep recovery-kit verification local. Bind devices explicitly and show initial
+  snapshot readiness separately from application availability. Locking clears
+  transient inputs and closes sync. Server sign-out also locks, preserves encrypted
+  work and does not revoke a device or erase local data.
+- D04A-04: [Phase 04B](PHASE_04B_GATE.md) must address retained-history cost,
+  snapshot latency and memory before daily execution interfaces. Keep all
+  Phase 06 work separate. Stop at 04A for owner review.
+
+## Phase 04B, 17 December 2026
+
+- D04B-01 Keep the existing vault format. Decode canonical lowercase hex
+  without per-byte matches. A serial worker request may open up to 32 packets
+  and 512 KiB of ciphertext from one vault, key, purpose and generation.
+  Derive the same non-extractable purpose key once per batch and authenticate
+  each packet independently. No plaintext or key cache survives a request.
+- D04B-02 Store optional page ranges inside the encrypted activation only
+  after validation of the full generation. Resolve aliases and page addresses
+  under the existing writer lock. A missing selected page fails the transaction.
+  Older and highly fragmented generations retain the full scan. Keep full
+  reconciliation, receipt, history and conflict checks.
+- D04B-03 Share a single daily projection between cycle score and today's data.
+  Navigation has no dependency on the full history query. Keep snapshot and
+  group limits, atomic commits, durable nonce reservations and lock fencing.
+- D04B-04 Align the existing Expo and Router pins to 58.1.4 and 58.1.1 after
+  the SDK compatibility check flagged the previous patches. The compiled
+  vault worker and synthetic test client remained byte-identical.
+- D04B-05 Keep the checkpoint open for owner review. WebKit daily writes
+  exceeded the 1 s p95 goal under isolation and the 113-operation run took
+  1188.06 s with competing load. Follow the focused investigation in
+  [the report](PHASE_04B_REPORT.md) before closing the performance gate.
+- D04B-06 After approval of `1fc2fcf`, charge every nonce attempt inside the
+  existing durable reservation transaction. Insert new packets with a unique
+  key check and authenticate existing packets before revision-checked updates.
+  Read full shadow ranges in bounded groups and keep sparse reads exact.
+- D04B-07 The isolated WebKit daily and receipt recovery runs satisfy the
+  desktop gate. Retain the prior measurements for comparison. Keep memory
+  pressure, input latency and physical devices at the release gate. The test
+  harness honours observed server backoff with the same 12-attempt cap.
+  Stop for owner review before any Phase 04C work.
+
+## Phase 04C daily execution
+
+- D04C-01 The owner approved 04B at `07501b6`. Home and Today use a single
+  authenticated daily view and the existing local commands. Calendar progress,
+  dated completions and weekly execution have distinct labels. A flexible
+  session affects its week. Journals have no execution credit.
+- D04C-02 Undo prepares a zero-value correction for review. Saving needs a
+  reason and the current revision. No commitment or log is deleted. The UI
+  reports local success only after the transaction and keeps sync status separate.
+- D04C-03 The three 09D sleep choices map to 1, 3 and 5 on the domain scale.
+  Existing intermediate ratings stay visible and unchanged until explicitly
+  replaced. 10B uses static Reflective Do per OPEN-03. 08C omits the creation
+  action until habit planning is implemented. The release gates from 04B remain.
+
+## Phase 04D first use and core acceptance
+
+- D04D-01 Owner approved 04C at `d8bc981`. After enrolment and snapshot
+  activation, continue through 04A–06B. Returning owners with an active
+  cycle go to Home. An unlocked owner can resume a saved draft. Expired
+  drafts remain stored and do not prevent fresh setup.
+- D04D-02 Get started opens vision entry. Skip introduction goes directly
+  to cycle details, with Back available for vision. The cycle command
+  accepts a nullable vision link and snapshots the chosen vision. Resume
+  uses committed vault records. Unsaved field values clear on lock.
+- D04D-03 The draft uses the device time zone by default and accepts an
+  explicit zone before saving. Dates and zone are fixed on draft creation.
+  Use the four 05A markers and five 05B identities. The review uses the
+  chosen static identity. No example goals, schedules or commitments.
+- D04D-04 Initial goal entry supports the one-to-five start requirement.
+  No weekly commitments are confirmed during onboarding. Management,
+  lead actions and planning stay in Phase 05 pending separate approval.

@@ -1,18 +1,18 @@
 import { Vault } from "../vault/vault";
-import { boundaries, completion, elapsed, localDate, score } from "./calculations";
+import { add, boundaries, completion, elapsed, localDate, score } from "./calculations";
 import { AnyEntity, Entity } from "./entities";
 import { DomainState, proposals } from "./planning";
 import { orderPending, Pending } from "./contracts";
 import { date, decimal } from "./validation";
-import { DOMAIN_PURPOSES, domainRecords, activeEvents } from "./server-state";
+import { DOMAIN_PURPOSES, domainRecords, activeEvents, selectPages, View } from "./server-state";
 
 export class LocalQueries {
   constructor(private vault: Vault, private clock: () => string = () => new Date().toISOString()) { }
-  private async snapshot<T>(query: (s: DomainState) => T | Promise<T>) {
+  private async snapshot<T>(query: (s: DomainState, rows: View) => T | Promise<T>, daily = false) {
     return this.vault.transact(DOMAIN_PURPOSES, async rows => {
       const s = new DomainState(domainRecords(rows)); const detach = this.vault.onLock(() => s.clear());
-      try { return { writes: [], result: await query(s) }; } finally { s.clear(); detach(); }
-    }, true);
+      try { return { writes: [], result: await query(s, rows) }; } finally { s.clear(); detach(); }
+    }, true, daily ? { shadow: selectPages() } : {});
   }
   async records(kind?: AnyEntity["kind"], cycleId?: string) {
     return this.snapshot(s => [...s.records.values()].filter(r => (!kind || r.kind === kind) &&
@@ -44,23 +44,81 @@ export class LocalQueries {
     return this.snapshot(s => { const c = s.cycle(cycleId, false); if (week !== undefined) boundaries(c.data.start_date, week); return this.totals(s, c, week); });
   }
   async today(cycleId: string, day?: string) {
+    return this.snapshot(s => this.daily(s, cycleId, day), true);
+  }
+  async dashboard(cycleId: string, day?: string) {
     return this.snapshot(s => {
-      const c = s.cycle(cycleId, false); const today = localDate(this.clock(), c.data.timezone); const selected = day ?? today; date(selected);
-      const n = elapsed(c.data.start_date, selected).week; const plans = new Set(s.all("week").filter(w => w.data.cycle_id === cycleId && w.data.number === n).map(w => w.id));
-      const logs = this.logs(s, cycleId), byOccurrence = new Map(logs.filter(a => a.occurrence_id).map(a => [a.occurrence_id!, a]));
-      const present = (o: Entity<"occurrence">) => {
-        const log = byOccurrence.get(o.id); return {
-          ...o, log: log ?? null,
-          state: log ? completion(log.value, o.data.target, log.status) : o.data.due_date < today ? "missed" : "pending"
-        };
-      };
+      const cycle = s.cycle(cycleId, false);
+      return { cycle, today: this.daily(s, cycleId, day), score: this.totals(s, cycle) };
+    }, true);
+  }
+  async setup(includeVision: boolean) {
+    return this.snapshot(s => {
+      const cycles = s.all("cycle");
+      const drafts = cycles.filter(c => c.data.status === "draft" && c.data.end_date >= localDate(this.clock(), c.data.timezone));
+      const goals = s.all("goal").filter(g => g.data.active && drafts.some(c => c.id === g.data.cycle_id));
+      const visions = includeVision ? s.all("vision").filter(v => !v.data.archived_at) : [];
+      return { active: cycles.some(c => c.data.status === "active"), drafts, goals, visions };
+    }, !includeVision);
+  }
+  /** One authenticated read for the active cycle and its daily execution context. */
+  async execution(day?: string) {
+    return this.snapshot((s, rows) => {
+      const pending = rows.filter(row => row.purpose === "outbox").map(row => row.value as Pending)
+        .filter(p => !["acknowledged", "resolved_superseded"].includes(p.state));
+      const sync = { count: pending.length, attention: pending.some(p => ["conflict", "rejected", "blocked_dependency", "awaiting_declaration"].includes(p.state)) };
+      const cycle = s.all("cycle").find(c => c.data.status === "active");
+      if (!cycle) return { sync, data: null, draft: s.all("cycle").some(c => c.data.status === "draft" && c.data.end_date >= localDate(this.clock(), c.data.timezone)) };
+      const { start_date, end_date, timezone } = cycle.data;
+      const now = localDate(this.clock(), timezone);
+      const selected = day && day >= start_date && day <= end_date ? day : now;
+      const position = elapsed(start_date, selected);
+      if (!position.week || !position.day) return { sync, data: null, outside: { title: cycle.data.title, start_date, end_date, now, timezone } };
+      const week = position.week;
+      const start = boundaries(start_date, week).week_start;
+      const today = this.daily(s, cycle.id, selected);
+      for (const items of [today.dated, today.flexible])
+        items.sort((a, b) => a.data.title.localeCompare(b.data.title) || a.data.slot - b.data.slot || a.id.localeCompare(b.id));
+      const weekly = this.totals(s, cycle, week);
+      const goals = new Map(s.all("goal").filter(g => g.data.cycle_id === cycle.id).map(g => [g.id, g.data.title]));
+      const returning = selected === now && this.afterMiss(s, cycle.id, now);
       return {
-        day: selected, dated: s.all("occurrence").filter(o => o.data.cycle_id === cycleId && o.data.scheduled_date === selected).map(present),
-        flexible: s.all("occurrence").filter(o => plans.has(o.data.week_id) && o.data.slot > 0).map(present),
-        unplanned: logs.filter(l => !l.occurrence_id && l.local_date === selected),
-        journals: s.all("journal").filter(j => j.data.cycle_id === cycleId && j.data.local_date === selected), score: this.totals(s, c, undefined, selected)
+        sync, data: {
+          cycle, now, today, weekly, goals, returning, week, dayNumber: position.day,
+          dates: Array.from({ length: 7 }, (_, i) => add(start, i))
+        }
       };
-    });
+    }, true);
+  }
+  private afterMiss(s: DomainState, cycleId: string, now: string) {
+    const logs = new Map(this.logs(s, cycleId).map(log => [log.occurrence_id, log]));
+    const latest = new Map<string, string>(), completed = new Map<string, string>();
+    for (const occurrence of s.all("occurrence")) {
+      const { habit_id, scheduled_date, cycle_id, target } = occurrence.data;
+      if (cycle_id !== cycleId || !habit_id || !scheduled_date || scheduled_date >= now) continue;
+      if ((latest.get(habit_id) ?? "") < scheduled_date) latest.set(habit_id, scheduled_date);
+      const log = logs.get(occurrence.id);
+      if (log && completion(log.value, target, log.status) === "completed" && (completed.get(habit_id) ?? "") < scheduled_date)
+        completed.set(habit_id, scheduled_date);
+    }
+    return [...completed].some(([habit, day]) => latest.get(habit)! > day);
+  }
+  private daily(s: DomainState, cycleId: string, day?: string) {
+    const c = s.cycle(cycleId, false); const today = localDate(this.clock(), c.data.timezone); const selected = day ?? today; date(selected);
+    const n = elapsed(c.data.start_date, selected).week; const plans = new Set(s.all("week").filter(w => w.data.cycle_id === cycleId && w.data.number === n).map(w => w.id));
+    const logs = this.logs(s, cycleId), byOccurrence = new Map(logs.filter(a => a.occurrence_id).map(a => [a.occurrence_id!, a]));
+    const present = (o: Entity<"occurrence">) => {
+      const log = byOccurrence.get(o.id); return {
+        ...o, log: log ?? null,
+        state: log ? completion(log.value, o.data.target, log.status) : o.data.due_date < today ? "missed" : "pending"
+      };
+    };
+    return {
+      day: selected, dated: s.all("occurrence").filter(o => o.data.cycle_id === cycleId && o.data.scheduled_date === selected).map(present),
+      flexible: s.all("occurrence").filter(o => plans.has(o.data.week_id) && o.data.slot > 0).map(present),
+      unplanned: logs.filter(l => !l.occurrence_id && l.local_date === selected),
+      journals: s.all("journal").filter(j => j.data.cycle_id === cycleId && j.data.local_date === selected), score: this.totals(s, c, undefined, selected)
+    };
   }
   async insights(cycleId: string) {
     return this.snapshot(s => {

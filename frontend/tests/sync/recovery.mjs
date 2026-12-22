@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { installMetrics } from "./profile.mjs";
 import { origin, devices, results, record, pass, interact, returnToDevice, login, open, device, command, sync, read, edit, day } from "./acceptance.mjs";
 try {
   const a = await device(), vision = crypto.randomUUID();
@@ -65,8 +66,25 @@ try {
   await a.context.route("**/api/v1/sync/push", interrupt);
   assert.equal(await a.page.evaluate(() => coordinator.run()), "retry_later");
   await a.context.close(); await open(a); await login(a, true);
+  await a.page.evaluate(installMetrics);
   await a.context.route("**/api/v1/sync/push", interrupt); await sync(a);
-  assert.ok((await a.page.evaluate(() => coordinator.storage.queue())).every(p => p.state === "acknowledged"));
+  const drain = await a.page.evaluate(() => readMetrics());
+  results.measurements.push({ task: "drain", ...drain });
+  assert.ok(drain.times.foregroundClick?.count > 0);
+  const verified = await a.page.evaluate(async () => {
+    const queue = await coordinator.storage.queue();
+    let matching = 0;
+    for (const p of queue) {
+      if (p.state === "acknowledged" && p.receipt.status === "accepted" &&
+          p.receipt.operation_id === p.intent.operation_id && p.receipt.digest === p.digest &&
+          await domainTest.digest(p.intent) === p.digest) matching++;
+    }
+    return { matching, identities: queue.map(p => [p.intent.operation_id, p.digest]) };
+  });
+  assert.equal(verified.matching, before.queue.length);
+  assert.deepEqual(verified.identities, before.queue.map(p => p.slice(0, 2)));
+  assert.equal(verified.matching, 113);
+  results.measurements.push({ task: "verified-receipts", matching: verified.matching });
   await pass("Repeated post-commit response loss and browser restart recover the original chain receipts");
   // Explicit revoked-device recovery on a newly enrolled device; credentials are never copied.
   await login(a, true);

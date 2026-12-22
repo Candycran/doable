@@ -1,0 +1,53 @@
+{
+  "scope": "Synthetic desktop only, warm app, reduced motion",
+  "base": "07501b6",
+  "browsers": [
+    {
+      "engine": "chromium",
+      "version": "159.0.8154.6",
+      "daily": "passed",
+      "secureAccess": "passed",
+      "offlineDomainPassed": 8
+    },
+    {
+      "engine": "firefox",
+      "version": "159.0",
+      "daily": "passed",
+      "secureAccess": "passed",
+      "offlineDomainPassed": 8
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "daily": "passed",
+      "secureAccess": "passed",
+      "offlineDomainPassed": 8
+    }
+  ],
+  "offlineDomainCases": [
+    "shared Python/PostgreSQL and TypeScript/browser lifecycle cases",
+    "D01-D08 complete 12-week offline lifecycle with actual browser process restart",
+    "D02-D05 lifecycle restrictions, revisions, uniqueness and immutable late supplements",
+    "atomic multi-record rollback, quota fault and lock during preparation",
+    "cooperating tabs serialize command validation and reject stale revisions",
+    "D02-D06 exact duration/quantity, limits, goal lifecycle, UTF-8 bounds and query isolation",
+    "natural-key uniqueness is transactional across tabs",
+    "lock fences commands before asynchronous intent hashing"
+  ],
+  "screenshotSha256": {
+    "07A-390x844.png": "46e7a5fc023219f8658938b67d031ef445cf18a1fda128b4ddad1d6aa59bd0c1",
+    "07B-390x844.png": "6300e87fe450869c203a495dfb5c8dd1b0e045e62c99a0f89a0ab522d9a887a3",
+    "08A-320x568.png": "e77940852c3694581d7e348d48bc96590d751e099a28053bcc68cd809a1f7a6f",
+    "08A-390x844.png": "c6678c09a433a466a4240c7178ae0ded01303af117d4d44d5289b5f72078aab4",
+    "08B-390x844.png": "f1db6abc0cd7ef7c3cab3602fc4f6a0024b2a62f5c9bc254449bf369abc3adfb",
+    "08C-390x844.png": "5ede666228630a8fc33b14963e03e02bdfa54a6b5d394d6462a5b27af58fdee9",
+    "09A-390x844.png": "f60ba6bc8fb1674bf80f4b861f7536f2b7727072860182fbec90ff550cff93f1",
+    "09B-390x844.png": "3a79681b6fbfbef8c33a3e9db7621d5b8b5d3e477ef91f8d79eed0bb05821b53",
+    "09C-360x412.png": "37ce9ff3cf1e08f1ed8ddb4c5c1bf15b12a485deebea4275e5ccdd6920a0c5f8",
+    "09C-390x844.png": "3c09bb816ff556c776ec8a7146c347c57551753e067636bcd9df5992043ccab3",
+    "09D-390x844.png": "4b90485abcbbc3c5a799793e27ab2e89f1b5769d497c4e92c8144be52448c3a5",
+    "09E-390x844.png": "4134c4f7c5a976cd39669433fb471d09c0c01b863dbe082c796be14ed6cd36ad",
+    "10A-390x844.png": "11a31e5e563b577fc7b9a8492946bda3c6198bada7b051a6907f85f0685926c7",
+    "10B-390x844.png": "518613ff0dd466f6fcd3d6a80e3e08e1c1077120ccc155296da0e8a25449377f"
+  }
+}

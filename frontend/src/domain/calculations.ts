@@ -27,7 +27,7 @@ function calendar(value: string): Date {
   }
   return parsed;
 }
-function add(value: string, days: number): string {
+export function add(value: string, days: number): string {
   const parsed = calendar(value);
   parsed.setUTCDate(parsed.getUTCDate() + days);
   return parsed.toISOString().slice(0, 10);

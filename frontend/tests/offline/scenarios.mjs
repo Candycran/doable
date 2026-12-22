@@ -1,6 +1,6 @@
 // Disposable synthetic records only; all domain operations run with browser networking disabled.
 export const tests = [];
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 const lifecycle = JSON.parse(await readFile(new URL("../../../shared/contracts/lifecycle.json", import.meta.url), "utf8"));
 const test = (name, fn) => tests.push([name, fn]);
 const phrase = "synthetic orchard cobalt otter meadow lantern";
@@ -45,6 +45,20 @@ async function weeks(page, from, to) {
     // A real user interacts between weeks; do not disable the production inactivity policy.
     await page.mouse.click(1, 1);
     result = await page.evaluate(async ({ from, to }) => {
+    const samples = window.workload ??= { record: [], correct: [], dashboard: [] };
+    const timed = async (key, fn) => {
+      const phases = {};
+      window.measurePhase = (name, ms, count) => {
+        const p = phases[name] ??= { ms: 0, count: 0 };
+        p.ms += ms; p.count += count;
+      };
+      const start = performance.now();
+      const value = await fn();
+      samples[key].push(performance.now() - start);
+      delete window.measurePhase;
+      if (phases.selection) (samples.phases ??= []).push({ key, phases });
+      return value;
+    };
     for (let week = from; week <= to; week++) {
       at(day(week));
       await execute({ type: "week.confirm", cycle_id: s.cycle, week, payload: {} });
@@ -59,7 +73,12 @@ async function weeks(page, from, to) {
       for (let i = 0; i < Math.min(3, dated.length); i++) {
         const o = dated[i]; at(o.data.scheduled_date);
         const id = crypto.randomUUID();
-        await execute({ type: "activity.record", entity_id: o.id, payload: { id, local_date: o.data.scheduled_date, value: i === 0 ? "1" : "0", status: i === 2 ? "skipped" : "recorded", reason: i === 2 ? "Synthetic skip" : "" } });
+        const payload = { id, local_date: o.data.scheduled_date, value: i === 0 ? "1" : "0", status: i === 2 ? "skipped" : "recorded", reason: i === 2 ? "Synthetic skip" : "" };
+        await timed("record", () => execute({ type: "activity.record", entity_id: o.id, payload }));
+        if (i !== 1) await timed("correct", () => execute({ type: "activity.correct", entity_id: id, expected_revision: 1,
+          payload: { ...payload, note: "Synthetic corrected annotation", reason: "Synthetic annotation correction" } }));
+        const dashboard = await timed("dashboard", () => q.dashboard(s.cycle));
+        if (!dashboard.today.dated.some(item => item.log?.id === id)) throw Error("Dashboard missed committed activity");
         if (week === 1 && i === 1) { s.correction = id; s.correctedDay = o.data.scheduled_date; }
       }
       at(day(week, 6));
@@ -86,7 +105,8 @@ async function weeks(page, from, to) {
 }
 
 test("D01-D08 complete 12-week offline lifecycle with actual browser process restart", async ({ launcher, origin, output, name, restrictNetwork, assert }) => {
-  const profile = `${output}/profiles/domain-${name}-${crypto.randomUUID()}`;
+  // Leave room for WebKit's nested IndexedDB filenames on Windows.
+  const profile = `${output}/p/${crypto.randomUUID()}`;
   let context, page;
   async function open(resume) {
     context = await launcher.launchPersistentContext(profile, { headless: true }); await restrictNetwork(context);
@@ -98,12 +118,16 @@ test("D01-D08 complete 12-week offline lifecycle with actual browser process res
     const midway = await weeks(page, 1, 6);
     console.log(`${name}: offline scenario weeks 1-6 committed; restarting browser process`);
     assert.equal(midway.score.total, 38); assert.equal(midway.score.completed, 12);
+    const first = await page.evaluate(() => workload);
     await context.close(); await open({ vaultId: midway.vaultId, state: midway.state });
     const reopened = await page.evaluate(async () => ({ records: (await q.records()).length, history: (await q.history()).length, pending: (await q.pending()).length }));
     assert.deepEqual(reopened, { records: midway.recordCount, history: midway.auditCount, pending: midway.pendingCount });
     const end = await weeks(page, 7, 12);
     console.log(`${name}: offline scenario weeks 7-12 committed; verifying archive and copy`);
     assert.equal(end.score.total, 92); assert.equal(end.score.completed, 24);
+    const second = await page.evaluate(() => workload);
+    for (const key of Object.keys(first)) first[key].push(...second[key]);
+    await writeFile(`${output}/workload-${name}.json`, JSON.stringify(first));
     // Independent expectation: 2*9 + 2*5 + 0 + 7*9 + one future addition = 92.
     const final = await page.evaluate(async () => {
       await execute({ type: "cycle.end", entity_id: s.cycle, expected_revision: 2, payload: { reason: "Synthetic completed cycle" } });
