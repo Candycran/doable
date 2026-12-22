@@ -3,6 +3,7 @@ import { access } from "./access";
 import { Action, Copy, Frame, Heading, Tabs } from "./shared";
 import { Tap } from "./DailyControls";
 import { Page, Plan, Props, Route } from "./PlanControls";
+import { Weeks } from "./Weeks";
 import { Goals } from "./Goals";
 import { Habits } from "./Habits";
 
@@ -55,7 +56,7 @@ export function Planning({ initial, draft, go }: { initial: Page; draft?: string
     writing.current = true; work(true); warn(""); notify("");
     let committed = false;
     try {
-      await session.saveLocal(m.epoch, command);
+      await session.saveLocal(m.epoch, command, command.type === "week.confirm" ? plan.reviewedProposal : undefined);
       committed = true;
       if (serial.current !== token) return;
       const updated = await session.planning(m.epoch, draft, next.week);
@@ -72,7 +73,7 @@ export function Planning({ initial, draft, go }: { initial: Page; draft?: string
   const lock = session.lock;
   const navigation = draft ? <Action label="Return to cycle goals" secondary disabled={busy} onPress={() => go("/setup/cycle")} /> :
     <Tabs current={library ? "Today" : "Plan"} select={tab => {
-      if (tab === "Plan" && !library && route.page !== "plan") open({ page: "plan" });
+      if (initial === "plan" && tab === "Plan" && route.page !== "plan") open({ page: "plan" });
       else go("/" + tab.toLowerCase());
     }} />;
   if (!plan) return <Frame lock={lock} navigation={navigation} error={error}>
@@ -85,9 +86,12 @@ export function Planning({ initial, draft, go }: { initial: Page; draft?: string
   const props = { plan, route, open, busy, error, save };
   const status = m.reason ? "Sync paused" : m.busy ? "Syncing" : plan.sync.attention ? "Review sync" :
     plan.sync.count ? plan.sync.count + " pending sync" : m.online ? "Saved on device" : "Offline";
-  const body = library ? <Habits {...props} /> : <Goals {...props} />;
+  const body = ["plan", "weekly", "week", "cycle"].includes(route.page) ? <Weeks {...props} /> : library ? <Habits {...props} /> : <Goals {...props} />;
   if (forms) return body;
-  return <Frame key={route.page} lock={lock} navigation={navigation} busy={busy} error={error} notice={notice}
+  const footer = route.page === "goals" && plan.goals.filter(g => g.data.active).length < 5 ?
+    <Action label="Add goal" onPress={() => open({ page: "newGoal" })} /> :
+    route.page === "habits" ? <Action label="Add habit" onPress={() => open({ page: "newHabit" })} /> : undefined;
+  return <Frame footer={footer} key={route.page} lock={lock} navigation={navigation} busy={busy} error={error} notice={notice}
     status={draft ? <Copy small>Draft</Copy> : <Tap wide label="Sync status" press={() => go(m.reason ? "/reauthenticate" : "/settings/sync")}>
       <Copy small center>{status}</Copy></Tap>}>
     {body}

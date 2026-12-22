@@ -82,7 +82,7 @@ function Dates({ day, select }: { day: Day; select: (day: string) => void; }) {
   </>;
 }
 
-function ActivityRow({ item, day, edit, quick }: Props & { item: Item; quick: (item: Item) => void; }) {
+function ActivityRow({ item, day, edit, quick, record }: Props & { record: (item: Item) => void; item: Item; quick: (item: Item) => void; }) {
   const { data, log, state } = item;
   const complete = state === "completed";
   const binary = data.target_type === "binary";
@@ -99,14 +99,15 @@ function ActivityRow({ item, day, edit, quick }: Props & { item: Item; quick: (i
   return <View style={[s.line, { flexDirection: "row", alignItems: "center", paddingVertical: 8 }]}>
     {binary && !log && !future && day.today.day === day.now ?
       <Tap label={"Complete " + title} press={() => quick(item)}>{mark}</Tap> :
-      <View style={{ width: 44 }}>{mark}</View>}
+      !future ? <Tap label={"Record " + title} press={() => record(item)}>{mark}</Tap> : <View style={{ width: 44 }}>{mark}</View>}
     <Tap wide label={title + ", " + details} press={() => edit(item)}>
       <Text style={s.label}>{title}</Text>
       <Copy small>{details}</Copy>
     </Tap>
   </View>;
 }
-export function Today({ day, select, edit, quick, event, habits }: Props & {
+export function Today({ day, select, edit, quick, event, habits, record }: Props & {
+  record: (item: Item) => void;
   habits: (create: boolean) => void;
   select: (date: string) => void; quick: (item: Item) => void; event?: "habit" | "milestone";
 }) {
@@ -121,7 +122,7 @@ export function Today({ day, select, edit, quick, event, habits }: Props & {
     byGoal.set(item.data.goal_id, group);
   }
   const future = today.day > now;
-  const rows = (items: Item[]) => items.map(item => <ActivityRow key={item.id} item={item} day={day} edit={edit} quick={quick} />);
+  const rows = (items: Item[]) => items.map(item => <ActivityRow key={item.id} item={item} day={day} edit={edit} quick={quick} record={record} />);
   return <>
     <Dates day={day} select={select} />
     {dated.length || flexible.length ? <>

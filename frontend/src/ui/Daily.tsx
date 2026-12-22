@@ -6,7 +6,7 @@ import { Action, Copy, Frame, Heading, HomeIntro, Tabs } from "./shared";
 import { DailyCommand, Do, EditorProps, format, Reading, s, Tap } from "./DailyControls";
 import { Editor, Home, Journal, Today } from "./DailyViews";
 import { CheckIn, Saved } from "./CheckIn";
-import { Activity } from "./Activity";
+import { Activity, ActivitySaved } from "./Activity";
 
 function failure(error: unknown) {
   switch ((error as { code?: string; })?.code) {
@@ -27,6 +27,7 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
   const m = session.snapshot();
   const [reading, setReading] = useState<Reading>();
   const [editor, setEditor] = useState<Editor>();
+  const [focused, focus] = useState<string>();
   const [saved, setSaved] = useState<Journal | "activity">();
   const [event, setEvent] = useState<"habit" | "milestone">();
   const [busy, setBusy] = useState(false);
@@ -37,10 +38,10 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
   const token = useRef(0);
   const data = reading?.data;
   const success = saved === "morning" || saved === "evening";
-  const edit = (next?: Editor) => {
+  const edit = (next?: Editor, record?: string) => {
     if (writing.current) return;
     token.current++;
-    setEditor(next); setError(""); setSaved(undefined); setEvent(undefined);
+    focus(record); setEditor(next); setError(""); setSaved(undefined); setEvent(undefined);
     if (!next) refresh(r => r + 1);
   };
   useEffect(() => () => { token.current++; }, []);
@@ -104,7 +105,12 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
   };
   const openToday = () => { if (home || day) go("/today"); edit(); select(undefined); };
   const form: EditorProps | undefined = data && { day: data, busy, error, close: () => edit(), save: command => void submit(command) } || undefined;
-  if (form && editor && typeof editor === "object") return <Activity {...form} item={editor} />;
+  if (form && editor && typeof editor === "object") return <Activity {...form} item={editor} focused={!!focused} />;
+  if (data && focused && saved === "activity") {
+    const item = [...data.today.dated, ...data.today.flexible].find(o => o.id === focused);
+    if (item?.log) return <ActivitySaved day={data} item={item} correct={() => edit(item, item.id)}
+      close={() => edit()} go={go} event={event} />;
+  }
   if (form && typeof editor === "string" && editor !== "return") return <CheckIn {...form} kind={editor} />;
   if (data && success) return <Saved day={data} kind={saved} openToday={openToday} finish={() => home ? edit() : go("/home")} />;
   if (data && editor === "return") return <Frame lock={session.lock} footer={<Action label="Open Today" onPress={openToday} />}>
@@ -136,7 +142,7 @@ export function Daily({ home, go }: { home: boolean; go: (path: string) => void;
         </>}
         <Action label="Sync and storage" icon="sync" secondary onPress={() => go("/settings/sync")} />
       </> : home ? <Home day={data} edit={edit} openToday={openToday} /> :
-        <Today day={data} habits={create => go(create ? "/habits/new" : "/habits")} event={event} edit={edit} select={date => {
+        <Today day={data} record={item => edit(item, item.id)} habits={create => go(create ? "/habits/new" : "/habits")} event={event} edit={edit} select={date => {
           if (writing.current || date === data.today.day) return;
           setReading(undefined); select(date); setError(""); setSaved(undefined); setEvent(undefined);
         }} quick={item => void submit({

@@ -11,11 +11,12 @@ export async function firstUse({ engine, root, page, context, button, click, see
     if (engine !== "chromium") return;
     for (const [width, height] of all ? [[320, 568], [360, 800], [430, 932], [390, 844]] : [[390, 844]]) {
       await page.setViewportSize({ width, height });
-      await page.evaluate(async () => {
+      await page.evaluate(async reset => {
+        if (reset) document.querySelector('[data-testid="content"]').scrollTop = 0;
         await document.fonts.ready;
         await Promise.all(Array.from(document.images, image => image.decode()));
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      });
+      }, !!planning);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth ||
         [...document.querySelectorAll('button,[role=button],[role=tab],input,textarea')].some(control => {
           const b = control.getBoundingClientRect();

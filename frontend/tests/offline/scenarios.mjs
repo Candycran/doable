@@ -158,6 +158,24 @@ test("D01-D08 complete 12-week offline lifecycle with actual browser process res
   } finally { await context?.close(); }
 });
 
+test("reviewed weekly proposal rejects changes before confirmation", async ({ page, context, assert }) => {
+  await setup(page); await context.setOffline(true); await seed(page);
+  const result = await page.evaluate(async () => {
+    const before = await q.planning(undefined, 2);
+    await execute({ type: "habit.edit", entity_id: s.daily, expected_revision: 1, payload: { title: "Changed after review" } });
+    const confirm = { type: "week.confirm", command_id: crypto.randomUUID(), cycle_id: s.cycle, week: 2, payload: {} };
+    const count = (await q.pending()).length;
+    await mustReject(() => d.execute(confirm, before.reviewedProposal), "REVISION_CONFLICT");
+    const fresh = await q.planning(undefined, 2);
+    if (fresh.week || count !== (await q.pending()).length) throw Error("Stale proposal committed");
+    const first = await d.execute(confirm, fresh.reviewedProposal);
+    const replay = await d.execute(confirm, fresh.reviewedProposal);
+    await mustReject(() => d.execute({ ...confirm, command_id: crypto.randomUUID() }, fresh.reviewedProposal), "REVISION_CONFLICT");
+    return [first.entity_id === replay.entity_id, (await q.pending()).length - count, (await q.week(s.cycle, 2)).score.total];
+  });
+  assert.deepEqual(result, [true, 1, 9]);
+});
+
 test("D02-D05 lifecycle restrictions, revisions, uniqueness and immutable late supplements", async ({ page, context, assert }) => {
   await setup(page); await context.setOffline(true); await seed(page);
   const result = await page.evaluate(async () => {

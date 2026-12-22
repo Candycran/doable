@@ -18,6 +18,13 @@ function future(plan: Plan, last = 0) {
   const locked = Math.max(last, ...plan.timeline.filter(w => w.confirmed).map(w => w.number));
   return plan.timeline.filter(w => w.number > locked && (plan.cycle.data.status === "draft" || w.week_start > plan.now));
 }
+function displayed(plan: Plan, schedules: Entity<"schedule">[]) {
+  const current = plan.elapsed.week ?? (plan.now < plan.cycle.data.start_date ? 1 : 12);
+  const version = schedules.find(v => v.data.effective_week <= current) ?? schedules[schedules.length - 1];
+  if (!version) return "No schedule";
+  const data = version.data;
+  return describe(data) + (data.effective_week > current ? " · from week " + data.effective_week : "");
+}
 export function TargetFields({ type, value, unit, change }: {
   type: TargetType; value: string; unit: string; change: (type: TargetType, value: string, unit: string) => void;
 }) {
@@ -117,11 +124,10 @@ export function Habits(props: Props) {
     <Heading>{archived ? "Archived habits" : "Habits"}</Heading>
     <Field single label="Search" hint="Find a habit" value={search} change={find} />
     <View>{plan.habits.filter(h => !!h.data.archived_at === archived && h.data.title.toLowerCase().includes(search.toLowerCase())).map(h => {
-      const schedule = plan.schedules.find(v => v.data.habit_id === h.id);
-      return <ListRow title={h.data.title} key={h.id} detail={schedule && describe(schedule.data)} action="Open" press={() => open({ page: "habit", habit: h.id })} />;
+      const schedule = plan.schedules.filter(v => v.data.habit_id === h.id);
+      return <ListRow title={h.data.title} key={h.id} detail={displayed(plan, schedule)} action="Open" press={() => open({ page: "habit", habit: h.id })} />;
     })}</View>
     <Action secondary label={archived ? "Active habits" : "Archived habits"} onPress={() => toggle(!archived)} />
-    {!archived && <Action label="Add habit" onPress={() => open({ page: "newHabit" })} />}
     {plan.cycle.data.status === "active" && <Action link label="Goals" onPress={() => open({ page: "goals" })} />}
   </>;
   const { data } = habit;
@@ -140,7 +146,7 @@ export function Habits(props: Props) {
     <Heading>{data.title}</Heading>
     <View>
       <Info label="Goal" value={plan.goals.find(g => g.id === data.goal_id)?.data.title ?? "Unavailable"} />
-      <Info label="Target" value={describe(latest.data)} />
+      <Info label="Target" value={displayed(plan, versions)} />
       {!!data.note && <Info label="Note" value={data.note} />}
     </View>
     <Heading>History</Heading>
@@ -156,7 +162,9 @@ export function Habits(props: Props) {
       </View>;
     })}</View>
     {limit < history.length && <Action link label="Show more" onPress={() => more(n => n + 14)} />}
-    <Info label="Schedule" value={versions.map(v => "Week " + v.data.effective_week + " · " + describe(v.data)).join("\n")} />
+    <Info label="Schedule" value={versions.map(v => "From week " + v.data.effective_week + " · " + describe(v.data) +
+      (v.data.start_date || v.data.end_date ? " · " + (v.data.start_date ?? plan.cycle.data.start_date) + " to " +
+        (v.data.end_date ?? plan.cycle.data.end_date) : "")).join("\n")} />
     {data.archived_at ? <Copy>Archived · read-only</Copy> : <>
       {next && <>
         <Action label="Edit future schedule" disabled={busy} onPress={() => open({ ...route, page: "schedule" })} />

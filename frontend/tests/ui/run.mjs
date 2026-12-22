@@ -352,7 +352,7 @@ try {
     console.log(engine + " daily execution passed");
   } else await secureAccess();
 } catch (e) {
-  console.error(engine, test, e.name, e.stack?.match(/(?:daily|run|setup|planning)\.mjs:\d+/)?.[0], errors);
+  console.error(engine, test, e.name, e.stack?.match(/(?:daily|run|setup|planning)\.mjs:\d+/g)?.slice(0, 3), errors);
   console.error("Route", new URL(page.url()).pathname);
   process.exitCode = 1;
 } finally {

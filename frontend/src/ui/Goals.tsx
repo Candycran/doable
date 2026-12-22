@@ -40,7 +40,6 @@ export function Goals({ plan, route, open, save, busy, error }: Props) {
       <Copy small>{active.length} of 5 active goals</Copy>
     </View>
     <Action label="View linked habits" secondary onPress={() => open({ page: "habits" })} />
-    {active.length < 5 && !archived && <Action label="Add goal" onPress={() => open({ page: "newGoal" })} />}
     {goals.length > active.length && <Action link label={archived ? "Active goals" : "Archived goals"} onPress={() => filter(!archived)} />}
     <Action link label="12-week plan" onPress={() => open({ page: "plan" })} />
   </>;

@@ -25,8 +25,10 @@ export function GoalForm({ cycle, busy, error, close, submit, existing, manage }
     {input("title", "Goal title")}
     {manage && input("motivation", "Why this matters", "Optional")}
     {input("baseline", "Starting value")}
-    {input("target", "Target value")}
-    {input("unit", "Unit", "Optional")}
+    {manage ? <View style={s.row}>
+      <View style={{ flex: 1 }}>{input("target", "Target value")}</View>
+      <View style={{ flex: 1 }}>{input("unit", "Unit", "Optional")}</View>
+    </View> : <>{input("target", "Target value")}{input("unit", "Unit", "Optional")}</>}
     {input("target_date", "Target date", "YYYY-MM-DD")}
     <Copy small>{format(cycle.data.start_date, { dateStyle: "long" })} to {format(cycle.data.end_date, { dateStyle: "long" })}</Copy>
     {manage ? <Copy small>Link lead actions after saving.</Copy> : input("motivation", "Motivation", "Optional")}

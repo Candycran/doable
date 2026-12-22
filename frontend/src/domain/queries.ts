@@ -2,7 +2,7 @@ import { Vault } from "../vault/vault";
 import { add, boundaries, completion, elapsed, localDate, score } from "./calculations";
 import { AnyEntity, Entity } from "./entities";
 import { DomainState, proposals } from "./planning";
-import { orderPending, Pending } from "./contracts";
+import { digest, orderPending, Pending } from "./contracts";
 import { date, decimal } from "./validation";
 import { DOMAIN_PURPOSES, domainRecords, activeEvents, selectPages, View } from "./server-state";
 
@@ -82,6 +82,7 @@ export class LocalQueries {
       const week = weeks.find(w => w.data.number === number);
       const actions = number ? week ? occurrences.filter(o => o.data.week_id === week.id) : await proposals(s, cycle.id, number) : [];
       return {
+        reviewedProposal: number && !week ? await digest(actions) : undefined,
         cycle, now, timeline, elapsed: elapsed(start_date, now), week, actions, occurrences, logs, sync: this.syncStatus(rows),
         goals: s.all("goal").filter(g => g.data.cycle_id === cycle.id),
         habits: s.all("habit").filter(h => h.data.cycle_id === cycle.id),
@@ -118,10 +119,19 @@ export class LocalQueries {
         items.sort((a, b) => a.data.title.localeCompare(b.data.title) || a.data.slot - b.data.slot || a.id.localeCompare(b.id));
       const weekly = this.totals(s, cycle, week);
       const goals = new Map(s.all("goal").filter(g => g.data.cycle_id === cycle.id).map(g => [g.id, g.data.title]));
+      const operations = new Map(rows.filter(r => r.purpose === "outbox").map(r => [r.id, (r.value as Pending).state]));
+      const activitySync = new Map<string, string>();
+      for (const { log } of [...today.dated, ...today.flexible]) {
+        if (!log) continue;
+        const record = s.get("activity", log.id);
+        const state = operations.get(record.last_operation ?? "");
+        if (state) activitySync.set(log.id, state);
+        else if (record.server_revision !== null) activitySync.set(log.id, "acknowledged");
+      }
       const returning = selected === now && this.afterMiss(s, cycle.id, now);
       return {
         sync, data: {
-          cycle, now, today, weekly, goals, returning, week, dayNumber: position.day,
+          cycle, now, today, weekly, goals, returning, activitySync, week, dayNumber: position.day,
           dates: Array.from({ length: 7 }, (_, i) => add(start, i))
         }
       };

@@ -298,12 +298,17 @@ class Access {
     this.dailyVault(epoch);
     return plan;
   }
+  async revisions(epoch: number, week: string) {
+    const events = await new LocalQueries(this.dailyVault(epoch)).history(week);
+    this.dailyVault(epoch);
+    return events.map(e => ({ reason: String(e.reason ?? "Recorded change"), at: String(e.client_recorded_at ?? e.created_at ?? "") }));
+  }
   async saveLocal(epoch: number, command: Extract<Command, {
     type: "activity.record" | "activity.correct" | "journal.save" |
     "vision.create" | "vision.edit" | "cycle.create" | "cycle.edit" | "goal.create" | "cycle.start" | "goal.edit" | "habit.create" | "habit.edit" | "habit.archive" |
     "schedule.append" | "outcome.record" | "outcome.correct" | "week.confirm" | "week.revise";
-  }>) {
-    const result = await new LocalDomain(this.dailyVault(epoch)).execute(command);
+  }>, reviewedProposal?: string) {
+    const result = await new LocalDomain(this.dailyVault(epoch)).execute(command, reviewedProposal);
     this.dailyVault(epoch);
     this.update({ summary: undefined });
     if (this.model.online && this.model.bound && !this.model.reason && !this.model.busy) void this.sync();
