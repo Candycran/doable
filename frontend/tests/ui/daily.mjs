@@ -5,7 +5,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
 
-async function seed({ phrase, owner_id, device_id, device_secret }) {
+export async function seed({ phrase, owner_id, device_id, device_secret }) {
   const id = () => crypto.randomUUID();
   const vault = new vaultTest.Vault(id());
   const kit = await vault.create(phrase);

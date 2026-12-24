@@ -5,6 +5,7 @@ import { access } from "./access";
 import { Setup } from "./Setup";
 import { Conflicts } from "./Conflicts";
 import { Reflection } from "./Reflection";
+import { Preparation, startShell, Update, useShell } from "./Shell";
 import { Planning } from "./Planning";
 import { Daily } from "./Daily";
 import { Google } from "./Google";
@@ -98,10 +99,7 @@ function Status({ readiness }: { readiness: boolean; }) {
   return <>
     <Heading>{readiness ? "Offline readiness" : "Sync and storage"}</Heading>
     <View>
-      {readiness && <>
-        <Row label="Application files" state="Pending" value="Offline launch and installation are not ready." />
-        <Row label="Fonts and mascot assets" state="Pending" value="Bundled with this build. Offline cache not verified." />
-      </>}
+      {readiness && <Preparation />}
       <Row label="Local vault" state={readiness ? "Ready" : undefined} value="Unlocked on this device. Recovery kit verified." />
       <Row label="Account data" state={readiness ? m.data ? "Ready" : "Pending" : undefined} value={m.data ? "Initial snapshot activated" : "Initial download pending"} />
       <Row label="Connection" value={m.online ? "Browser online" : "Offline"} />
@@ -146,6 +144,7 @@ function Settings() {
 function Private({ path }: { path: string; }) {
   const session = access();
   const m = session.snapshot();
+  const shell = useShell();
   const tab = tabs.find(t => path === "/" + t.toLowerCase()) ?? (path.startsWith("/settings") || path === "/reauthenticate" ? "More" : "Home");
   const reauth = path === "/reauthenticate";
   const readiness = m.stage === "ready" || path === "/setup/readiness";
@@ -159,7 +158,7 @@ function Private({ path }: { path: string; }) {
   if (!readiness && path === "/settings/passphrase") return <Form mode="change" />;
   return <Frame {...m} lock={session.lock} navigation={!readiness &&
     <Tabs current={tab} select={t => go("/" + t.toLowerCase())} />}>
-    {reauth ? <>
+    {path === "/settings/update" && !readiness ? <Update close={() => go("/more")} /> : reauth ? <>
       <Heading>{m.reason ? "Sync paused" : "Google reauthentication"}</Heading>
       <View>
         <Row label="Local access" value="Available" />
@@ -173,12 +172,13 @@ function Private({ path }: { path: string; }) {
     </> : readiness || path === "/settings/sync" ? <Status readiness={readiness} /> :
       path === "/settings" ? <Settings /> : tab === "More" ? <>
         <Heading>More</Heading>
+        {shell.waiting && <Action label="App update available" onPress={() => go("/settings/update")} />}
         <View>
           <MenuItem label="Archive" detail="Past cycles and retrospectives" onPress={() => go("/archive")} />
           <MenuItem label="Settings" detail="Account and local access" onPress={() => go("/settings")} />
           <MenuItem label="Sync and storage" detail="Connection and changes" onPress={() => go("/settings/sync")} />
           <MenuItem label="Offline readiness" detail="Vault and application files" onPress={() => go("/setup/readiness")} />
-          <MenuItem label="Privacy and terms" detail="Development information" onPress={() => go("/privacy")} />
+          <MenuItem label="Privacy and terms" detail="Local data and online services" onPress={() => go("/privacy")} />
         </View>
         <Action secondary label="Lock Doable" onPress={session.lock} />
       </> : <>
@@ -210,8 +210,16 @@ function Guard({ path }: { path: string; }) {
     const back = m.stage === "setup" ? "/setup/offline" : m.stage === "open" ? "/more" : "/";
     return <Frame lock={m.stage === "open" ? session.lock : undefined}>
       <Heading>{path === "/terms" ? "Terms of Service" : "Privacy Policy"}</Heading>
-      <Copy>{path === "/terms" ? "This development build is for the authorised owner. Keep a separate recovery kit. Browser storage can be cleared and offline launch is not ready."
+      <Copy>{path === "/terms" ? "This development build is for the authorised owner. Keep a separate recovery kit. Browser storage can be cleared. Verify offline readiness on each installed device."
         : "Google verifies your identity online. The encrypted local vault uses a separate passphrase. Sync sends data to the server, which can read it. Keep your passphrase and recovery kit private."}</Copy>
+      {path === "/privacy" ? <>
+        <Copy>Doable uses no advertising or analytics trackers. Online Google sign-in exchanges identity information with Google. The server verifies the authorised account and uses a session cookie. Local unlock does not sign you in.</Copy>
+        <Copy>Private records and pending changes stay encrypted locally. Synchronisation sends records over HTTPS to the owner’s hosted database. The server can read them. Public application files are cached separately.</Copy>
+        <Copy>Archived records, audit history and receipts are retained for recovery and duplicate prevention. Archiving and signing out do not delete them. Ask the service operator about account deletion and retained backups before removing local storage.</Copy>
+      </> : <>
+        <Copy>Use this personal planning service only with the authorised account. Protect your device, passphrase, recovery kit and exports. Keep encrypted backups separate from their recovery secrets.</Copy>
+        <Copy>CSV downloads are readable by anyone with the file. Loss of device storage can permanently remove unsynced work. Verify synchronisation and backups before changing devices.</Copy>
+      </>}
       <Copy small>Development information only. Final hosting, retention and release terms are pending.</Copy>
       <Action label={path === "/terms" ? "Privacy Policy" : "Terms of Service"} link onPress={() => go(path === "/terms" ? "/privacy" : "/terms")} />
       <Action label="Back" icon="back" secondary onPress={() => go(back)} />
@@ -235,5 +243,6 @@ export default function Screen() {
   const path = usePathname();
   const model = useSyncExternalStore(session.subscribe, session.snapshot, session.snapshot);
   useEffect(session.start, [session]);
+  useEffect(startShell, []);
   return <Guard key={model.epoch + ":" + model.stage + ":" + path} path={path} />;
 }
