@@ -13,7 +13,7 @@ export function Home({ day, edit, openToday }: Props & { openToday: () => void; 
   const evening = today.journals.some(j => j.data.kind === "evening");
   const progress = 100 * dayNumber / 84;
   return <>
-    <HomeIntro date={format(today.day, { weekday: "long" }) + ", " + format(today.day)} />
+    <HomeIntro mascot={<Do pose="sit" size={144} event="idle" />} date={format(today.day, { weekday: "long" }) + ", " + format(today.day)} />
     <View style={s.panel}>
       <View style={s.row}><Copy small>Current cycle</Copy><Copy small>{cycle.data.identity}</Copy></View>
       <Text style={s.sub}>{cycle.data.title}</Text>
@@ -82,7 +82,7 @@ function Dates({ day, select }: { day: Day; select: (day: string) => void; }) {
   </>;
 }
 
-function ActivityRow({ item, day, edit, quick }: Props & { item: Item; quick: (item: Item) => void; }) {
+function ActivityRow({ item, day, edit, quick, record }: Props & { record: (item: Item) => void; item: Item; quick: (item: Item) => void; }) {
   const { data, log, state } = item;
   const complete = state === "completed";
   const binary = data.target_type === "binary";
@@ -99,14 +99,16 @@ function ActivityRow({ item, day, edit, quick }: Props & { item: Item; quick: (i
   return <View style={[s.line, { flexDirection: "row", alignItems: "center", paddingVertical: 8 }]}>
     {binary && !log && !future && day.today.day === day.now ?
       <Tap label={"Complete " + title} press={() => quick(item)}>{mark}</Tap> :
-      <View style={{ width: 44 }}>{mark}</View>}
+      !future ? <Tap label={"Record " + title} press={() => record(item)}>{mark}</Tap> : <View style={{ width: 44 }}>{mark}</View>}
     <Tap wide label={title + ", " + details} press={() => edit(item)}>
       <Text style={s.label}>{title}</Text>
       <Copy small>{details}</Copy>
     </Tap>
   </View>;
 }
-export function Today({ day, select, edit, quick, event }: Props & {
+export function Today({ day, select, edit, quick, event, habits, record }: Props & {
+  record: (item: Item) => void;
+  habits: (create: boolean) => void;
   select: (date: string) => void; quick: (item: Item) => void; event?: "habit" | "milestone";
 }) {
   const { today, now } = day;
@@ -120,7 +122,7 @@ export function Today({ day, select, edit, quick, event }: Props & {
     byGoal.set(item.data.goal_id, group);
   }
   const future = today.day > now;
-  const rows = (items: Item[]) => items.map(item => <ActivityRow key={item.id} item={item} day={day} edit={edit} quick={quick} />);
+  const rows = (items: Item[]) => items.map(item => <ActivityRow key={item.id} item={item} day={day} edit={edit} quick={quick} record={record} />);
   return <>
     <Dates day={day} select={select} />
     {dated.length || flexible.length ? <>
@@ -153,7 +155,9 @@ export function Today({ day, select, edit, quick, event }: Props & {
       <Do pose="encourage" size={144} />
       <Text style={[s.sub, { textAlign: "center" }]}>Make room for your first habit.</Text>
       <Copy small center>You have no activities planned for this day.</Copy>
+      <Action secondary label="Add a habit" onPress={() => habits(true)} />
     </View>}
+    <Action link label="Habit library" onPress={() => habits(false)} />
     {!!unplanned.length && <Copy small>{unplanned.length} extra activities outside your score.</Copy>}
     {future ? <Copy>Recording opens on this date.</Copy> : <View>
       <Heading>Check-ins</Heading>

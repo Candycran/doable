@@ -35,7 +35,7 @@ let session = false, denied = true, revoked = false, auth = 0, pulls = 0, hold;
 const errors = [], leaks = [];
 page.on("pageerror", () => errors.push("browser error"));
 function check(value) {
-  if ([token, phrase, device_secret, "isolated-credential", "Synthetic note only", "Unsaved private draft", "Finish my first task", "Make time to publish my work", "My studio season"].some(v => value.includes(v))) leaks.push("exposure");
+  if ([token, phrase, device_secret, "isolated-credential", "Synthetic note only", "Unsaved private draft", "Finish my first task", "Make time to publish my work", "My studio season", "Print prototypes"].some(v => value.includes(v))) leaks.push("exposure");
 }
 page.on("console", message => check(message.text()));
 const intercept = async route => {
@@ -130,7 +130,7 @@ const selectKit = async (label, buffer) => {
   await (await chooser).setFiles({ name: "kit.json", mimeType: "application/json", buffer });
 };
 async function secureAccess() {
-  const setup = process.argv.includes("--setup");
+  const setup = process.argv.includes("--setup") || process.argv.includes("--planning");
   if (setup) await page.clock.setFixedTime(new Date("2026-12-07T12:00:00Z"));
   test = "public entry and owner denial";
   await page.goto(origin + "/today");
@@ -198,9 +198,15 @@ async function secureAccess() {
   await click("Enrol and download");
   await see("Initial snapshot activated");
   await widths("03B");
+  const welcome = process.argv.includes("--reflection") && engine === "chromium";
+  if (welcome) await page.emulateMedia({ reducedMotion: "no-preference" });
   await click("Continue in browser");
   test = "first use";
   await see("Meet Do");
+  if (welcome) {
+    await (await import("./events.mjs")).once(page, "welcome", "wave");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+  } else await page.getByTestId("pose-wave").waitFor();
   if (setup) {
     const { firstUse } = await import("./setup.mjs");
     await firstUse({ engine, root, page, context, button, click, see, fill, tab, unlock,
@@ -208,7 +214,7 @@ async function secureAccess() {
     check(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])));
     assert.equal(leaks.length, 0);
     assert.deepEqual(errors, []);
-    console.log(engine + " first use passed");
+    console.log(engine + (process.argv.includes("--reflection") ? " planning and reflection passed" : process.argv.includes("--planning") ? " planning passed" : " first use passed"));
     return;
   }
   await click("Get started");
@@ -342,7 +348,14 @@ async function secureAccess() {
   console.log(engine + " secure access and shell passed");
 }
 try {
-  if (process.argv.includes("--daily")) {
+  if (process.argv.includes("--events")) {
+    const { events } = await import("./events.mjs");
+    await events({ engine, page, context, root, origin, phrase, owner_id, device_id, device_secret,
+      unlock, tab, button, click, fill, see, label: value => { test = value; } });
+    assert.equal(leaks.length, 0);
+    assert.deepEqual(errors, []);
+    console.log(engine + " motion, milestone and conflict review passed");
+  } else if (process.argv.includes("--daily")) {
     const { daily } = await import("./daily.mjs");
     await daily({ engine, page, context, root, origin, phrase, owner_id, device_id, device_secret, unlock,
       tab, button, click, fill, see, intercept, label: value => { test = value; } });
@@ -352,7 +365,7 @@ try {
     console.log(engine + " daily execution passed");
   } else await secureAccess();
 } catch (e) {
-  console.error(engine, test, e.name, e.stack?.match(/(?:daily|run|setup)\.mjs:\d+/)?.[0], errors);
+  console.error(engine, test, e.name, e.stack?.match(/(?:daily|run|setup|planning|reflection|events)\.mjs:\d+/g)?.slice(0, 3), errors);
   console.error("Route", new URL(page.url()).pathname);
   process.exitCode = 1;
 } finally {

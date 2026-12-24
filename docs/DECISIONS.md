@@ -410,3 +410,35 @@ will use a dedicated development branch.
 - D04D-04 Initial goal entry supports the one-to-five start requirement.
   No weekly commitments are confirmed during onboarding. Management,
   lead actions and planning stay in Phase 05 pending separate approval.
+
+## Phase 05A planning
+
+- D05A-01 Link Week 1 lead actions during draft setup. Active-cycle
+  schedule changes are prospective. Archived habits remain read-only.
+- D05A-02 Confirm the reviewed proposal under the local writer guard.
+  One-off additions remain visibly unsaved until confirmation. Subsequent
+  revisions require a reason and can only add future commitments.
+- D05A-03 Measured activity check controls open recording. Keep daily detail
+  on row titles and show a receipt only after durable local success.
+  Goal outcomes and check-ins remain separate from execution.
+
+## Phase 05 integration
+
+- D05-01 Weekly reviews use the existing revisioned journal. Show the
+  original commitments alongside supplements and correction reasons.
+  Unscored weeks stay distinct from zero completion. Weekly filters use
+  cycle-local boundaries. Energy summaries require seven paired days.
+- D05-02 Ending a cycle requires an explicit reason. Save the retrospective
+  before separate archive confirmation so that a failed archive can be
+  retried without losing the reflection. Reset weeks remain unscored.
+  The optional cycle CSV is a plaintext report. Encrypted backup, restore
+  and the application update flow remain in Phase 06.
+- D05-03 Use the seven approved GIFs once per event, including dashboard
+  entry and opening a proposed weekly plan. Honour reduced motion, hidden
+  documents and asset errors with the approved static art. Keep 10B static.
+- D05-04 Only present server or local selection for comparable simple
+  edits. Require a reason and queue a new resolution intent. Preserve
+  complex conflicts and blocked children for separate review.
+- D05-05 GHSA-rwwr-mcmf-whxp remains a release blocker. Retain the approved
+  SDK and lockfile pending compatible upstream remediation. See
+  [the dependency review](PHASE_05_DEPENDENCIES.md).

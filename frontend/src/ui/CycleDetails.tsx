@@ -62,7 +62,7 @@ export function CycleDetails({ draft, busy, error, back, submit }: {
         </Tap>;
       })}</View>
     </> : <>
-      <Heading>{draft ? "Edit cycle draft" : "Create a cycle"}</Heading>
+      <Heading>{draft ? draft.data.status === "draft" ? "Edit cycle draft" : "Edit cycle" : "Create a cycle"}</Heading>
       <Field single label="Cycle title" value={title} change={name} />
       <Field label="Mission" value={mission} change={describe} hint="Optional" />
       {draft ? <Info label="Start date" value={format(start, { dateStyle: "long" }) + " · " + timezone} /> : <>

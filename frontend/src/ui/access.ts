@@ -2,7 +2,7 @@ import { LocalDomain } from "../domain/commands";
 import { Command } from "../domain/entities";
 import { LocalQueries } from "../domain/queries";
 import Dexie from "dexie";
-import { SYNC_CREDENTIALS } from "../domain/contracts";
+import { Pending, SYNC_CREDENTIALS } from "../domain/contracts";
 import { SYNC_STATE } from "../domain/server-state";
 import { SyncCoordinator } from "../sync/coordinator";
 import { Credentials, sessionCsrf, TransportError } from "../sync/transport";
@@ -293,15 +293,81 @@ class Access {
     this.dailyVault(epoch);
     return state;
   }
+  async planning(epoch: number, draft?: string, week?: number) {
+    const plan = await new LocalQueries(this.dailyVault(epoch)).planning(draft, week);
+    this.dailyVault(epoch);
+    return plan;
+  }
+  async linkedVision(epoch: number, id: string) {
+    const entity = await new LocalQueries(this.dailyVault(epoch)).linkedVision(id);
+    this.dailyVault(epoch);
+    return entity;
+  }
+  async reflection(epoch: number, cycleId?: string, period?: number) {
+    const result = await new LocalQueries(this.dailyVault(epoch)).reflection(cycleId, period);
+    this.dailyVault(epoch);
+    return result;
+  }
+  async auditTrail(epoch: number, ids: string[]) {
+    const events = await new LocalQueries(this.dailyVault(epoch)).history();
+    this.dailyVault(epoch);
+    const selected = new Set(ids);
+    return events.filter(e => selected.has(String(e.entity_id))).map(e => {
+      const after = e.after as { data?: Record<string, unknown>; } | undefined;
+      const snapshot = after?.data ?? (e.snapshot as Record<string, unknown> | undefined);
+      return {
+        id: String(e.entity_id), at: String(e.client_recorded_at ?? e.created_at ?? ""),
+        reason: String(e.reason ?? ""), value: String(snapshot?.value ?? ""),
+        text: Object.values((snapshot?.data ?? {}) as Record<string, unknown>).filter(v => typeof v === "string" && v).join(" · ")
+      };
+    }).sort((a, b) => a.at.localeCompare(b.at));
+  }
+  async revisions(epoch: number, week: string) {
+    const events = await new LocalQueries(this.dailyVault(epoch)).history(week);
+    this.dailyVault(epoch);
+    return events.map(e => ({ reason: String(e.reason ?? "Recorded change"), at: String(e.client_recorded_at ?? e.created_at ?? "") }));
+  }
   async saveLocal(epoch: number, command: Extract<Command, {
     type: "activity.record" | "activity.correct" | "journal.save" |
-    "vision.create" | "vision.edit" | "cycle.create" | "cycle.edit" | "goal.create" | "cycle.start";
-  }>) {
-    const result = await new LocalDomain(this.dailyVault(epoch)).execute(command);
+    "vision.create" | "vision.edit" | "cycle.create" | "cycle.edit" | "goal.create" | "cycle.start" | "goal.edit" | "habit.create" | "habit.edit" | "habit.archive" |
+    "cycle.end" | "cycle.archive" | "cycle.copy" | "schedule.append" | "outcome.record" | "outcome.correct" | "week.confirm" | "week.revise";
+  }>, reviewedProposal?: string) {
+    const result = await new LocalDomain(this.dailyVault(epoch)).execute(command, reviewedProposal);
     this.dailyVault(epoch);
     this.update({ summary: undefined });
     if (this.model.online && this.model.bound && !this.model.reason && !this.model.busy) void this.sync();
     return result;
+  }
+  async conflicts(epoch: number) {
+    const data = await this.dailyVault(epoch).transact(["outbox", "conflicts"], async view => {
+      const queue = view.filter(v => v.purpose === "outbox").map(v => v.value as Pending);
+      const prepared = new Set(queue.filter(p => p.intent.operation_type === "conflict.resolve" &&
+        !["rejected", "resolved_superseded", "conflict"].includes(p.state)).map(p =>
+          (p.intent.payload as { command: { original_operation_id: string; }; }).command.original_operation_id));
+      const result = queue.filter(p => p.state === "conflict").flatMap(p => {
+        const id = p.intent.operation_id, conflict = p.receipt?.result.conflict_id;
+        const evidence = view.find(v => v.purpose === "conflicts" && (v.value as { operation_id: string; }).operation_id === id)?.value as
+          { conflict?: { versions?: { server?: { revision: number; data: Record<string, unknown>; }; }; }; } | undefined;
+        const server = evidence?.conflict?.versions?.server;
+        if (!conflict || !server || !Number.isSafeInteger(server.revision)) return [];
+        return [{
+          id, conflict, kind: p.intent.operation_type, revision: server.revision, server: server.data,
+          local: (p.intent.payload as { command: Record<string, unknown>; }).command, prepared: prepared.has(id)
+        }];
+      });
+      return { writes: [], result };
+    }, true);
+    this.dailyVault(epoch);
+    return data;
+  }
+  async resolveEdit(epoch: number, id: string, revision: number, action: "keep_server" | "keep_local", reason: string) {
+    const item = (await this.conflicts(epoch)).find(c => c.id === id && c.revision === revision && !c.prepared);
+    if (!item || !this.coordinator) throw new VaultError("LOCKED");
+    await this.coordinator.prepareResolution(id, item.conflict, revision, action, reason,
+      action === "keep_local" ? item.local : null);
+    this.dailyVault(epoch);
+    this.update({ summary: undefined });
+    if (this.model.online && this.model.bound && !this.model.reason && !this.model.busy) void this.sync();
   }
   async status() {
     await this.task(async id => {
@@ -313,7 +379,7 @@ class Access {
       for (const item of queue) {
         if (item.state === "conflict") summary.conflicts++;
         else if (item.state === "rejected") summary.rejected++;
-        else if (item.state !== "acknowledged") summary.pending++;
+        else if (item.state !== "acknowledged" && item.state !== "resolved_superseded") summary.pending++;
       }
       this.update({ summary, persistent: storage?.persistent });
     });

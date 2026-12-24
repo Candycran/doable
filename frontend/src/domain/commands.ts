@@ -17,7 +17,7 @@ type Change = { before: AnyEntity | null; after: AnyEntity; };
 
 export class LocalDomain {
   constructor(readonly vault: Vault, private readonly clock: () => string = () => new Date().toISOString()) { }
-  async execute(command: Command): Promise<CommandResult> {
+  async execute(command: Command, reviewedProposal?: string): Promise<CommandResult> {
     // Capture caller input once; subsequent UI mutation cannot change queued intent under the UUID.
     const cmd: CommandEnvelope = structuredClone(command); identifier(cmd.command_id);
     check(Object.keys(cmd).every(k => ["command_id", "type", "entity_id", "cycle_id", "expected_revision", "week", "day", "kind", "payload", "late_reason"].includes(k)), "INVALID_INPUT");
@@ -165,6 +165,8 @@ export class LocalDomain {
             const c = cycle(), n = cmd.week!; const b = boundaries(c.data.start_date, n); const id = await uuid5(`${c.id}:week:${n}`);
             const p = validate<{ one_offs: OneOff[]; reason?: string; }>(cmd.type === "week.confirm" ? "Confirm" : "WeekRevision", payload);
             const existing = state.records.get(id) as Entity<"week"> | undefined;
+            // A second tab may have changed the proposal after this owner reviewed it.
+            if (reviewedProposal !== undefined) check(!existing, "REVISION_CONFLICT");
             if (cmd.type === "week.confirm" && existing) {
               const known = state.all("occurrence").filter(o => o.data.week_id === id && o.data.habit_id === null);
               check(known.length === p.one_offs.length && p.one_offs.every(x => known.some(o => o.id === x.id &&
@@ -175,6 +177,7 @@ export class LocalDomain {
               check(["draft", "active"].includes(c.data.status), "INVALID_STATE");
               if (b.week_start < today(c.data)) check(!!late, "LATE_DECLARATION_REQUIRED");
               const proposed = await proposals(state, c.id, n);
+              if (reviewedProposal !== undefined) check(await digest(proposed) === reviewedProposal, "REVISION_CONFLICT");
               for (const item of state.records.values()) if (["goal", "habit", "schedule"].includes(item.kind) && "cycle_id" in item.data && item.data.cycle_id === c.id) remember(item);
               for (const item of proposed) put("occurrence", item.id, item.data);
               primary = put("week", id, { cycle_id: c.id, number: n, original_ids: [...proposed.map(o => o.id), ...p.one_offs.map(o => o.id)], addition_ids: [] });

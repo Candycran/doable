@@ -3,6 +3,9 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { Image, useWindowDimensions, View } from "react-native";
 import { access } from "./access";
 import { Setup } from "./Setup";
+import { Conflicts } from "./Conflicts";
+import { Reflection } from "./Reflection";
+import { Planning } from "./Planning";
 import { Daily } from "./Daily";
 import { Google } from "./Google";
 import { Action, Card, Copy, Frame, Heading, layout, MenuItem, PendingCount, Row, Secret, Tabs, tabs } from "./shared";
@@ -106,6 +109,7 @@ function Status({ readiness }: { readiness: boolean; }) {
       {!readiness && <>
         <Row label="Storage" value={m.persistent === undefined ? "Not checked" : m.persistent ? "Persistent storage granted" : "Browser may clear local storage"} />
         {count && <><PendingCount count={count.pending} /><Row label="Needs review" value={count.conflicts + " in conflict, " + count.rejected + " rejected"} /></>}
+        {!!count?.conflicts && <Action secondary label="Review conflicts" onPress={() => go("/settings/sync/conflicts")} />}
         <Action link label="Check local status" disabled={m.busy} onPress={() => void session.status()} />
       </>}
     </View>
@@ -145,6 +149,11 @@ function Private({ path }: { path: string; }) {
   const tab = tabs.find(t => path === "/" + t.toLowerCase()) ?? (path.startsWith("/settings") || path === "/reauthenticate" ? "More" : "Home");
   const reauth = path === "/reauthenticate";
   const readiness = m.stage === "ready" || path === "/setup/readiness";
+  if (!readiness && path === "/settings/sync/conflicts") return <Conflicts close={() => go("/settings/sync")} />;
+  if (!readiness && ["/insights", "/reviews", "/archive"].includes(path))
+    return <Reflection initial={path === "/archive" ? "archive" : path === "/reviews" ? "reviews" : "insights"} go={go} />;
+  if (!readiness && ["/plan", "/goals", "/habits", "/habits/new"].includes(path))
+    return <Planning initial={path === "/goals" ? "goals" : path === "/habits/new" ? "newHabit" : path === "/habits" ? "habits" : "plan"} go={go} />;
   if (!readiness && path === "/setup/cycle" && m.bound && m.data) return <Setup home={() => go("/home")} />;
   if (!readiness && (tab === "Home" || tab === "Today")) return <Daily home={tab === "Home"} go={go} />;
   if (!readiness && path === "/settings/passphrase") return <Form mode="change" />;
@@ -165,6 +174,7 @@ function Private({ path }: { path: string; }) {
       path === "/settings" ? <Settings /> : tab === "More" ? <>
         <Heading>More</Heading>
         <View>
+          <MenuItem label="Archive" detail="Past cycles and retrospectives" onPress={() => go("/archive")} />
           <MenuItem label="Settings" detail="Account and local access" onPress={() => go("/settings")} />
           <MenuItem label="Sync and storage" detail="Connection and changes" onPress={() => go("/settings/sync")} />
           <MenuItem label="Offline readiness" detail="Vault and application files" onPress={() => go("/setup/readiness")} />

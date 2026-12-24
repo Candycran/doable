@@ -47,11 +47,11 @@ export function Copy({ children, small, center, alert, success }: {
 export function Heading({ children, hero }: { children: ReactNode; hero?: boolean; }) {
   return <Text accessibilityRole="header" style={[styles.heading, hero && { fontSize: 34, lineHeight: 39, fontWeight: "600", textAlign: "center", maxWidth: layout.hero, alignSelf: "center" }]}>{children}</Text>;
 }
-export function HomeIntro({ date }: { date?: string; }) {
+export function HomeIntro({ date, mascot }: { date?: string; mascot?: ReactNode; }) {
   return <>
     <Text accessibilityRole="header" style={[styles.heading, { fontWeight: "600", fontSize: 32, lineHeight: 36, maxWidth: date ? 310 : undefined }]}>Good morning, Miracle.</Text>
     {date && <Copy small>{date}</Copy>}
-    <Image accessible={false} source={require("../../assets/mascots/sit.webp")} style={{ width: "100%", height: 144 }} resizeMode="contain" />
+    {mascot ?? <Image accessible={false} source={require("../../assets/mascots/sit.webp")} style={{ width: "100%", height: 144 }} resizeMode="contain" />}
   </>;
 }
 export function Card({ children }: { children: ReactNode; }) {

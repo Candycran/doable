@@ -63,23 +63,34 @@ const poses = {
   planner: require("../../assets/mascots/planner.webp"), celebrate: require("../../assets/mascots/celebrate.webp")
 };
 const events = {
+  welcome: [require("../../assets/mascots/welcome.gif"), 1080],
+  planning: [require("../../assets/mascots/planning.gif"), 1140],
+  idle: [require("../../assets/mascots/idle.gif"), 1320],
   morning: [require("../../assets/mascots/check-in.gif"), 1080],
   habit: [require("../../assets/mascots/habit-success.gif"), 1020],
   recovery: [require("../../assets/mascots/recovery.gif"), 1320],
   milestone: [require("../../assets/mascots/milestone.gif"), 1080]
 } as const;
 export function Do({ pose, size, event }: { pose: keyof typeof poses; size: number; event?: keyof typeof events; }) {
-  const [playing, play] = useState(false);
+  const [playing, play] = useState<keyof typeof events>();
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!event || motion.matches) return;
-    play(true);
-    const stop = () => play(false);
+    play(undefined);
+    if (!event || motion.matches || document.hidden) return;
+    play(event);
+    const stop = () => play(undefined);
     const timer = setTimeout(stop, events[event][1]);
     motion.addEventListener("change", stop);
-    return () => { clearTimeout(timer); motion.removeEventListener("change", stop); };
+    document.addEventListener("visibilitychange", stop);
+    return () => {
+      clearTimeout(timer);
+      motion.removeEventListener("change", stop);
+      document.removeEventListener("visibilitychange", stop);
+    };
   }, [event]);
-  return <Image accessible={false} source={event && playing ? events[event][0] : poses[pose]}
+  const active = event && playing === event;
+  return <Image accessible={false} testID={active ? "motion-" + event : "pose-" + pose}
+    onError={active ? () => play(undefined) : undefined} source={active ? events[event][0] : poses[pose]}
     resizeMode="contain" style={{ width: size, height: size, maxWidth: "100%", alignSelf: "center" }} />;
 }
 export function format(day: string, options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" }) {

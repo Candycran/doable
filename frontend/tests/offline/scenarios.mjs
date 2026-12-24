@@ -140,7 +140,12 @@ test("D01-D08 complete 12-week offline lifecycle with actual browser process res
       const raw = JSON.stringify(await v.db.packets.toArray());
       const records = await q.records();
       const history = await q.history();
+      const full = (await q.reflection(s.cycle)).report;
+      const empty = (await q.reflection(s.cycle, 5)).report;
       return { insights: await q.insights(s.cycle), score: await q.scores(s.cycle), copied, replay,
+        archive: { score: full.score, weeks: full.weeks.map(w => w.percent), paired: full.energy_association,
+          reset: full.journals.some(j => j.data.kind === "retrospective" && j.data.data.reset_week),
+          filtered: empty.habits.every(h => !h.total) && empty.weekdays.every(d => !d.total) && !empty.energy_association.paired_days },
         copyKinds: (await q.records(undefined, copied.entity_id)).map(r => r.kind).sort(), copyScore: await q.scores(copied.entity_id),
         leaks: ["Synthetic", s.cycle, s.goal, s.vision, "2028-01-03"].filter(x => raw.includes(x)),
         packetsUseDomainIds: (await v.db.packets.toArray()).filter(p => p.purpose === "records" && records.some(r => r.id === p.id)).length,
@@ -154,8 +159,30 @@ test("D01-D08 complete 12-week offline lifecycle with actual browser process res
     assert.deepEqual(final.leaks, []); assert.ok(final.allDigests && final.allUnbound && final.allMutationsAudited);
     assert.equal(final.packetsUseDomainIds, 0); assert.equal(final.score.percent, 100 * 24 / 92);
     assert.equal(final.insights.outcomes[0].progress_percent, 110); assert.equal(final.insights.energy_association.paired_days, 7);
+    assert.deepEqual(final.archive.score, final.score);
+    assert.deepEqual(final.archive.weeks, final.insights.weeks.map(w => w.percent));
+    assert.deepEqual(final.archive.paired, final.insights.energy_association);
+    assert.ok(final.archive.reset && final.archive.filtered);
     assert.equal(final.insights.weeks[4].percent, null); assert.deepEqual(final.violations, []);
   } finally { await context?.close(); }
+});
+
+test("reviewed weekly proposal rejects changes before confirmation", async ({ page, context, assert }) => {
+  await setup(page); await context.setOffline(true); await seed(page);
+  const result = await page.evaluate(async () => {
+    const before = await q.planning(undefined, 2);
+    await execute({ type: "habit.edit", entity_id: s.daily, expected_revision: 1, payload: { title: "Changed after review" } });
+    const confirm = { type: "week.confirm", command_id: crypto.randomUUID(), cycle_id: s.cycle, week: 2, payload: {} };
+    const count = (await q.pending()).length;
+    await mustReject(() => d.execute(confirm, before.reviewedProposal), "REVISION_CONFLICT");
+    const fresh = await q.planning(undefined, 2);
+    if (fresh.week || count !== (await q.pending()).length) throw Error("Stale proposal committed");
+    const first = await d.execute(confirm, fresh.reviewedProposal);
+    const replay = await d.execute(confirm, fresh.reviewedProposal);
+    await mustReject(() => d.execute({ ...confirm, command_id: crypto.randomUUID() }, fresh.reviewedProposal), "REVISION_CONFLICT");
+    return [first.entity_id === replay.entity_id, (await q.pending()).length - count, (await q.week(s.cycle, 2)).score.total];
+  });
+  assert.deepEqual(result, [true, 1, 9]);
 });
 
 test("D02-D05 lifecycle restrictions, revisions, uniqueness and immutable late supplements", async ({ page, context, assert }) => {

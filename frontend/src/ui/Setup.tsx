@@ -1,42 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { Text, useWindowDimensions, View } from "react-native";
 import { boundaries, localDate } from "../domain/calculations";
-import { Entity, GoalInput } from "../domain/entities";
+import { GoalForm } from "./GoalForm";
+import { Entity } from "../domain/entities";
 import { access } from "./access";
 import { Action, Copy, Frame, Heading } from "./shared";
 import { Do, Field, format, Info, s } from "./DailyControls";
+import { Planning } from "./Planning";
 import { CycleDetails } from "./CycleDetails";
 
 type Session = ReturnType<typeof access>;
 type State = Awaited<ReturnType<Session["setupState"]>>;
 type Save = Parameters<Session["saveLocal"]>[1];
-type Step = "welcome" | "vision" | "cycle" | "drafts" | "goals" | "add" | "review";
+type Step = "welcome" | "vision" | "cycle" | "drafts" | "habits" | "goals" | "add" | "review";
 const id = () => crypto.randomUUID();
 const longDate = (day: string) => format(day, { dateStyle: "long" });
-
-function GoalForm({ cycle, busy, error, close, submit }: {
-  cycle: Entity<"cycle">; busy: boolean; error: string; close: () => void; submit: (goal: GoalInput) => void;
-}) {
-  const [goal, set] = useState(() => ({
-    id: id(), title: "", baseline: "", target: "", unit: "", target_date: cycle.data.end_date, motivation: ""
-  }));
-  const input = (key: keyof GoalInput, label: string, hint?: string) =>
-    <Field single={key !== "motivation"} numeric={key === "baseline" || key === "target"} disabled={busy}
-      label={label} hint={hint} value={goal[key]} change={v => set(g => ({ ...g, [key]: v }))} />;
-  return <Frame lock={access().lock} busy={busy} error={error} footer={<>
-    <Action label="Save goal" disabled={busy} onPress={() => submit(goal)} />
-    <Action link label="Cancel" onPress={close} disabled={busy} />
-  </>}>
-    <Heading>Add a goal</Heading>
-    {input("title", "Goal title")}
-    {input("baseline", "Starting value")}
-    {input("target", "Target value")}
-    {input("unit", "Unit", "Optional")}
-    {input("target_date", "Target date", "YYYY-MM-DD")}
-    <Copy small>{longDate(cycle.data.start_date)} to {longDate(cycle.data.end_date)}</Copy>
-    {input("motivation", "Motivation", "Optional")}
-  </Frame>;
-}
 
 function message(e: unknown, step: Step) {
   switch ((e as { code?: string; })?.code) {
@@ -131,7 +109,7 @@ export function Setup({ home }: { home: () => void; }) {
   </>}>
     <View style={{ paddingTop: height < 700 ? 0 : 18, gap: height < 700 ? 10 : 18, alignItems: "center" }}>
       <Text accessibilityRole="header" style={[s.title, { fontWeight: "500" }]}>Meet Do</Text>
-      <Do pose="wave" size={height < 700 ? 170 : 252} />
+      <Do pose="wave" event="welcome" size={height < 700 ? 170 : 252} />
       <View style={{ maxWidth: 300, gap: 12 }}>
         <Copy center>I’m Do, your companion for the next 12 weeks.</Copy>
         <Copy small center>Plan your week, record your habits and see how far you’ve come.</Copy>
@@ -172,6 +150,7 @@ export function Setup({ home }: { home: () => void; }) {
       onPress={() => { select(c.id); move("goals"); }} />)}
   </Frame>;
   const cycle = draft.data;
+  if (step === "habits") return <Planning initial="habits" draft={draft.id} go={() => move("goals")} />;
   if (step === "add") return <GoalForm cycle={draft} busy={busy} error={error} close={() => move("goals")}
     submit={payload => void save({ type: "goal.create", command_id: id(), cycle_id: draft.id, payload }, "goals")} />;
   if (step === "review") {
@@ -206,7 +185,7 @@ export function Setup({ home }: { home: () => void; }) {
       <Copy small>{goals.length} of 5 active goals</Copy>
     </View>
     {goals.length < 5 && <Action secondary label={goals.length ? "Add another goal" : "Add a goal"} onPress={() => move("add")} />}
-    <Info label="Lead actions" value="You can link habits to each outcome when planning is available." />
+    {!!goals.length && <Action secondary label="Link lead actions" onPress={() => move("habits")} />}
     <Action link label="Edit cycle draft" onPress={() => move("cycle")} />
     <Copy small success>{reason ? "Saved on this device · sync paused" : online ? "Saved on this device" : "Offline · saved on this device"}</Copy>
   </Frame>;

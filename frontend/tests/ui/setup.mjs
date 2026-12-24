@@ -4,17 +4,20 @@ import path from "node:path";
 import { mkdir } from "node:fs/promises";
 
 export async function firstUse({ engine, root, page, context, button, click, see, fill, tab, unlock, expire, label }) {
-  const dir = path.join(root, "tmp/phase04d/screens");
+  const planning = process.argv.includes("--planning") ? await import("./planning.mjs") : null;
+  const reflection = process.argv.includes("--reflection");
+  const dir = path.join(root, reflection ? "tmp/phase05/screens" : planning ? "tmp/phase05a/screens" : "tmp/phase04d/screens");
   await mkdir(dir, { recursive: true });
   const capture = async (name, all = true) => {
-    if (engine !== "chromium") return;
+    if (engine !== "chromium" || (reflection && !/^(1[567]|2[2345])/.test(name))) return;
     for (const [width, height] of all ? [[320, 568], [360, 800], [430, 932], [390, 844]] : [[390, 844]]) {
       await page.setViewportSize({ width, height });
-      await page.evaluate(async () => {
+      await page.evaluate(async reset => {
+        if (reset) document.querySelector('[data-testid="content"]').scrollTop = 0;
         await document.fonts.ready;
         await Promise.all(Array.from(document.images, image => image.decode()));
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      });
+      }, !!planning);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth ||
         [...document.querySelectorAll('button,[role=button],[role=tab],input,textarea')].some(control => {
           const b = control.getBoundingClientRect();
@@ -111,6 +114,8 @@ export async function firstUse({ engine, root, page, context, button, click, see
   await capture("06A-entry", false);
   await click("Save goal");
   await see("2 of 5 active goals");
+  const api = { engine, page, context, see, click, fill, label, quotaFault, storageWarning, tab, unlock, button, capture };
+  if (planning) await planning.draft(api);
   await capture("06A");
   await click("Review cycle");
   await see("My studio season");
@@ -146,6 +151,11 @@ export async function firstUse({ engine, root, page, context, button, click, see
   await see("builder");
   await see("Not scored");
   await see("0 of 0 committed");
+  if (planning) {
+    await planning.active(api);
+    if (reflection) await (await import("./reflection.mjs")).run(api);
+    return;
+  }
   await capture("07A", false);
   await tab("Today");
   await see("5 pending sync");
