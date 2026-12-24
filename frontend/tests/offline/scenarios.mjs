@@ -15,6 +15,64 @@ test("shared Python/PostgreSQL and TypeScript/browser lifecycle cases", async ({
   }, lifecycle);
   assert.deepEqual(results, lifecycle.map(s => s.error));
 });
+test("Portable backup validates all chunks and stages fresh keys before activation", async ({page, assert}) => {
+  const result = await page.evaluate(async phrase => {
+    const {Vault, createBackup, readBackup, restoreBackup} = vaultTest;
+    const id = () => crypto.randomUUID();
+    const v = new Vault(id()), kit = await v.create(phrase);
+    await v.confirmRecovery(kit);
+    const storage = new syncTest.SyncStorage(v);
+    const credentials = { protocol_version:1, device_id:id(), owner_id:id(), device_secret:"X".repeat(43) };
+    await storage.bind(credentials);
+    await storage.activate({id:id(),source:"bootstrap",epoch:id(),seq:0,count:0,digest:await domainTest.digest([])}, "start", credentials);
+    const command = { type:"vision.create", command_id:id(),entity_id:id(),payload:{vision:"Only inside the vault"} };
+    await new domainTest.LocalDomain(v).execute(command);
+    const q = new domainTest.LocalQueries(v);
+    const intent = (await q.pending())[0];
+    await v.transact([],async()=>({writes:Array.from({length:66},()=>({purpose:"drafts",id:id(),expectedRevision:0,value:{text:"synthetic".repeat(1150)}}))}));
+    const {file,count,pending}=await createBackup(v,kit);
+    const bytes = new Uint8Array(await file.arrayBuffer()), guard=()=>{};
+    const text = new TextDecoder().decode(bytes);
+    if ([credentials.device_secret,kit.code,phrase,"Only inside the vault"].some(s=>text.includes(s))) throw Error("leak");
+    const opened=await readBackup(file,kit,guard);
+    if(opened.rows.some(r=>JSON.stringify(r.value).includes(credentials.device_secret)))throw Error("carried credentials");
+    const bad = async fn => { try { await fn(); } catch {return;} throw Error("unexpected success"); };
+    const wrong = new Vault(id()), other = await wrong.create(phrase,undefined,true);
+    await bad(()=>readBackup(file,other,guard));
+    await bad(()=>readBackup(file,kit,guard,id()));
+    await bad(()=>readBackup(file.slice(0,-8),kit,guard));
+    await bad(()=>readBackup(new Blob([file,"extra"]),kit,guard));
+    for(const at of [8,Math.floor(bytes.length/2),bytes.length-1]) {
+      const changed=bytes.slice();changed[at]^=1;
+      await bad(()=>readBackup(new Blob([changed]),kit,guard));
+    }
+    const start = 4 + new DataView(bytes.buffer).getUint32(0);
+    const split = start+4+new DataView(bytes.buffer).getUint32(start);
+    const end = split+4+new DataView(bytes.buffer).getUint32(split);
+    await bad(()=>readBackup(new Blob([file.slice(0,start),file.slice(split,end),file.slice(start,split),file.slice(end)]),kit,guard));
+    const write=wrong.transact.bind(wrong);let batches=0;
+    wrong.transact=async (...args)=>{ if(++batches===2)throw Error("interrupted");return write(...args); };
+    await bad(()=>restoreBackup(wrong,other,file,kit,guard));
+    if(batches!==2 || (await wrong.db.meta.get("restore")).value!=="incomplete")throw Error("activation");
+    await wrong.close();
+    const target=new Vault(id()), fresh=await target.create(phrase,undefined,true);
+    await restoreBackup(target,fresh,file,kit,guard);
+    const recovered = new domainTest.LocalQueries(target);
+    const p=(await recovered.pending())[0];
+    const same=JSON.stringify(p)===JSON.stringify(intent) && (await q.pending()).length===1;
+    const device=new syncTest.SyncStorage(target);
+    await bad(()=>device.bind({...credentials,owner_id:id(),device_id:id()}));
+    if(await device.credentials() || target.vaultId===v.vaultId || fresh.keyId===kit.keyId)throw Error("binding");
+    await target.lock(); await target.unlock(phrase);
+    const readable=(await recovered.records("vision")).length;
+    await bad(()=>createBackup(v,other));
+    const interrupted=createBackup(v,kit);await v.lock();await bad(()=>interrupted);
+    return {same,readable,count,pending,checked:opened.rows.length};
+  },phrase);
+  assert.equal(result.pending,1); assert.equal(result.count,result.checked);
+  assert.ok(result.same && result.readable===1 && result.count>66);
+});
+
 async function setup(page, resume = null) {
   return page.evaluate(async ({ phrase, resume }) => {
     window.v = new vaultTest.Vault(resume?.vaultId ?? crypto.randomUUID());
