@@ -1,0 +1,656 @@
+{
+  "phase": "07",
+  "date": "2026-12-26",
+  "status": "desktop checkpoint, release blocked",
+  "deployment": false,
+  "branch": "phase-07-release-qa",
+  "git": {
+    "approved": "0ea2d4eeb0586d4ad40fbc8246a6eff91148c0ed",
+    "compatibility": "7029b57f23f90b3e50a9c96e3a53fda61e613fa8",
+    "pullRequest": "https://github.com/Candycran/doable/pull/3",
+    "github": {
+      "mergeability": "clean",
+      "checks": 0,
+      "commitStatuses": 0,
+      "mainProtected": false
+    },
+    "main": "92cc5b52e745c2791c96dae362078c4d759d1cee",
+    "treeMatchesCompatibilityCommit": true,
+    "phase07Implementation": "bee69ea262136cbc8e906eb5e7ccd6c3ff5004b5"
+  },
+  "compatibility": {
+    "before": {
+      "expo": "58.1.4",
+      "expo-linking": "58.0.17",
+      "expo-router": "58.1.1",
+      "doctor": "19/20"
+    },
+    "after": {
+      "expo": "58.1.5",
+      "expo-linking": "58.0.18",
+      "expo-router": "58.1.2",
+      "doctor": "20/20",
+      "installCheck": true
+    },
+    "lockDryRun": true,
+    "frontendSha256": "2EEE30DF05836A2088C5889EF67583B03C251320E9D70124CECB6026EB51C8D1",
+    "backendSha256": "BE1FCEFC5EEECE519D984ECF52A08B9443255FB5BB6B3574D619E353AF6A9C72",
+    "npmFindings": 0,
+    "frozenPipAuditFindings": 0,
+    "advisory": {
+      "id": "GHSA-rwwr-mcmf-whxp",
+      "structured": ">=5.0.0 <5.0.1",
+      "description": "before 5.0.1",
+      "path": "expo@58.1.5 > @expo/config-plugins@58.0.15 > xcode@4.0.0 > simple-plist@1.3.1 > plist@3.1.1",
+      "status": "excluded by structured range, inconsistent narrative, binary branch uses bplist-parser"
+    }
+  },
+  "desktop": {
+    "synthetic": true,
+    "webBuild": {
+      "shell": "8672f8e947e8",
+      "files": 52,
+      "jsHtmlFilesChecked": 9,
+      "selectedTestAndSecretMarkerMatches": 0
+    },
+    "checks": {
+      "vitest": 129,
+      "typescript": "pass",
+      "typescriptFormatFiles": 52,
+      "ruffFormatFiles": 54,
+      "ruffCheck": "pass",
+      "protectedReferences": 54,
+      "unchangedApprovedGifs": 7
+    },
+    "postgres": {
+      "version": "18.7",
+      "mainRun": {
+        "passed": 256,
+        "failed": 1,
+        "deselected": 17,
+        "failure": "protected tests/ACCEPTANCE_TESTS.md status edit",
+        "fix": "reverted status note, original hash matched",
+        "foundationRerunPassed": 12,
+        "includesPortableBrowser": true
+      },
+      "limitsWebkit": {
+        "passed": 1,
+        "deselected": 270,
+        "seconds": 394.25
+      },
+      "recoveryChromium": {
+        "passed": 1,
+        "deselected": 273,
+        "seconds": 100.29
+      }
+    },
+    "secureAccess": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "otherChromium": [
+      "daily",
+      "events",
+      "planning and reflection"
+    ],
+    "quota": "Chromium CDP quota rejection preserves earlier records",
+    "archiveBoundaryTests": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "staleRestore": [
+      "Restored unknown vision and lost activity receipt reconcile with no repeat activity upload and score parity",
+      "Older archive reconciled on a new device with newer server data, exact receipt and no uploads",
+      "Older archive reconciled on a new device with newer server data, exact receipt and no uploads"
+    ],
+    "publicPolicyRuns": [
+      {
+        "engine": "chromium",
+        "passed": [
+          "prepared",
+          "CDP installation",
+          "authenticated probe absent from Cache Storage and unavailable offline",
+          "cold launch and local recording without server",
+          "offline corruption detected and online repair verified",
+          "interrupted update preserved active shell",
+          "version activated on close with 11 pending packets and synthetic receipt unchanged",
+          "24A encrypted export and truncated import rejection",
+          "preferences validated, saved and restored",
+          "offline restore with fresh keys, separate original and intact queue",
+          "offline legal pages",
+          "synthetic origin clearing, online re-preparation and fresh offline import"
+        ],
+        "worker": {
+          "secure": true,
+          "available": true
+        },
+        "standalone": true,
+        "current": "33333333",
+        "restoreToLockMs": 1472,
+        "foreground": {
+          "update": {
+            "ticks": 52,
+            "maxIntervalMs": 67
+          },
+          "restore": {
+            "ticks": 6,
+            "maxIntervalMs": 52
+          }
+        },
+        "releasePolicy": true
+      },
+      {
+        "engine": "firefox",
+        "passed": [
+          "prepared",
+          "authenticated probe absent from Cache Storage and unavailable offline",
+          "cold launch and local recording without server",
+          "offline corruption detected and online repair verified",
+          "interrupted update preserved active shell",
+          "version activated on close with 11 pending packets and synthetic receipt unchanged",
+          "24A encrypted export and truncated import rejection",
+          "preferences validated, saved and restored",
+          "offline restore with fresh keys, separate original and intact queue",
+          "offline legal pages"
+        ],
+        "worker": {
+          "secure": true,
+          "available": true
+        },
+        "current": "33333333",
+        "restoreToLockMs": 2720,
+        "foreground": {
+          "update": {
+            "ticks": 76,
+            "maxIntervalMs": 117
+          },
+          "restore": {
+            "ticks": 16,
+            "maxIntervalMs": 79
+          }
+        },
+        "releasePolicy": true
+      },
+      {
+        "engine": "webkit",
+        "passed": [
+          "prepared",
+          "authenticated probe absent from Cache Storage and unavailable offline",
+          "cold launch and local recording without server",
+          "offline corruption detected and online repair verified",
+          "interrupted update preserved active shell",
+          "version activated on close with 11 pending packets and synthetic receipt unchanged",
+          "24A encrypted export and truncated import rejection",
+          "preferences validated, saved and restored",
+          "offline restore with fresh keys, separate original and intact queue",
+          "offline legal pages"
+        ],
+        "worker": {
+          "secure": true,
+          "available": true
+        },
+        "current": "33333333",
+        "restoreToLockMs": 7965,
+        "foreground": {
+          "update": {
+            "ticks": 14,
+            "maxIntervalMs": 209
+          },
+          "restore": {
+            "ticks": 135,
+            "maxIntervalMs": 82
+          }
+        },
+        "releasePolicy": true
+      }
+    ],
+    "performance": {
+      "method": "Nearest rank p95. Single desktop runs for transfers and queues. Timer intervals are not input latency.",
+      "webkitVersion": "27.2",
+      "webkit": {
+        "daily": {
+          "record": {
+            "n": 33,
+            "medianMs": 794,
+            "p95Ms": 874,
+            "maxMs": 893
+          },
+          "correct": {
+            "n": 22,
+            "medianMs": 837,
+            "p95Ms": 907,
+            "maxMs": 981
+          },
+          "dashboard": {
+            "n": 33,
+            "medianMs": 304,
+            "p95Ms": 370,
+            "maxMs": 370
+          }
+        },
+        "history": {
+          "n": 20,
+          "medianMs": 694.5,
+          "p95Ms": 701,
+          "maxMs": 742
+        },
+        "snapshots": [
+          {
+            "bytes": 1048576,
+            "milliseconds": 3707,
+            "activationMilliseconds": 388,
+            "downloadMs": 271,
+            "queryMilliseconds": 208,
+            "pages": 5,
+            "count": 126,
+            "profile": {
+              "task": "bootstrap-1048576",
+              "times": {
+                "selection": {
+                  "ms": 254,
+                  "count": 26
+                },
+                "decrypt": {
+                  "ms": 151,
+                  "count": 26
+                },
+                "plan": {
+                  "ms": 24,
+                  "count": 7
+                },
+                "commit": {
+                  "ms": 1350,
+                  "count": 11
+                },
+                "preflight": {
+                  "ms": 147,
+                  "count": 6
+                },
+                "reserve": {
+                  "ms": 609,
+                  "count": 6
+                },
+                "seal": {
+                  "ms": 161,
+                  "count": 6
+                },
+                "revision": {
+                  "ms": 78,
+                  "count": 5
+                },
+                "write": {
+                  "ms": 168,
+                  "count": 11
+                },
+                "atomic": {
+                  "ms": 430,
+                  "count": 6
+                },
+                "stage": {
+                  "ms": 2266,
+                  "count": 5
+                },
+                "project": {
+                  "ms": 3,
+                  "count": 126
+                },
+                "validate": {
+                  "ms": 6,
+                  "count": 126
+                },
+                "activate": {
+                  "ms": 388,
+                  "count": 1
+                }
+              },
+              "maxPulseGapMs": 66
+            }
+          },
+          {
+            "bytes": 67108864,
+            "milliseconds": 163112,
+            "activationMilliseconds": 5386,
+            "downloadMs": 14809,
+            "queryMilliseconds": 4128,
+            "pages": 269,
+            "count": 8058,
+            "profile": {
+              "task": "bootstrap-67108864",
+              "times": {
+                "selection": {
+                  "ms": 9329,
+                  "count": 566
+                },
+                "decrypt": {
+                  "ms": 6464,
+                  "count": 566
+                },
+                "plan": {
+                  "ms": 2023,
+                  "count": 271
+                },
+                "commit": {
+                  "ms": 67114,
+                  "count": 539
+                },
+                "foregroundClick": {
+                  "ms": 0,
+                  "count": 15
+                },
+                "preflight": {
+                  "ms": 8599,
+                  "count": 270
+                },
+                "reserve": {
+                  "ms": 28857,
+                  "count": 270
+                },
+                "seal": {
+                  "ms": 8296,
+                  "count": 270
+                },
+                "revision": {
+                  "ms": 4165,
+                  "count": 269
+                },
+                "write": {
+                  "ms": 8385,
+                  "count": 539
+                },
+                "atomic": {
+                  "ms": 21342,
+                  "count": 270
+                },
+                "stage": {
+                  "ms": 124502,
+                  "count": 269
+                },
+                "project": {
+                  "ms": 123,
+                  "count": 8058
+                },
+                "validate": {
+                  "ms": 428,
+                  "count": 8058
+                },
+                "activate": {
+                  "ms": 5386,
+                  "count": 1
+                }
+              },
+              "maxPulseGapMs": 628
+            }
+          }
+        ],
+        "groupMs": 30144,
+        "memory": {
+          "sampledBrowserWorkingSetPeakBytes": 826523648,
+          "samples": 40,
+          "intervalMilliseconds": 10000
+        },
+        "limits": [
+          "Concurrent/repeated stages, metadata changes, overlapping pages, ledger rollback and legacy packet adoption preserve integrity",
+          "1048576-byte snapshot activates with bounded pages and retained earlier staging",
+          "67108864-byte snapshot activates with bounded pages and retained earlier staging",
+          "Maximum snapshot activation quota failure preserves prior records and applied cursor",
+          "Exact 8-MiB PostgreSQL group reconciles over retained maximum snapshot history",
+          "8-MiB plus one byte is rejected during staging while existing encrypted records survive",
+          "64-MiB plus one byte is rejected during staging while existing encrypted records survive"
+        ],
+        "baseline": {
+          "task": "bootstrap-67108864",
+          "times": {
+            "selection": {
+              "ms": 8024,
+              "count": 566
+            },
+            "decrypt": {
+              "ms": 5879,
+              "count": 566
+            },
+            "plan": {
+              "ms": 1694,
+              "count": 271
+            },
+            "commit": {
+              "ms": 56886,
+              "count": 539
+            },
+            "foregroundClick": {
+              "ms": 0,
+              "count": 14
+            },
+            "preflight": {
+              "ms": 7426,
+              "count": 270
+            },
+            "reserve": {
+              "ms": 23853,
+              "count": 270
+            },
+            "seal": {
+              "ms": 7091,
+              "count": 270
+            },
+            "revision": {
+              "ms": 3341,
+              "count": 269
+            },
+            "write": {
+              "ms": 7157,
+              "count": 539
+            },
+            "atomic": {
+              "ms": 18496,
+              "count": 270
+            },
+            "stage": {
+              "ms": 105432,
+              "count": 269
+            },
+            "project": {
+              "ms": 87,
+              "count": 8058
+            },
+            "validate": {
+              "ms": 260,
+              "count": 8058
+            },
+            "activate": {
+              "ms": 4896,
+              "count": 1
+            }
+          },
+          "maxPulseGapMs": 380
+        }
+      },
+      "chromiumRecovery": {
+        "passes": [
+          "Conflicting parent preserves blocked child while independent branch commits",
+          "Explicit reviewed child supersession uses a fresh UUID without changing original intent or parent",
+          "Archived parent rejects offline child correction without deleting local evidence or resurrecting archive",
+          "110-operation chain and audit history survive actual session expiry, authorised reauthentication and epoch resnapshot",
+          "Repeated post-commit response loss and browser restart recover the original chain receipts",
+          "Revoked device retains local access; new authorised device adopts original intent and preserves its revision conflict"
+        ],
+        "measurements": [
+          {
+            "task": "sync-pass",
+            "milliseconds": 554,
+            "queue": 1
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 426,
+            "queue": 2
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 808,
+            "queue": 3
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 605,
+            "queue": 4
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 826,
+            "queue": 5
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 539,
+            "queue": 6
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 521,
+            "queue": 2
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 515,
+            "queue": 3
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 423,
+            "queue": 7
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 107,
+            "queue": 3
+          },
+          {
+            "task": "resnapshot-with-110-pending-commands",
+            "milliseconds": 548
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 67787,
+            "queue": 113
+          },
+          {
+            "task": "drain",
+            "times": {
+              "foregroundClick": {
+                "ms": 0,
+                "count": 7
+              },
+              "selection": {
+                "ms": 12480.000002384186,
+                "count": 135537
+              },
+              "decrypt": {
+                "ms": 16575.199995040894,
+                "count": 135537
+              },
+              "plan": {
+                "ms": 630.1999983787537,
+                "count": 677
+              },
+              "commit": {
+                "ms": 4682.400003910065,
+                "count": 1212
+              },
+              "state": {
+                "ms": 353.60000228881836,
+                "count": 114
+              },
+              "queue": {
+                "ms": 204.89999961853027,
+                "count": 8
+              },
+              "preflight": {
+                "ms": 584.6999974250793,
+                "count": 552
+              },
+              "reserve": {
+                "ms": 1832.500006198883,
+                "count": 552
+              },
+              "seal": {
+                "ms": 574.5999965667725,
+                "count": 552
+              },
+              "revision": {
+                "ms": 168.0000057220459,
+                "count": 442
+              },
+              "write": {
+                "ms": 722.7000012397766,
+                "count": 1212
+              },
+              "atomic": {
+                "ms": 1680.100004196167,
+                "count": 552
+              },
+              "stage": {
+                "ms": 11222.499999523163,
+                "count": 220
+              },
+              "project": {
+                "ms": 151.99999523162842,
+                "count": 56725
+              },
+              "validate": {
+                "ms": 201.00000524520874,
+                "count": 880
+              },
+              "acknowledge": {
+                "ms": 8627.100001335144,
+                "count": 110
+              },
+              "mark": {
+                "ms": 1122.7000045776367,
+                "count": 109
+              },
+              "activate": {
+                "ms": 14906.100002765656,
+                "count": 110
+              }
+            },
+            "maxPulseGapMs": 91
+          },
+          {
+            "task": "verified-receipts",
+            "matching": 113
+          },
+          {
+            "task": "sync-pass",
+            "milliseconds": 299,
+            "queue": 1
+          }
+        ]
+      }
+    },
+    "visual": {
+      "freshCaptures": 103,
+      "byteIdenticalToEarlierCaptures": 66,
+      "changed": 37,
+      "manualComparison": "Changed groups at 390px, readiness and update at 320px",
+      "representatives": "phase07/"
+    }
+  },
+  "physicalDevice": {
+    "passed": [],
+    "status": "unverified",
+    "plan": "../PHASE_07_DEVICE_PLAN.md"
+  },
+  "hostedStaging": {
+    "passed": [],
+    "status": "not provisioned"
+  },
+  "blockers": [
+    "Android/iOS installed acceptance, assistive technology and eviction",
+    "large-load responsiveness, memory and quota limits on hardware",
+    "approved origin and identity configuration, live CSP and HTTPS",
+    "hosting, budget, restore drill, logs, retention, privacy and deletion sign-off"
+  ],
+  "commands": "../PHASE_07_REPORT.md"
+}
