@@ -484,3 +484,7 @@ will use a dedicated development branch.
 - D07-04 Physical installation, hosted checks, live identity, retention and
   infrastructure approval are pending. The release checkpoint authorises
   no production access, release tag, cost, public deployment or main merge.
+- D07-05 Continue from `59a7365` with separate [phone evidence](PHASE_07_PHONE_CHECKLIST.md)
+  for each platform. Retain the initial failed run and the targeted recovery
+  in the [release matrix](PHASE_07_REPORT.md). The [staging trial](../deploy/PHASE_07_STAGING_PROPOSAL.md)
+  and [PR controls](PHASE_07_PR_CHECKS.md) are proposals awaiting owner approval.

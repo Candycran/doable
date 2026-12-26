@@ -138,6 +138,21 @@ python scripts/check_history.py
 
 Type checking passed. Formatting checks covered 52 TypeScript and 54 Python files. Ruff reported a local cache write warning. An early audit wrapper invocation lacked its PowerShell helper and was rerun successfully. The implementation checkpoint's staged scan reported zero findings across 583 candidates.
 
+## Release blockers at the 59a7365 continuation
+
+The local branch and GitHub matched `59a7365`. Both main references matched `92cc5b5`. The working tree started clean. The evidence checkpoint changed only the report, results and 12 captures after implementation `bee69ea`. The continuation adds procedures and proposals only. The desktop results above are reused. No new performance run or product change was warranted.
+
+| Requirement | Status | Evidence or condition for closure |
+| --- | --- | --- |
+| Initial PostgreSQL run | **Failed, corrected on targeted rerun** | 256 passed, one protected-document integrity failure, 17 deselected. Original restored, 12 foundation tests passed. The initial run remains a failed run. |
+| Desktop compatibility, package, selected security and recovery cases | **Verified on desktop** | See [recorded results](verification/PHASE_07_RESULTS.json). Previous repository and staged scans each covered 597 candidates, history covered 861 blobs, zero findings. These scans predate this documentation update. |
+| Ordinary WebKit edits and reads | **Verified on desktop** | See measured p95 above. Phone targets and accessibility remain independent. |
+| Constrained-phone responsiveness and recovery | **Untested** | Single desktop 64 MiB snapshot 163.11 s, sampled peak about 788 MiB. Measure queue, update, restore, input stalls, kills and storage pressure on hardware. No causal regression established. |
+| Android Chrome and iPhone Safari | **Untested on both** | Owner supplies supported devices. Follow the [device plan](PHASE_07_DEVICE_PLAN.md) using the [operator checklist](PHASE_07_PHONE_CHECKLIST.md) and a separate [blank sheet](verification/PHASE_07_PHONE_TEMPLATE.csv) per run. Require installed offline reboot, real file selection, reconciliation, accessibility and natural eviction evidence. |
+| Hosted HTTPS, Google, isolation and database recovery | **Untested, approval blocked** | Approve [private staging](../deploy/PHASE_07_STAGING_PROPOSAL.md), origin, test identities, budget and retention first. Verify live controls and restoration against an isolated database. |
+| Future PR controls | **Proposed, untested** | [Four required checks and protection plan](PHASE_07_PR_CHECKS.md). No Actions workflow or settings changed. Review tooling availability, reviewer and costs before enabling. |
+| Publication | **Blocked** | Review device and staging evidence, performance, security findings, privacy, terms, operational ownership and deletion. Obtain an explicit release decision separately. |
+
 ## Owner gate
 
 No physical-device or hosted staging checks passed because neither environment was available. There is no live Google validation, hosting approval or production readiness claim. No unresolved desktop data loss or duplicate credit was observed in the selected scenarios. Large-load latency, memory, physical installation and eviction, live identity and infrastructure controls remain release blockers. The next decision is whether to authorise a private synthetic-only staging environment and nominate devices for the [hardware plan](PHASE_07_DEVICE_PLAN.md). Do not publish or merge Phase 07 without approval.
