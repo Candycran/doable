@@ -29,6 +29,12 @@ export class Vault {
   private unlocked = false;
   private sessionFence = -1;
   private sessionKey = "";
+  private inactivity = 300000;
+  setIdleMinutes(minutes: 1 | 3 | 5) {
+    requireThat([1, 3, 5].includes(minutes));
+    this.inactivity = minutes * 60000;
+    this.checkIdle();
+  }
   private lastActivity = Date.now();
   private lastActivityMono = performance.now();
   private channel: BroadcastChannel;
@@ -59,7 +65,7 @@ export class Vault {
   private background = () => { void this.lock().catch(() => undefined); };
   private checkIdle = () => {
     if (this.worker && (document.hidden || Math.max(Date.now() - this.lastActivity,
-      performance.now() - this.lastActivityMono) >= 300000)) this.background();
+      performance.now() - this.lastActivityMono) >= this.inactivity)) this.background();
   };
   private dropKeys() {
     this.epoch++; this.unlocked = false;
@@ -105,6 +111,8 @@ export class Vault {
       try {
         const result = await this.kdf(() => this.worker!.call("create", this.vaultId, passphrase, profile));
         this.check(ticket);
+        if (staging) result.header = await this.worker!.call("stamp", { ...result.header, staging: true });
+        this.check(ticket);
         await this.db.transaction("rw", this.db.meta, async () => {
           this.check(ticket); requireThat(!(await this.db.meta.get("header")), "VAULT_EXISTS");
           await this.db.meta.add({ key: "header", value: result.header });
@@ -122,6 +130,7 @@ export class Vault {
       requireThat(!this.unlocked, "ALREADY_UNLOCKED");
       const original = (await this.db.meta.get("header"))?.value as Header | undefined;
       requireThat(original, "NOT_ENROLLED");
+      requireThat(!original.staging, "INCOMPLETE_RESTORE");
       // A separately saved kit can repair its matching damaged local recovery envelope. The
       // original authenticated header binding must still verify; no unauthenticated replacement.
       const h = kit ? { ...original, recovery: kit.wrapper } : original;
@@ -201,10 +210,10 @@ export class Vault {
     });
   }
   /** A portable cut is one authenticated generation, never a series of racing per-store reads. */
-  async exportCut<T>(kit: Kit, encode: (rows: Opened[], h: Header, guard: () => void) => Promise<T>) {
+  async exportCut<T>(kit: Kit, encode: (rows: Opened[], h: Header, guard: () => void, at: string) => Promise<T>) {
     const ticket = this.ticket();
     const guard = () => this.check(ticket);
-    const { h, packets } = await this.writer(async () => {
+    const { h, packets, at } = await this.writer(async () => {
       const h = await this.current(ticket);
       requireThat(h.recoveryVerified);
       await this.worker!.call("verifyKit", h, kit);
@@ -219,7 +228,7 @@ export class Vault {
           packets.push(p);
         });
       });
-      return { h, packets };
+      return { h, packets, at: new Date().toISOString() };
     });
     const rows: Opened[] = [];
     const clear = () => { for (const r of rows) r.value = null; rows.length = 0; packets.length = 0; };
@@ -241,7 +250,7 @@ export class Vault {
         }
       }
       packets.length = 0;
-      const result = await encode(rows, h, guard);
+      const result = await encode(rows, h, guard, at);
       await this.assertHeader(h, ticket); guard();
       return result;
     } finally { clear(); detach(); }
@@ -250,10 +259,13 @@ export class Vault {
     const ticket = this.ticket();
     return this.writer(async () => {
       const h = await this.current(ticket);
-      requireThat(h.recoveryVerified);
+      requireThat(h.recoveryVerified && h.staging);
+      const { staging: _staging, ...live } = h;
+      const activated = await this.worker!.call("stamp", { ...live, revision: h.revision + 1 });
       await this.db.transaction("rw", this.db.meta, async () => {
         await this.assertHeader(h, ticket);
         requireThat((await this.db.meta.get("restore"))?.value === "incomplete");
+        await this.db.meta.put({ key: "header", value: activated });
         await this.db.meta.put({ key: "restore", value: Date.now() });
         this.check(ticket);
       });

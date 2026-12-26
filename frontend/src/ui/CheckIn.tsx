@@ -17,6 +17,7 @@ export function CheckIn({ day, kind, busy, error, close, save }: EditorProps & {
   const [step, jump] = useState(1);
   const [more, expand] = useState(false);
   const morning = kind === "morning";
+  const planned = access().snapshot().preferences?.[morning ? "morning" : "evening"];
   const next = morning && step < 3;
   const change = (key: string, value: string | number | null) => set(d => ({ ...d, [key]: value }));
   const field = (key: string, label: string, hint = "Optional") =>
@@ -54,6 +55,7 @@ export function CheckIn({ day, kind, busy, error, close, save }: EditorProps & {
     <Action label={next ? "Continue" : label} disabled={busy || (!next && empty)} onPress={next ? () => jump(step + 1) : submit} />
     <Action link label={step > 1 ? "Back" : "Cancel"} disabled={busy} onPress={step > 1 ? () => jump(step - 1) : close} />
   </>}>
+    {planned && <Copy small>Preferred check-in time · {planned}</Copy>}
     {today.day !== now && <Copy small>{format(today.day, { dateStyle: "long" })}</Copy>}
     {morning ? <>
       <View style={s.row}><Copy small>Morning check-in</Copy><Copy small>{step} of 3</Copy></View>

@@ -5,7 +5,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import assert from "node:assert/strict";
 
-export async function seed({ phrase, owner_id, device_id, device_secret }) {
+export async function seed({ phrase, owner_id, device_id, device_secret, withReceipt = false }) {
   const id = () => crypto.randomUUID();
   const vault = new vaultTest.Vault(id());
   const kit = await vault.create(phrase);
@@ -35,7 +35,15 @@ export async function seed({ phrase, owner_id, device_id, device_secret }) {
     payload: { id: id(), value: "1", local_date: date } });
   date = "2026-12-21";
   await execute({ type: "week.confirm", cycle_id: cycle, week: 3, payload: {} });
+  if (withReceipt) {
+    const vision = await execute({ type:"vision.create", entity_id:id(), payload:{vision:"Synthetic receipt fixture"} });
+    const pending = (await storage.queue()).find(p=>p.intent.operation_id===vision.operation_id);
+    await storage.mark(vision.operation_id,"acknowledged",{
+      operation_id:vision.operation_id,digest:pending.digest,status:"accepted",result:{server_received_at:date+"T12:00:00Z"}
+    });
+  }
   await vault.close();
+  return kit;
 }
 
 export async function daily({ engine, page, context, root, origin, phrase, owner_id, device_id, device_secret,

@@ -116,7 +116,8 @@ export class VaultCrypto {
   private headerBytes(h: Header) {
     // lockEpoch is an untrusted cross-tab fence, not a cryptographic time/authority claim.
     return utf8(JSON.stringify([h.format, h.vaultId, h.keyId, h.generation, h.revision, h.schema,
-    h.recoveryVerified, h.passphrase, h.recovery]));
+    // Only unpublished headers use this suffix. Active format-1 bindings stay byte-identical.
+    h.recoveryVerified, h.passphrase, h.recovery, ...(h.staging ? ["restore-incomplete"] : [])]));
   }
   async stamp(h: Header): Promise<Header> {
     const key = await this.purpose(h.keyId, h.vaultId, "header", true);

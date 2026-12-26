@@ -97,10 +97,10 @@ async function validate(rows: View, guard: () => void) {
 }
 
 export async function createBackup(vault: Vault, kit: Kit) {
-  return vault.exportCut(kit, async (all, h, guard) => {
+  return vault.exportCut(kit, async (all, h, guard, at) => {
     const rows = all.filter(r => r.purpose !== "control" || ![SYNC_CREDENTIALS, RESTORE].includes(r.id));
     const summary = await validate(rows, guard);
-    const cut: Cut = { vault: h.vaultId, key: h.keyId, generation: h.generation, revision: h.revision, at: new Date().toISOString() };
+    const cut: Cut = { vault: h.vaultId, key: h.keyId, generation: h.generation, revision: h.revision, at };
     const groups: string[][] = [[]];
     let size = 0, total = 0;
     for (const row of rows) {

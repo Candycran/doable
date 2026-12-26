@@ -7,7 +7,7 @@ import { Choices, id, ListRow } from "./PlanControls";
 import { label, Outcomes, ratio, Report, Result } from "./Insights";
 import { Props, Trail } from "./Reviews";
 
-function download(data: Report) {
+export function download(data: Report) {
   const rows = [
     ["Cycle", data.cycle.data.title, data.cycle.data.start_date, data.cycle.data.end_date],
     ["Week", "Completed", "Committed", "Execution (%)"],

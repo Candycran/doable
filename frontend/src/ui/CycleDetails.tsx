@@ -23,7 +23,7 @@ export function CycleDetails({ draft, busy, error, back, submit }: {
   const [id] = useState(() => draft?.id ?? crypto.randomUUID());
   const [title, name] = useState(previous?.title ?? "");
   const [mission, describe] = useState(previous?.mission ?? "");
-  const [timezone, zone] = useState(previous?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const [timezone, zone] = useState(previous?.timezone ?? access().snapshot().preferences?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone);
   const [start, date] = useState(() => previous?.start_date ?? localDate(new Date().toISOString(), timezone));
   const [color, mark] = useState<Color>(previous?.color ?? c.green);
   const [identity, choose] = useState<Identity | undefined>(previous?.identity);

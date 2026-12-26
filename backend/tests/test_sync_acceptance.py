@@ -7,6 +7,12 @@ from tests.test_sync_browser import run_browser
 pytestmark = pytest.mark.postgres
 
 
+def test_portable_restore(settings, admin_engine, signed_token, clock):
+    run_browser(
+        settings, admin_engine, signed_token, clock, "chromium", "portable.mjs", timeout=200
+    )
+
+
 def test_short_queue_profile(settings, admin_engine, signed_token, clock):
     run_browser(settings, admin_engine, signed_token, clock, "webkit", "queue.mjs", timeout=240)
 

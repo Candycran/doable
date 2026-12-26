@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { access } from "./access";
 import { icons } from "./icons";
 
 export const palette = {
@@ -49,7 +50,7 @@ export function Heading({ children, hero }: { children: ReactNode; hero?: boolea
 }
 export function HomeIntro({ date, mascot }: { date?: string; mascot?: ReactNode; }) {
   return <>
-    <Text accessibilityRole="header" style={[styles.heading, { fontWeight: "600", fontSize: 32, lineHeight: 36, maxWidth: date ? 310 : undefined }]}>Good morning, Miracle.</Text>
+    <Text accessibilityRole="header" style={[styles.heading, { fontWeight: "600", fontSize: 32, lineHeight: 36, maxWidth: date ? 310 : undefined }]}>Good morning, {access().snapshot().preferences?.name ?? "Miracle"}.</Text>
     {date && <Copy small>{date}</Copy>}
     {mascot ?? <Image accessible={false} source={require("../../assets/mascots/sit.webp")} style={{ width: "100%", height: 144 }} resizeMode="contain" />}
   </>;

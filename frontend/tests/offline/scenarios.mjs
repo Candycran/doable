@@ -54,6 +54,14 @@ test("Portable backup validates all chunks and stages fresh keys before activati
     wrong.transact=async (...args)=>{ if(++batches===2)throw Error("interrupted");return write(...args); };
     await bad(()=>restoreBackup(wrong,other,file,kit,guard));
     if(batches!==2 || (await wrong.db.meta.get("restore")).value!=="incomplete")throw Error("activation");
+    await wrong.lock();
+    // The local discovery hint is untrusted. Removing it cannot publish a partial restore.
+    await wrong.db.meta.delete("restore");
+    await bad(()=>wrong.unlock(phrase));
+    const partial=await wrong.db.header();
+    delete partial.staging;
+    await wrong.db.meta.put({key:"header",value:partial});
+    await bad(()=>wrong.unlock(phrase));
     await wrong.close();
     const target=new Vault(id()), fresh=await target.create(phrase,undefined,true);
     await restoreBackup(target,fresh,file,kit,guard);

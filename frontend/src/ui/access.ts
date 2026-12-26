@@ -4,6 +4,8 @@ import { LocalQueries } from "../domain/queries";
 import Dexie from "dexie";
 import { Pending, SYNC_CREDENTIALS } from "../domain/contracts";
 import { SYNC_STATE } from "../domain/server-state";
+import { VaultDB } from "../vault/database";
+import { Restore, RESTORE } from "../sync/storage";
 import { SyncCoordinator } from "../sync/coordinator";
 import { Credentials, sessionCsrf, TransportError } from "../sync/transport";
 import { Kit, normalizePassphrase, VaultError } from "../vault/format";
@@ -11,10 +13,21 @@ import { capabilities, Vault } from "../vault/vault";
 
 type Stage = "loading" | "unsupported" | "signin" | "setup" | "locked" | "kit" | "ready" | "open";
 type Summary = { pending: number; conflicts: number; rejected: number; };
+const SETTINGS = "1f66827d-9ca8-40e0-8b6b-e6cd97b2ca28";
+export type Preferences = {
+  name: string; timezone: string; morning: string; evening: string; reduce: boolean; idle: 1 | 3 | 5;
+};
+function validateSettings(value: Preferences) {
+  new Intl.DateTimeFormat("en", { timeZone: value.timezone });
+  if (!value.name.trim() || value.name.length > 40 || !value.timezone.trim() || typeof value.reduce !== "boolean" ||
+    ![1, 3, 5].includes(value.idle) || ![value.morning, value.evening].every(t => !t || /^([01]\d|2[0-3]):[0-5]\d$/.test(t)))
+    throw Error("Invalid settings");
+}
 type Model = {
+  preferences?: Preferences; settingsRevision?: number;
   stage: Stage; epoch: number; syncVersion: number; online: boolean; busy: boolean; error: string;
   bound: boolean; data: boolean; hasKit: boolean; reason: string; notice: string;
-  summary?: Summary; persistent?: boolean;
+  restoring?: boolean; alternatives?: boolean; summary?: Summary; persistent?: boolean;
 };
 const fresh = (stage: Stage, epoch: number): Model => ({
   stage, epoch, syncVersion: 0, online: navigator.onLine, busy: false, error: "", notice: "",
@@ -24,11 +37,21 @@ const invalidKit = "Choose the matching Doable recovery kit. Your records have n
 const paused = "Your session expired or needs to be linked again.";
 const revoked = "This device is no longer authorised. It may have been revoked. Your local records remain here.";
 const prefix = "doable-vault-";
-async function locate() {
+export async function localVaults() {
   const names = (await Dexie.getDatabaseNames()).filter(name => name.startsWith(prefix));
-  if (names.length > 1) throw new Error("Multiple vaults");
-  return names[0]?.slice(prefix.length);
+  const usable: { id: string; activated: number; }[] = [];
+  for (const name of names) {
+    const id = name.slice(prefix.length);
+    const db = new VaultDB(id);
+    try {
+      const marker = (await db.meta.get("restore"))?.value;
+      if (marker !== "incomplete" && await db.meta.get("header"))
+        usable.push({ id, activated: typeof marker === "number" ? marker : 0 });
+    } finally { db.close(); }
+  }
+  return usable.sort((a, b) => b.activated - a.activated);
 }
+async function locate() { return (await localVaults())[0]?.id; }
 function explain(e: unknown) {
   if (e instanceof VaultError) {
     switch (e.code) {
@@ -41,7 +64,7 @@ function explain(e: unknown) {
   if (e instanceof TransportError && e.status === 429) return "Too many requests. Please wait before trying again.";
   return "Could not finish. Check this browser’s storage and connection, then retry. Keep your existing data.";
 }
-function matching(value: string, repeat: string) {
+export function matching(value: string, repeat: string) {
   const secret = normalizePassphrase(value);
   if (secret !== repeat.normalize("NFC")) throw new Error("mismatch");
   return secret;
@@ -105,7 +128,7 @@ class Access {
     const previous = this.model;
     this.update({
       ...fresh(this.created ? "locked" : "signin", previous.epoch + 1),
-      summary: undefined, persistent: undefined,
+      preferences: undefined, settingsRevision: undefined, summary: undefined, persistent: undefined, alternatives: previous.alternatives, restoring: false,
       error: previous.busy && previous.stage === "locked" && !document.hidden
         ? "Could not unlock. Check your passphrase or recovery kit." : ""
     });
@@ -141,12 +164,13 @@ class Access {
     try {
       const { wasm: _wasm, ...required } = capabilities();
       if (!Object.values(required).every(Boolean)) throw new VaultError("UNSUPPORTED_BROWSER");
-      const existing = await locate();
+      const available = await localVaults();
+      const existing = available[0]?.id;
       if (id !== this.generation) return;
       if (existing) {
         const vault = this.attach(existing);
         this.created = !!await vault.db.meta.get("header");
-        if (this.created) { this.update({ stage: "locked" }); return; }
+        if (this.created) { this.update({ stage: "locked", alternatives: available.length > 1 }); return; }
       }
       if (navigator.onLine && location.pathname === "/setup/offline") {
         try { await sessionCsrf(); this.check(id); this.update({ stage: "setup" }); return; }
@@ -183,6 +207,23 @@ class Access {
     });
   });
 
+  switchLocal = async () => {
+    if (this.model.stage !== "locked" || this.model.busy || !this.vault) return;
+    const old = this.vault;
+    const choices = await localVaults();
+    if (this.model.stage !== "locked" || this.model.busy || document.hidden || this.vault !== old) return;
+    const next = choices[(choices.findIndex(c => c.id === old.vaultId) + 1) % choices.length];
+    if (!next) return;
+    this.update({ busy: true });
+    try {
+      await old.close();
+      this.attach(next.id);
+      this.update({
+        ...fresh("locked", this.model.epoch + 1), alternatives: choices.length > 1,
+        notice: "Local vault " + (choices.indexOf(next) + 1) + " of " + choices.length + " selected."
+      });
+    } catch { this.update({ busy: false, error: "Reload to select another vault." }); }
+  };
   unlock = (passphrase: string) => this.task(async id => {
     if (!this.vault || this.model.stage !== "locked") return;
     try {
@@ -209,8 +250,16 @@ class Access {
       if (credential) credential.device_secret = "";
       const data = !!await vault.read("control", SYNC_STATE);
       this.check(id);
+      const restore = await vault.read("control", RESTORE) as Restore | undefined;
+      this.check(id);
+      const saved = await vault.transact(["control"], async rows => ({ writes: [], result: rows[0] && { revision: rows[0].revision, value: rows[0].value } }), true, { control: [SETTINGS] });
+      this.check(id);
+      const preferences = saved?.value as Preferences | undefined;
+      if (preferences) validateSettings(preferences);
+      vault.setIdleMinutes(preferences?.idle ?? 5);
+      this.check(id);
       this.coordinator = new SyncCoordinator(vault);
-      this.update({ stage: data ? "open" : "ready", data, bound: !!credential, hasKit: false });
+      this.update({ preferences, settingsRevision: saved?.revision ?? 0, stage: data ? "open" : "ready", data, restoring: !!restore?.required, bound: !!credential && !restore?.required, hasKit: false });
     } catch (e) { if (id === this.generation) this.lock(); throw e; }
   }
   reissue = (value: string) => this.task(async id => {
@@ -281,6 +330,20 @@ class Access {
       throw new VaultError("LOCKED");
     return this.vault;
   }
+  savePreferences = (epoch: number, value: Preferences) => this.task(async id => {
+    const vault = this.dailyVault(epoch);
+    try { validateSettings(value); }
+    catch { this.invalid("Check your name, time zone and 24-hour times (HH:mm)."); return; }
+    const expectedRevision = this.model.settingsRevision ?? 0;
+    await vault.transact(["control"], async () => ({
+      writes: [{ id: SETTINGS, purpose: "control", expectedRevision, value }], result: undefined
+    }), false, { control: [SETTINGS] });
+    this.check(id);
+    vault.setIdleMinutes(value.idle);
+    this.check(id);
+    this.update({ preferences: value, settingsRevision: expectedRevision + 1, notice: "Preferences saved on this device." });
+  });
+  backupVault(epoch: number) { return this.dailyVault(epoch); }
   async execution(epoch: number, day?: string) {
     const result = await new LocalQueries(this.dailyVault(epoch)).execution(day);
     this.dailyVault(epoch);
@@ -388,7 +451,12 @@ class Access {
     const coordinator = this.coordinator;
     if (!coordinator || !navigator.onLine) return;
     this.update({ summary: undefined });
-    if (!this.model.bound) {
+    if (this.model.restoring) {
+      if (!resume) return;
+      await coordinator.recover("Owner confirmed restore and authorised outstanding operations");
+      this.check(id);
+      this.update({ bound: true, restoring: false });
+    } else if (!this.model.bound) {
       await coordinator.enrol();
       this.check(id);
       this.update({ bound: true });

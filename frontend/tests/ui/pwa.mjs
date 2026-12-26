@@ -21,15 +21,18 @@ const pass = title => { results.passed.push(title); console.log(engine, title); 
 const files = JSON.parse((await readFile(path.join(dist, "sw.js"), "utf8")).split("\n")[0].split("FILES=")[1].slice(0,-1));
 const types = { ".webmanifest":"application/manifest+json", ".html":"text/html", ".js":"text/javascript",
   ".ttf":"font/ttf", ".png":"image/png", ".webp":"image/webp", ".gif":"image/gif" };
-let version = 1, broken = false, online = true;
+let version = 1, failedWorkerRequests = 0, online = true;
 const server = createServer(async (req,res) => {
   if (!online) return req.socket.destroy();
   let key = decodeURI(req.url.split("?")[0]);
   if (key.startsWith("/api/")) { res.writeHead(401, { "Cache-Control":"no-store" }); return res.end(); }
+  // Each candidate has an immutable asset list. Publishing v3 must never
+  // repair v2 if a browser automatically retries that failed install.
+  if (key === "/v2-vault-crypto.js") { failedWorkerRequests++; res.writeHead(503); return res.end(); }
   if (!Object.hasOwn(files,key) && key !== "/sw.js") key = "/index.html";
-  if (broken && key === "/vault-crypto.js") { res.writeHead(503); return res.end(); }
   let body = await readFile(path.join(dist,key));
   if (version > 1 && key === "/sw.js") body = body.toString().replace(/VERSION="[a-f0-9]+"/, 'VERSION="' + String(version).repeat(64) + '"');
+  if (version === 2 && key === "/sw.js") body = body.replace('"/vault-crypto.js":','"/v2-vault-crypto.js":');
   res.writeHead(200, {"Content-Type":types[path.extname(key)], "Cache-Control":"no-store"});
   res.end(body);
 });
@@ -64,14 +67,25 @@ const unlock = async () => {
   await click("Unlock");
   await see("Build momentum");
 };
-async function verify() {
-  return page.evaluate(async () => {
-    await navigator.serviceWorker.ready;
+async function checkControls(label) {
+  const target = page.getByRole("button",{name:label,exact:true});
+  await target.focus();
+  assert.ok(await target.evaluate(el => document.activeElement === el));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth &&
+    [...document.querySelectorAll('[role="button"],button,[role="tab"]')].every(el=>{
+      const r=el.getBoundingClientRect();
+      return r.width>=44 && r.height>=44 && r.left>=-1 && r.right<=innerWidth+1;
+    })));
+  await target.blur();
+}
+async function verify(waiting=false) {
+  return page.evaluate(async waiting => {
+    const reg=await navigator.serviceWorker.ready;
     const channel = new MessageChannel();
     const reply = new Promise(resolve => { channel.port1.onmessage = e => resolve(e.data); });
-    navigator.serviceWorker.controller.postMessage("verify-shell",[channel.port2]);
+    (waiting ? reg.waiting : navigator.serviceWorker.controller).postMessage("verify-shell",[channel.port2]);
     return reply;
-  });
+  },waiting);
 }
 const end = setTimeout(() => { console.error("Exceeded bound",step); process.exit(2); },210000);
 try {
@@ -93,12 +107,12 @@ try {
       installed=true;
       await client.send("PWA.changeAppUserSettings",{...app, displayMode:"standalone"});
       pass("CDP installation");
-    } catch(e) { results.installError = e.message.slice(0,180); console.log(results.installError); }
+    } catch { throw Error("Chrome installation required"); }
   }
   step = "seed";
   const bundle = await build({ entryPoints:[path.join(root,"frontend/tests/vault/entry.ts")], bundle:true, write:false,platform:"browser" });
   await page.addScriptTag({content:bundle.outputFiles[0].text});
-  await page.evaluate(seed,{phrase,owner_id:randomUUID(),device_id:randomUUID(),device_secret:randomBytes(32).toString("base64url")});
+  const sourceKit = await page.evaluate(seed,{phrase,withReceipt:true,owner_id:randomUUID(),device_id:randomUUID(),device_secret:randomBytes(32).toString("base64url")});
   await context.close();
   online=false;
   step="offline cold start";
@@ -108,6 +122,21 @@ try {
   await click("Complete Morning walk");
   await see("1 of 3 complete");
   pass("cold launch and local recording without server");
+  const outbox = () => page.evaluate(id => new Promise((resolve,reject) => {
+    const req = indexedDB.open("doable-vault-"+id);
+    req.onerror = () => reject(Error("Database unavailable"));
+    req.onsuccess = () => {
+      const db=req.result;
+      const packets=db.transaction("packets").objectStore("packets").getAll();
+      packets.onsuccess=async()=>{
+        db.close();
+        const rows=packets.result.filter(p=>p.purpose==="outbox");
+        resolve([rows.length,Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(rows)))))]);
+      };
+      packets.onerror=()=>reject(Error("Queue unavailable"));
+    };
+  }),sourceKit.vaultId);
+  assert.equal((await outbox())[0],12);
   step="repair";
   await page.evaluate(async () => {
     const cache = await caches.open((await caches.keys()).find(n=>n.startsWith("doable-public-")));
@@ -119,28 +148,47 @@ try {
   pass("offline corruption detected and online repair verified");
   step="update";
   await tab("More");
-  broken=true; version=2;
-  await page.evaluate(async () => {
+  version=2;
+  assert.equal(await page.evaluate(async () => {
     const reg=await navigator.serviceWorker.ready;
+    const outcome=new Promise(resolve=>{
+      const timeout=setTimeout(()=>resolve("timeout"),15000);
+      reg.addEventListener("updatefound",()=>{
+        const candidate=reg.installing;
+        if (!candidate) return;
+        const check=()=>{
+          if(candidate.state==="installing") return;
+          clearTimeout(timeout); resolve(candidate.state);
+        };
+        candidate.addEventListener("statechange",check);
+        check();
+      },{once:true});
+    });
     await reg.update();
-  });
-  await page.waitForFunction(async () => !(await navigator.serviceWorker.ready).installing);
+    return outcome;
+  }),"redundant");
   assert.equal(await page.evaluate(async () => !!(await navigator.serviceWorker.ready).waiting),false);
   assert.equal(await verify(),first);
   pass("interrupted update preserved active shell");
-  broken=false; version=3;
+  assert.ok(failedWorkerRequests > 0);
+  version=3;
   await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
   await click("App update available");
   await page.getByRole("button",{name:"Lock for update"}).waitFor();
   assert.equal(await verify(),first);
+  assert.equal(await verify(true),"3".repeat(64));
+  await page.getByText(/11 pending · Local changes retained/).waitFor();
   if (engine==="chromium") for(const [width,height] of [[320,568],[360,800],[430,932],[390,844]]) {
     await page.setViewportSize({width,height});
     await page.evaluate(()=>document.fonts.ready);
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await checkControls("Lock for update");
     await page.screenshot({path:path.join(dir,"25B-"+width+"x"+height+".png")});
   }
   await click("Lock for update");
   await see("Unlock Doable");
+  // Freeze after the coordinator's in-flight transition and durable lock, before activation.
+  const before=await outbox();
+  assert.equal(before[0],12);
   // Close the installed window before retiring the browser process. Allow the browser to drain its clients.
   const blank = await context.newPage();
   await page.close();
@@ -149,6 +197,8 @@ try {
   online=false;
   step="offline restart with update";
   await launch();
+  await see("Unlock Doable");
+  assert.deepEqual(await outbox(),before);
   await unlock();
   const active = await verify();
   results.current = active === first ? "old" : active?.slice(0,8);
@@ -161,7 +211,71 @@ try {
       if(u.origin!==location.origin || u.pathname.startsWith("/api/") || u.search) throw Error("Non-public cache");
     }
   });
-  pass("version activated on close with pending data preserved");
+  assert.deepEqual(await outbox(),before);
+  pass("version activated on close with 11 pending packets and synthetic receipt unchanged");
+  step="backup";
+  await tab("More"); await click("Settings"); await click("Preferences");
+  const morning=page.getByLabel("Morning check-in time",{exact:true});
+  await morning.fill("33:00"); await click("Save preferences");
+  await page.getByText(/Check your name/).waitFor();
+  await morning.fill("07:30"); await click("Motion · Follow device");
+  await click("Auto-lock · 5 minutes"); await click("Save preferences");
+  await see("Preferences saved on this device.");
+  await click("Back to Settings"); await click("Backup and restore");
+  await see("Create encrypted backup");
+  for(const [width,height] of [[320,568],[360,800],[430,932],[390,844]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>document.fonts.ready);
+    await checkControls("Create encrypted backup");
+    if(engine==="chromium") await page.screenshot({path:path.join(dir,"24A-"+width+"x"+height+".png")});
+  }
+  const choose = async (label,buffer,name="kit.json") => {
+    const [picker]=await Promise.all([page.waitForEvent("filechooser"),click(label)]);
+    await picker.setFiles({name,mimeType:name.endsWith(".json")?"application/json":"application/octet-stream",buffer});
+  };
+  const download = async label => {
+    const [file]=await Promise.all([page.waitForEvent("download"),click(label)]);
+    const chunks=[];
+    for await (const chunk of await file.createReadStream()) chunks.push(chunk);
+    return Buffer.concat(chunks);
+  };
+  const key=Buffer.from(JSON.stringify(sourceKit));
+  await click("Create encrypted backup");
+  await choose("Choose recovery kit",key);
+  const encrypted=await download("Download encrypted backup");
+  assert.ok(!encrypted.includes("Build momentum")&&!encrypted.includes(sourceKit.code));
+  await click("Cancel");
+  await click("Import backup");
+  await choose("Choose encrypted file",encrypted.subarray(0,-1),"bad.doable");
+  await choose("Choose recovery kit",key);
+  await page.getByText(/Could not verify the file/).waitFor();
+  pass("24A encrypted export and truncated import rejection");
+  step="staged restore";
+  await click("Import backup");
+  await choose("Choose encrypted file",encrypted,"copy.doable");
+  await choose("Choose recovery kit",key);
+  const replacement=randomUUID()+randomUUID();
+  await page.getByLabel("New local passphrase",{exact:true}).fill(replacement);
+  await page.getByLabel("Confirm passphrase",{exact:true}).fill(replacement);
+  await click("Prepare separate vault");
+  const newKit=await download("Save new recovery kit");
+  assert.notEqual(JSON.parse(newKit).vaultId,sourceKit.vaultId);
+  await choose("Confirm restore with new kit",newKit);
+  await see("Unlock Doable");
+  await page.getByLabel("Local passphrase",{exact:true}).fill(replacement);
+  await click("Unlock"); await see("1 of 23 committed");
+  await tab("Today"); await see("11 pending sync");
+  await tab("More"); await click("Settings"); await click("Preferences");
+  assert.equal(await morning.inputValue(),"07:30");
+  await see("Auto-lock · 1 minute"); await see("Motion · Always reduced");
+  pass("preferences validated, saved and restored");
+  await tab("More"); await click("Authorise restored sync"); await click("Continue offline");
+  await tab("More"); await click("Lock Doable"); await click("Switch local vault");
+  await page.getByText(/Local vault 2 of 2/).waitFor();
+  await page.getByLabel("Local passphrase",{exact:true}).fill(phrase); await click("Unlock");
+  await tab("Home"); await see("Build momentum"); await see("1 of 23 committed");
+  await tab("Today"); await see("11 pending sync");
+  pass("offline restore with fresh keys, separate original and intact queue");
   step="legal";
   for(const route of ["/privacy","/terms"]) {await page.goto(origin+route);await see(route==="/privacy"?"Privacy Policy":"Terms of Service");}
   pass("offline legal pages");

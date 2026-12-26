@@ -2,6 +2,8 @@ import { Href, router, usePathname } from "expo-router";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Image, useWindowDimensions, View } from "react-native";
 import { access } from "./access";
+import { PreferencesForm } from "./Preferences";
+import { Backup } from "./Backup";
 import { Setup } from "./Setup";
 import { Conflicts } from "./Conflicts";
 import { Reflection } from "./Reflection";
@@ -63,6 +65,7 @@ function Form({ mode }: { mode: "setup" | "locked" | "change"; }) {
         <Copy>Use the recovery kit saved for this vault. Google cannot decrypt local records. Missing data cannot be restored by a key alone.</Copy>
         <Action secondary label="Use saved recovery kit" disabled={model.busy} onPress={session.chooseKit} />
       </Card>}
+      {model.alternatives && <Action secondary label="Switch local vault" disabled={model.busy} onPress={session.switchLocal} />}
       <Copy success>Unlock locally on this device.</Copy>
       <Copy small>Google is only needed to enrol or reauthenticate. Offline unlock requires the security worker to be available.</Copy>
     </> : <>
@@ -111,7 +114,7 @@ function Status({ readiness }: { readiness: boolean; }) {
         <Action link label="Check local status" disabled={m.busy} onPress={() => void session.status()} />
       </>}
     </View>
-    {m.reason ? <Action label="Review paused sync" onPress={() => go("/reauthenticate")} /> :
+    {m.restoring ? <Action label="Authorise restored sync" onPress={() => go("/reauthenticate")} /> : m.reason ? <Action label="Review paused sync" onPress={() => go("/reauthenticate")} /> :
       <Action label={m.bound ? "Sync now" : "Enrol and download"} disabled={!m.online || m.busy} onPress={() => void session.sync()} />}
     {!m.online && <Copy small>Reconnect to sync. Local access remains available.</Copy>}
     {readiness && <Action secondary label="Continue in browser" disabled={m.busy} onPress={() => {
@@ -129,9 +132,11 @@ function Settings() {
     <View>
       <Row label="Google account" value={m.reason || "Online access requires an authorised session."} />
       <MenuItem label="Sync and storage" detail="Pending changes and connection" onPress={() => go("/settings/sync")} />
+      <MenuItem label="Preferences" detail="Display, check-ins and auto-lock" onPress={() => go("/settings/preferences")} />
+      <MenuItem label="Backup and restore" detail="Encrypted files and activity CSV" onPress={() => go("/settings/backup")} />
       <MenuItem label="Change passphrase" detail="Local unlock" onPress={() => go("/settings/passphrase")} />
     </View>
-    <Copy small>Doable locks after five minutes of inactivity or when hidden. Locking keeps your data and pending changes on this device.</Copy>
+    <Copy small>Doable locks after {m.preferences ? m.preferences.idle + (m.preferences.idle === 1 ? " minute" : " minutes") : "five minutes"} of inactivity or when hidden. Locking keeps your data and pending changes on this device.</Copy>
     {confirm ? <>
       <Card><Copy>Signing out ends the server session and locks Doable. Pending changes stay here. Sign in again to sync them. This does not revoke this device or erase local data.</Copy></Card>
       <Action label="Sign out and lock" disabled={!m.online || m.busy} onPress={session.signOut} />
@@ -158,14 +163,14 @@ function Private({ path }: { path: string; }) {
   if (!readiness && path === "/settings/passphrase") return <Form mode="change" />;
   return <Frame {...m} lock={session.lock} navigation={!readiness &&
     <Tabs current={tab} select={t => go("/" + t.toLowerCase())} />}>
-    {path === "/settings/update" && !readiness ? <Update close={() => go("/more")} /> : reauth ? <>
+    {path === "/settings/preferences" && !readiness ? <PreferencesForm close={() => go("/settings")} /> : path === "/settings/backup" && !readiness ? <Backup go={go} /> : path === "/settings/update" && !readiness ? <Update close={() => go("/more")} /> : reauth ? <>
       <Heading>{m.reason ? "Sync paused" : "Google reauthentication"}</Heading>
       <View>
         <Row label="Local access" value="Available" />
         <Row label="Reason" value={m.reason || "Sign in online to link this device to your session."} />
       </View>
-      <Copy>Continue offline or sign in online to resume sync.</Copy>
-      {!m.reason && m.notice ? <Action label="View sync status" onPress={() => go("/settings/sync")} /> :
+      {m.restoring ? <Copy>Signing in authorises a new device to request audited access to missing receipts and adopt unknown changes from this restore. Only sign in if you approve. You can keep working offline.</Copy> : <Copy>Continue offline or sign in online to resume sync.</Copy>}
+      {!m.restoring && !m.reason && m.notice ? <Action label="View sync status" onPress={() => go("/settings/sync")} /> :
         <Google resume online={m.online} />}
       <Action label="Continue offline" secondary onPress={() => { session.enter(); go("/home"); }} />
       <Row label="Pending changes" value="Retained on this device" />
@@ -175,6 +180,7 @@ function Private({ path }: { path: string; }) {
         {shell.waiting && <Action label="App update available" onPress={() => go("/settings/update")} />}
         <View>
           <MenuItem label="Archive" detail="Past cycles and retrospectives" onPress={() => go("/archive")} />
+          {m.restoring && <MenuItem label="Authorise restored sync" detail="Google sign-in required" onPress={() => go("/reauthenticate")} />}
           <MenuItem label="Settings" detail="Account and local access" onPress={() => go("/settings")} />
           <MenuItem label="Sync and storage" detail="Connection and changes" onPress={() => go("/settings/sync")} />
           <MenuItem label="Offline readiness" detail="Vault and application files" onPress={() => go("/setup/readiness")} />
@@ -225,9 +231,11 @@ function Guard({ path }: { path: string; }) {
       <Action label="Back" icon="back" secondary onPress={() => go(back)} />
     </Frame>;
   }
+  if (m.stage === "signin" && path === "/restore") return <Frame><Backup go={go} fresh /></Frame>;
   if (m.stage === "signin") return <Frame {...m} signin footer={<>
     <Google online={m.online} />
     <Copy center small>Internet required for first sign-in.</Copy>
+    <Action link label="Restore encrypted backup" onPress={() => go("/restore")} />
     <Policies />
   </>}>
     <Heading hero>Turning your plans into habits.</Heading>
