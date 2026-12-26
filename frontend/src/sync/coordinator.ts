@@ -3,7 +3,7 @@ import { Vault, Write } from "../vault/vault";
 import { canonical, check, digest, Intent, orderPending, Pending, SyncReceipt, validateReceipt } from "../domain/contracts";
 import { ServerEvent } from "../domain/server-state";
 import { Credentials, sessionCsrf, SyncTransport, TransportError } from "./transport";
-import { Stage, SyncStorage } from "./storage";
+import { RESTORE, Restore, Stage, SyncStorage } from "./storage";
 
 type Group = { epoch: string; seq: number; count: number; digest: string; };
 type Page = { group: Group | null; start: number; items: ServerEvent[]; continuation: string | null; completed_cursor?: string | null; };
@@ -53,6 +53,83 @@ export class SyncCoordinator {
         await request("/api/v1/sync/adoptions", { reason, operations: selected.map(p => ({ operation_id: p.intent.operation_id, intent_sha256: p.digest, provenance: sourceDeviceId ? "restored" : "unbound", source_device_id: sourceDeviceId })) });
         for (const p of selected) { this.guard(epoch); if (!["acknowledged", "conflict", "rejected"].includes(p.state)) await this.storage.mark(p.intent.operation_id, "queued"); }
       }
+    });
+  }
+  /** A restored queue is inert until the owner explicitly links it to a new device. */
+  async recover(reason: string) {
+    const epoch = this.epoch;
+    await navigator.locks.request(`doable:${this.vault.vaultId}:sync`, async () => {
+      this.guard(epoch);
+      const marker = await this.vault.read("control", RESTORE) as Restore | undefined;
+      check(marker?.required && !!reason.trim(), "RECOVERY_REQUIRED");
+      const credentials = await this.storage.credentials();
+      if (credentials) { credentials.device_secret = ""; await this.reauthenticate(); }
+      else await this.enrol();
+      await this.bootstrap();
+      await this.session(async (request, current, ticket) => {
+        check(current.owner_id === marker.owner && current.device_id !== marker.source, "OWNER_BINDING_MISMATCH");
+        const queue = orderPending(await this.storage.queue()).filter(p =>
+          !["acknowledged", "rejected", "conflict", "resolved_superseded"].includes(p.state) &&
+          p.intent.origin_device_id !== current.device_id);
+        // A batch-level denial identifies no particular intent. Isolate it before
+        // asking for owner-approved receipt access. Never queue a known submission.
+        const query = async (entries: Pending[]): Promise<ReceiptResponse> => {
+          const read = () => request<ReceiptResponse>("/api/v1/sync/receipts/query", {
+            operation_ids: entries.map(p => p.intent.operation_id)
+          });
+          try { return await read(); }
+          catch (error) {
+            if (!(error instanceof TransportError && error.status === 403 && error.code === "OPERATION_ADOPTION_REQUIRED")) throw error;
+            if (entries.length > 1) {
+              const receipts: ReceiptResponse["receipts"] = [];
+              for (const entry of entries) receipts.push(...(await query([entry])).receipts);
+              return { receipts };
+            }
+            const entry = entries[0]!;
+            const operation_id = entry.intent.operation_id;
+            await request("/api/v1/sync/adoptions", {
+              reason, operations: [{
+                operation_id, intent_sha256: entry.digest, provenance: "restored",
+                source_device_id: entry.intent.origin_device_id ?? marker.source
+              }]
+            });
+            const response = await read();
+            check(response.receipts.length === 1 && response.receipts[0]?.operation_id === operation_id &&
+              response.receipts[0].status !== "unknown", "RECEIPT_REQUIRED");
+            return response;
+          }
+        };
+        for (let i = 0; i < queue.length; i += 20) {
+          const batch = queue.slice(i, i + 20);
+          const ids = batch.map(p => p.intent.operation_id);
+          const { receipts } = await query(batch);
+          check(receipts.length === ids.length && new Set(receipts.map(r => r.operation_id)).size === ids.length, "INVALID_RECEIPT_QUERY");
+          const missing = new Map<string | null, string[]>();
+          for (const receipt of receipts) {
+            this.guard(ticket);
+            const entry = batch.find(p => p.intent.operation_id === receipt.operation_id);
+            check(entry && (receipt.status === "unknown" || receipt.digest === entry.digest), "RECEIPT_IDENTITY_MISMATCH");
+            check(receipt.status !== "pending", "AWAITING_ORIGINAL_RECEIPT");
+            if (receipt.status === "unknown") {
+              const source = entry.intent.origin_device_id;
+              missing.set(source, [...(missing.get(source) ?? []), receipt.operation_id]);
+            } else await this.accept(receipt as SyncReceipt, request, ticket);
+          }
+          for (const [source, operations] of missing) await this.adopt(operations, reason, source);
+        }
+        this.guard(ticket);
+        await this.vault.transact(["control", "outbox"], async view => {
+          const record = view.find(r => r.id === RESTORE && r.purpose === "control");
+          check(record && (record.value as Restore).required, "RECOVERY_REQUIRED");
+          check(!view.some(r => r.purpose === "outbox" && (r.value as Pending).state === "awaiting_enrolment"), "RECOVERY_QUEUE_CHANGED");
+          return {
+            writes: [{
+              purpose: "control", id: RESTORE, expectedRevision: record.revision,
+              value: { ...marker, required: false }
+            }], result: undefined
+          };
+        });
+      });
     });
   }
   async bootstrap() {
@@ -115,6 +192,7 @@ export class SyncCoordinator {
     return navigator.locks.request(`doable:${this.vault.vaultId}:sync`, { ifAvailable: true }, async lock => {
       if (!lock) return "leader_busy";
       this.guard(epoch);
+      if ((await this.vault.read("control", RESTORE) as Restore | undefined)?.required) return "idle";
       const backoff = await this.vault.read("control", RETRY) as { at: number; attempt: number; } | undefined;
       if (backoff && backoff.at > this.clock()) return "retry_later";
       try {

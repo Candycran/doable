@@ -1,0 +1,184 @@
+{
+  "phase": "06",
+  "scope": "Desktop development, disposable synthetic accounts and vaults",
+  "branch": "phase-06-packaging-and-recovery",
+  "phase05": {
+    "approved": "56379518b48059074003e0d5d5b836f2412064db",
+    "pullRequest": 2,
+    "merge": "b2e826f5901f49823fd4036ca6d77b25f45accbb",
+    "productTreeUnchangedByFinalEvidence": true,
+    "preMergeScans": {
+      "repositoryCandidates": 557,
+      "historicalBlobs": 789,
+      "findings": 0
+    }
+  },
+  "build": {
+    "shell": "4969306a244476145643c2913ba41ce514415dbe9ee622ab64e614d404ce9fa3",
+    "files": 52,
+    "expoWeb": "passed",
+    "realGoogleCredentials": false
+  },
+  "sha256": {
+    "frontendLock": "7B00DFC9491DC2989F4E95E234E4215A845EB20626200D86304043F39D75175A",
+    "backendLock": "BE1FCEFC5EEECE519D984ECF52A08B9443255FB5BB6B3574D619E353AF6A9C72"
+  },
+  "browserEvidenceDate": "2026-12-24",
+  "pwa": [
+    {
+      "engine": "chromium",
+      "worker": {
+        "secure": true,
+        "available": true
+      },
+      "launch": "installed Chrome standalone CDP launch",
+      "passed": [
+        "prepared",
+        "CDP installation",
+        "cold launch and local recording without server",
+        "offline corruption detected and online repair verified",
+        "interrupted update preserved active shell",
+        "version activated on close with 11 pending packets and synthetic receipt unchanged",
+        "24A encrypted export and truncated import rejection",
+        "preferences validated, saved and restored",
+        "offline restore with fresh keys, separate original and intact queue",
+        "offline legal pages"
+      ]
+    },
+    {
+      "engine": "firefox",
+      "worker": {
+        "secure": true,
+        "available": true
+      },
+      "launch": "persistent desktop browser restart",
+      "passed": [
+        "prepared",
+        "cold launch and local recording without server",
+        "offline corruption detected and online repair verified",
+        "interrupted update preserved active shell",
+        "version activated on close with 11 pending packets and synthetic receipt unchanged",
+        "24A encrypted export and truncated import rejection",
+        "preferences validated, saved and restored",
+        "offline restore with fresh keys, separate original and intact queue",
+        "offline legal pages"
+      ]
+    },
+    {
+      "engine": "webkit",
+      "worker": {
+        "secure": true,
+        "available": true
+      },
+      "launch": "persistent desktop browser restart",
+      "passed": [
+        "prepared",
+        "cold launch and local recording without server",
+        "offline corruption detected and online repair verified",
+        "interrupted update preserved active shell",
+        "version activated on close with 11 pending packets and synthetic receipt unchanged",
+        "24A encrypted export and truncated import rejection",
+        "preferences validated, saved and restored",
+        "offline restore with fresh keys, separate original and intact queue",
+        "offline legal pages"
+      ]
+    }
+  ],
+  "updates": {
+    "simulatedCompatibleVersions": true,
+    "pending": 11,
+    "receiptFixtures": 1,
+    "encryptedOutboxMatch": true
+  },
+  "portableBackup": [
+    {
+      "name": "chromium",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "name": "firefox",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "name": "webkit",
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "liveApi": {
+    "fastapi": true,
+    "postgres": "18.7",
+    "test": "test_portable_restore",
+    "passed": 1,
+    "deselected": 270,
+    "includesChromium": true,
+    "lostAcknowledgementRecovered": true,
+    "repeatActivityUploads": 0,
+    "unknownVisionAcknowledged": true,
+    "completed": 1,
+    "total": 1,
+    "scoreParity": true
+  },
+  "regressions": {
+    "chromium": [
+      "access",
+      "daily",
+      "events",
+      "planning and reflection"
+    ],
+    "scope": "Before final provisional header protection. Final production lifecycle and server restore repeated afterwards.",
+    "vitest": 129,
+    "foundation": 12,
+    "tsc": "passed",
+    "typescriptFormatting": "passed",
+    "ruff": "passed"
+  },
+  "screenshots": [
+    "phase06/24A-320x568.png",
+    "phase06/24A-360x800.png",
+    "phase06/24A-390x844.png",
+    "phase06/24A-430x932.png",
+    "phase06/25B-320x568.png",
+    "phase06/25B-360x800.png",
+    "phase06/25B-390x844.png",
+    "phase06/25B-430x932.png"
+  ],
+  "expoCompatibility": {
+    "passed": false,
+    "recommended": [
+      "expo ~58.1.5",
+      "expo-linking ~58.0.18",
+      "expo-router ~58.1.2"
+    ]
+  },
+  "physicalDevice": false,
+  "deployed": false,
+  "releaseReady": false,
+  "implementation": "38f87a59c11716d860b27a2b945ae4a6706ff9aa",
+  "audits": {
+    "date": "2026-12-26",
+    "npm": 0,
+    "pipAudit": 0,
+    "pipRegistryTimeoutRetried": true,
+    "advisory": "GHSA-rwwr-mcmf-whxp",
+    "affectedRange": ">=5.0.0 <5.0.1",
+    "installedPlist": "3.1.1",
+    "path": [
+      "expo@58.1.4",
+      "@expo/config-plugins@58.0.14",
+      "xcode@4.0.0",
+      "simple-plist@1.3.1",
+      "plist@3.1.1"
+    ]
+  },
+  "outstanding": [
+    "Expo SDK patch compatibility",
+    "Android and iOS installation, cold launch, file pickers and eviction",
+    "real keyboards, password managers, motion and assistive technology",
+    "maximum archive, memory and storage pressure, large workloads",
+    "fresh-device UI, repeated restore provenance and multi-tab upgrade",
+    "live owner sign-in, hosting and production security"
+  ]
+}

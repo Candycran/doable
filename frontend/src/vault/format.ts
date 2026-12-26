@@ -14,7 +14,7 @@ export type Wrapper = {
 };
 export type Header = {
   key: "header"; format: 1; vaultId: string; keyId: string; generation: string;
-  revision: number; lockEpoch: number; schema: number; recoveryVerified: boolean; binding: string;
+  revision: number; lockEpoch: number; schema: number; recoveryVerified: boolean; binding: string; staging?: true;
   passphrase: Wrapper; recovery: Wrapper;
 };
 export type Kit = { format: 1; vaultId: string; keyId: string; code: string; wrapper: Wrapper; };

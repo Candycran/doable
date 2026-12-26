@@ -1,6 +1,12 @@
 # Phase 05 dependency review
 
-**Release blocker** · [GHSA-rwwr-mcmf-whxp](https://github.com/advisories/GHSA-rwwr-mcmf-whxp) flags versions below 5.0.1 for uncontrolled recursion in the binary plist parser. Keep this open pending a supported fix or a corrected upstream advisory and a clean audit.
+## Handoff recheck · 24 December 2026
+
+Closed for the pinned lockfile. GitHub's [structured advisory](https://github.com/advisories/GHSA-rwwr-mcmf-whxp) changed on 23 December at 15:33:47 UTC to `>= 5.0.0, < 5.0.1`, patched in 5.0.1. Its narrative still describes earlier versions more broadly. A fresh `npm audit --json` exited 0 with zero findings across all severities. `npm ls plist simple-plist xcode --all` confirmed the exact path below. The installed 3.1.1 exports parse and build, and simple-plist routes binary input through bplist-parser. No parseBinary implementation was identified in the installed plist or exported app. No new runtime exposure identified. No dependencies, overrides or audit settings changed. Recheck at release.
+
+## Original Phase 05 assessment
+
+**Release blocker at that checkpoint** · [GHSA-rwwr-mcmf-whxp](https://github.com/advisories/GHSA-rwwr-mcmf-whxp) flags versions below 5.0.1 for uncontrolled recursion in the binary plist parser. Keep this open pending a supported fix or a corrected upstream advisory and a clean audit.
 
 - From frontend, `npm explain plist` and `npm ls plist simple-plist xcode --all` show one installed path. Doable → expo 58.1.4 → @expo/config-plugins 58.0.14 → xcode 4.0.0 → simple-plist 1.3.1 → plist 3.1.1.
 - `npm audit --json` reports 11 high, zero critical. In addition to the five packages above it flags @expo/cli, @expo/config, @expo/inline-modules, @expo/local-build-cache-provider, @expo/metro-config and @expo/prebuild-config. These propagate one advisory.

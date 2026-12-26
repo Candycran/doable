@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Copy, palette as c, revealField, type } from "./shared";
 import type { LocalQueries } from "../domain/queries";
-import type { access } from "./access";
+import { access } from "./access";
 
 export type Reading = Awaited<ReturnType<LocalQueries["execution"]>>;
 export type Day = NonNullable<Reading["data"]>;
@@ -76,7 +76,7 @@ export function Do({ pose, size, event }: { pose: keyof typeof poses; size: numb
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     play(undefined);
-    if (!event || motion.matches || document.hidden) return;
+    if (!event || access().snapshot().preferences?.reduce || motion.matches || document.hidden) return;
     play(event);
     const stop = () => play(undefined);
     const timer = setTimeout(stop, events[event][1]);

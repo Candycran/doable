@@ -8,6 +8,8 @@ import { identifier } from "../domain/validation";
 export type Stage = { id: string; source: "bootstrap" | "group" | "ack"; epoch: string; seq: number; count: number; digest: string; };
 type StageLedger = { kind: "sync_staging"; stage: Stage; pages: { id: string; index: number; count: number; bytes: number; }[]; };
 const put = (view: View, purpose: Write["purpose"], id: string, value: unknown): Write => ({ purpose, id, expectedRevision: view.find(p => p.purpose === purpose && p.id === id)?.revision ?? 0, value });
+export const RESTORE = "dbb503b3-4845-4871-8c46-bdf2be6ff031";
+export type Restore = { required: boolean; owner: string; source: string; };
 export class SyncStorage {
   constructor(readonly vault: Vault) { }
   async credentials() { return this.vault.transact(["control"], async view => ({ writes: [], result: view.find(p => p.id === SYNC_CREDENTIALS)?.value as Credentials | undefined }), true); }
@@ -18,7 +20,14 @@ export class SyncStorage {
       const state = view.find(p => p.id === SYNC_STATE)?.value as SyncState | undefined;
       check(!old && (!state || state.owner_id === credentials.owner_id), "EXPLICIT_DEVICE_RECOVERY_REQUIRED");
       check(credentials.protocol_version === 1 && /^[A-Za-z0-9_-]{43}$/.test(credentials.device_secret), "INVALID_ENROLMENT");
-      return { writes: [put(view, "control", SYNC_CREDENTIALS, credentials)], result: undefined };
+      const writes = [put(view, "control", SYNC_CREDENTIALS, credentials)];
+      const restore = view.find(p => p.id === RESTORE)?.value as Restore | undefined;
+      if (restore?.required) {
+        check(state && state.owner_id === restore.owner && restore.owner === credentials.owner_id &&
+          state.device_id === restore.source && credentials.device_id !== restore.source, "OWNER_BINDING_MISMATCH");
+        writes.push(put(view, "control", SYNC_STATE, { ...state, device_id: credentials.device_id }));
+      }
+      return { writes, result: undefined };
     });
   }
   async state() { return this.vault.transact(["control"], async view => ({ writes: [], result: view.find(p => p.id === SYNC_STATE)?.value as SyncState | undefined }), true, { control: [SYNC_STATE] }); }

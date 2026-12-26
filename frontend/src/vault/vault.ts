@@ -29,6 +29,12 @@ export class Vault {
   private unlocked = false;
   private sessionFence = -1;
   private sessionKey = "";
+  private inactivity = 300000;
+  setIdleMinutes(minutes: 1 | 3 | 5) {
+    requireThat([1, 3, 5].includes(minutes));
+    this.inactivity = minutes * 60000;
+    this.checkIdle();
+  }
   private lastActivity = Date.now();
   private lastActivityMono = performance.now();
   private channel: BroadcastChannel;
@@ -59,7 +65,7 @@ export class Vault {
   private background = () => { void this.lock().catch(() => undefined); };
   private checkIdle = () => {
     if (this.worker && (document.hidden || Math.max(Date.now() - this.lastActivity,
-      performance.now() - this.lastActivityMono) >= 300000)) this.background();
+      performance.now() - this.lastActivityMono) >= this.inactivity)) this.background();
   };
   private dropKeys() {
     this.epoch++; this.unlocked = false;
@@ -96,7 +102,7 @@ export class Vault {
     catch (error) { return storageError(error); }
   }
   private async kdf<T>(fn: () => Promise<T>) { return navigator.locks.request("doable:kdf", fn); }
-  async create(passphrase: string, profile: Profile = ARGON): Promise<Kit> {
+  async create(passphrase: string, profile: Profile = ARGON, staging = false): Promise<Kit> {
     const ticket = this.ticket();
     return this.writer(async () => {
       await this.fence;
@@ -105,9 +111,12 @@ export class Vault {
       try {
         const result = await this.kdf(() => this.worker!.call("create", this.vaultId, passphrase, profile));
         this.check(ticket);
+        if (staging) result.header = await this.worker!.call("stamp", { ...result.header, staging: true });
+        this.check(ticket);
         await this.db.transaction("rw", this.db.meta, async () => {
           this.check(ticket); requireThat(!(await this.db.meta.get("header")), "VAULT_EXISTS");
           await this.db.meta.add({ key: "header", value: result.header });
+          if (staging) await this.db.meta.add({ key: "restore", value: "incomplete" });
         });
         this.check(ticket); this.sessionFence = result.header.lockEpoch; this.sessionKey = result.header.keyId;
         this.unlocked = true; return result.kit;
@@ -121,6 +130,7 @@ export class Vault {
       requireThat(!this.unlocked, "ALREADY_UNLOCKED");
       const original = (await this.db.meta.get("header"))?.value as Header | undefined;
       requireThat(original, "NOT_ENROLLED");
+      requireThat(!original.staging, "INCOMPLETE_RESTORE");
       // A separately saved kit can repair its matching damaged local recovery envelope. The
       // original authenticated header binding must still verify; no unauthenticated replacement.
       const h = kit ? { ...original, recovery: kit.wrapper } : original;
@@ -197,6 +207,68 @@ export class Vault {
       await this.worker!.call("verifyKit", h, kit);
       const next = await this.worker!.call("stamp", { ...h, recoveryVerified: true, revision: h.revision + 1 });
       this.check(ticket); await this.replaceHeader(h, next, ticket);
+    });
+  }
+  /** A portable cut is one authenticated generation, never a series of racing per-store reads. */
+  async exportCut<T>(kit: Kit, encode: (rows: Opened[], h: Header, guard: () => void, at: string) => Promise<T>) {
+    const ticket = this.ticket();
+    const guard = () => this.check(ticket);
+    const { h, packets, at } = await this.writer(async () => {
+      const h = await this.current(ticket);
+      requireThat(h.recoveryVerified);
+      await this.worker!.call("verifyKit", h, kit);
+      const packets: Packet[] = [];
+      let bytes = 0;
+      await this.db.transaction("r", this.db.meta, this.db.packets, async () => {
+        await this.assertHeader(h, ticket);
+        await this.db.packets.where("generation").equals(h.generation).each(p => {
+          guard(); this.assertPacket(p, h, p.purpose, p.id);
+          bytes += p.ciphertext.length / 2;
+          requireThat(bytes <= 64 * 1024 * 1024 && packets.length < 100000, "BACKUP_LIMIT");
+          packets.push(p);
+        });
+      });
+      return { h, packets, at: new Date().toISOString() };
+    });
+    const rows: Opened[] = [];
+    const clear = () => { for (const r of rows) r.value = null; rows.length = 0; packets.length = 0; };
+    const detach = this.onLock(clear);
+    try {
+      for (let i = 0; i < packets.length;) {
+        guard();
+        let end = i, chars = 0;
+        while (end < packets.length && end < i + 32 && packets[end]!.purpose === packets[i]!.purpose &&
+          chars + packets[end]!.ciphertext.length <= 1024 * 1024) chars += packets[end++]!.ciphertext.length;
+        requireThat(end > i, "CORRUPT_RECORD");
+        const batch = packets.slice(i, end);
+        i = end;
+        const values = await this.worker!.call("openBatch", batch);
+        guard();
+        for (const [j, value] of values.entries()) {
+          const { purpose, id, revision } = batch[j]!;
+          rows.push({ purpose, id, revision, value });
+        }
+      }
+      packets.length = 0;
+      const result = await encode(rows, h, guard, at);
+      await this.assertHeader(h, ticket); guard();
+      return result;
+    } finally { clear(); detach(); }
+  }
+  async activateRestore() {
+    const ticket = this.ticket();
+    return this.writer(async () => {
+      const h = await this.current(ticket);
+      requireThat(h.recoveryVerified && h.staging);
+      const { staging: _staging, ...live } = h;
+      const activated = await this.worker!.call("stamp", { ...live, revision: h.revision + 1 });
+      await this.db.transaction("rw", this.db.meta, async () => {
+        await this.assertHeader(h, ticket);
+        requireThat((await this.db.meta.get("restore"))?.value === "incomplete");
+        await this.db.meta.put({ key: "header", value: activated });
+        await this.db.meta.put({ key: "restore", value: Date.now() });
+        this.check(ticket);
+      });
     });
   }
   async read(purpose: Purpose, id: string): Promise<unknown | undefined> {

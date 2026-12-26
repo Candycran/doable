@@ -442,3 +442,27 @@ will use a dedicated development branch.
 - D05-05 GHSA-rwwr-mcmf-whxp remains a release blocker. Retain the approved
   SDK and lockfile pending compatible upstream remediation. See
   [the dependency review](PHASE_05_DEPENDENCIES.md).
+
+## Phase 06 · Packaging and recovery
+
+- D06-01 supersedes D05-05 for the pinned tree. The 23 December structured
+  range excludes plist 3.1.1. The installed parser path and fresh clean
+  npm audit support closing this specific blocker. Recheck before release.
+- D06-02 Package only the public Expo shell, bundled assets and crypto worker.
+  Verify the allowlist by hash. Let the browser activate a compatible build
+  after controlled clients close. Incompatible releases need separate migration
+  evidence. The service worker has no role in opening the vault or syncing.
+- D06-03 Use the recovery-kit option of DoableBackup/1. Require the original
+  kit for every export and import. Preserve existing vaults intact. Stage under
+  new keys with an authenticated incomplete header until readback and explicit
+  new-kit confirmation. A failed restore can restart from the original files.
+- D06-04 A fresh Google session and explicit owner consent are required to
+  link restored work. Query receipts first. The owner approved a narrow
+  exception for an individual OPERATION_ADOPTION_REQUIRED denial (403).
+  Authorise that exact digest and provenance via the audited adoption endpoint,
+  then require a second receipt query. Never resubmit a known activity.
+  Unknown operations still require explicit adoption. Other denials stop sync.
+- D06-05 Keep preferences in encrypted local control records. Auto-lock may
+  shorten the five-minute limit. Motion can only reduce device preferences.
+  Time-zone defaults apply to new cycles. Check-in times are informational.
+  Execution target and existing cycle history stay unchanged.
