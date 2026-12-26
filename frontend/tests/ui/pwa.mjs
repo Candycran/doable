@@ -11,12 +11,30 @@ import { fileURLToPath } from "node:url";
 import { seed } from "./daily.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const dir = path.join(root, "tmp/phase06");
+const policy = process.env.DOABLE_TEST_CSP;
+const dir = path.join(root, policy ? "tmp/phase07" : "tmp/phase06");
 const dist = path.join(root, "frontend/dist");
 const engine = process.argv[2] ?? "chromium";
 await mkdir(dir, { recursive: true });
 const profile = await mkdtemp(path.join(tmpdir(), "d6-"));
 const results = { engine, passed: [] };
+const accountMarker = "private-fixture-" + randomUUID();
+const gaps = {};
+async function sample(task) {
+  await page.exposeFunction("measure"+task, ms => {
+    const result=gaps[task] ??= {ticks:0, maxIntervalMs:0};
+    result.ticks++;
+    result.maxIntervalMs=Math.max(result.maxIntervalMs,Math.round(ms));
+  });
+  await page.evaluate(name=>{
+    let last=performance.now();
+    window.sampling=setInterval(()=>{
+      const now=performance.now();
+      if(!document.hidden) void window["measure"+name](now-last);
+      last=now;
+    },50);
+  },task);
+}
 const pass = title => { results.passed.push(title); console.log(engine, title); };
 const files = JSON.parse((await readFile(path.join(dist, "sw.js"), "utf8")).split("\n")[0].split("FILES=")[1].slice(0,-1));
 const types = { ".webmanifest":"application/manifest+json", ".html":"text/html", ".js":"text/javascript",
@@ -25,6 +43,10 @@ let version = 1, failedWorkerRequests = 0, online = true;
 const server = createServer(async (req,res) => {
   if (!online) return req.socket.destroy();
   let key = decodeURI(req.url.split("?")[0]);
+  if (key === "/api/v1/release-probe" && req.headers.cookie?.includes("synthetic-session=present")) {
+    res.writeHead(200, {"Content-Type":"application/json","Cache-Control":"no-store"});
+    return res.end(JSON.stringify({accountMarker}));
+  }
   if (key.startsWith("/api/")) { res.writeHead(401, { "Cache-Control":"no-store" }); return res.end(); }
   // Each candidate has an immutable asset list. Publishing v3 must never
   // repair v2 if a browser automatically retries that failed install.
@@ -33,7 +55,8 @@ const server = createServer(async (req,res) => {
   let body = await readFile(path.join(dist,key));
   if (version > 1 && key === "/sw.js") body = body.toString().replace(/VERSION="[a-f0-9]+"/, 'VERSION="' + String(version).repeat(64) + '"');
   if (version === 2 && key === "/sw.js") body = body.replace('"/vault-crypto.js":','"/v2-vault-crypto.js":');
-  res.writeHead(200, {"Content-Type":types[path.extname(key)], "Cache-Control":"no-store"});
+  if (policy) res.setHeader("Content-Security-Policy",policy);
+  res.writeHead(200, {"Content-Type":types[path.extname(key)], "Cache-Control":"no-cache, must-revalidate","X-Content-Type-Options":"nosniff"});
   res.end(body);
 });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
@@ -100,6 +123,9 @@ try {
   assert.equal(manifest.display,"standalone");
   assert.deepEqual(manifest.icons.map(i=>i.sizes),["192x192","512x512"]);
   pass("prepared");
+  await context.addCookies([{name:"synthetic-session",value:"present",url:origin,httpOnly:true,sameSite:"Strict"}]);
+  assert.equal(await page.evaluate(async()=> (await (await fetch("/api/v1/release-probe")).json()).accountMarker),accountMarker);
+  assert.equal(await page.evaluate(async()=>!!await caches.match("/api/v1/release-probe")),false);
   if (engine === "chromium") {
     const client = await context.newCDPSession(page);
     try {
@@ -111,13 +137,18 @@ try {
   }
   step = "seed";
   const bundle = await build({ entryPoints:[path.join(root,"frontend/tests/vault/entry.ts")], bundle:true, write:false,platform:"browser" });
-  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  // Inject only the isolated seed through the test driver, without a CSP exception.
+  await page.evaluate(bundle.outputFiles[0].text);
   const sourceKit = await page.evaluate(seed,{phrase,withReceipt:true,owner_id:randomUUID(),device_id:randomUUID(),device_secret:randomBytes(32).toString("base64url")});
   await context.close();
   online=false;
   step="offline cold start";
   await launch();
   await unlock();
+  assert.equal(await page.evaluate(async()=>{
+    try { await fetch("/api/v1/release-probe"); return false; } catch { return true; }
+  }),true);
+  pass("authenticated probe absent from Cache Storage and unavailable offline");
   await tab("Today");
   await click("Complete Morning walk");
   await see("1 of 3 complete");
@@ -148,6 +179,7 @@ try {
   pass("offline corruption detected and online repair verified");
   step="update";
   await tab("More");
+  await sample("update");
   version=2;
   assert.equal(await page.evaluate(async () => {
     const reg=await navigator.serviceWorker.ready;
@@ -177,6 +209,7 @@ try {
   await page.getByRole("button",{name:"Lock for update"}).waitFor();
   assert.equal(await verify(),first);
   assert.equal(await verify(true),"3".repeat(64));
+  await page.evaluate(()=>clearInterval(window.sampling));
   await page.getByText(/11 pending · Local changes retained/).waitFor();
   if (engine==="chromium") for(const [width,height] of [[320,568],[360,800],[430,932],[390,844]]) {
     await page.setViewportSize({width,height});
@@ -260,8 +293,13 @@ try {
   await click("Prepare separate vault");
   const newKit=await download("Save new recovery kit");
   assert.notEqual(JSON.parse(newKit).vaultId,sourceKit.vaultId);
+  await sample("restore");
+  const started=Date.now();
   await choose("Confirm restore with new kit",newKit);
   await see("Unlock Doable");
+  results.restoreToLockMs=Date.now()-started;
+  results.foreground=gaps;
+  results.releasePolicy=!!policy;
   await page.getByLabel("Local passphrase",{exact:true}).fill(replacement);
   await click("Unlock"); await see("1 of 23 committed");
   await tab("Today"); await see("11 pending sync");
@@ -279,6 +317,36 @@ try {
   step="legal";
   for(const route of ["/privacy","/terms"]) {await page.goto(origin+route);await see(route==="/privacy"?"Privacy Policy":"Terms of Service");}
   pass("offline legal pages");
+  if (engine === "chromium" && process.argv.includes("--eviction")) {
+    step="disposable site-data loss";
+    // Only this test's random loopback origin inside the newly created temporary profile.
+    assert.equal(new URL(origin).hostname,"127.0.0.1");
+    assert.ok(installed && profile.startsWith(path.join(tmpdir(),"d6-")));
+    const client=await context.newCDPSession(page);
+    await page.goto("about:blank");
+    await client.send("Storage.clearDataForOrigin",{origin,storageTypes:"all"});
+    online=true;
+    await page.goto(origin+"/home");
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    assert.equal(await page.evaluate(async()=> (await indexedDB.databases()).filter(d=>d.name.startsWith("doable-vault-")).length),0);
+    assert.ok(await verify());
+    online=false;
+    await click("Restore encrypted backup");
+    await choose("Choose encrypted file",encrypted,"copy.doable");
+    await choose("Choose recovery kit",key);
+    const fresh=randomUUID()+randomUUID();
+    await page.getByLabel("New local passphrase",{exact:true}).fill(fresh);
+    await page.getByLabel("Confirm passphrase",{exact:true}).fill(fresh);
+    await click("Prepare separate vault");
+    const freshKit=await download("Save new recovery kit");
+    assert.notEqual(JSON.parse(freshKit).vaultId,JSON.parse(newKit).vaultId);
+    await choose("Confirm restore with new kit",freshKit);
+    await see("Unlock Doable");
+    await page.getByLabel("Local passphrase",{exact:true}).fill(fresh);
+    await click("Unlock"); await see("1 of 23 committed");
+    await tab("Today"); await see("11 pending sync");
+    pass("synthetic origin clearing, online re-preparation and fresh offline import");
+  }
 } catch(e) {
   console.error(engine,step,e.name,e.stack?.match(/pwa\.mjs:\d+/g)?.slice(0,2));
   if (step === "first install") {

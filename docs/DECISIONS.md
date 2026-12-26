@@ -466,3 +466,21 @@ will use a dedicated development branch.
   shorten the five-minute limit. Motion can only reduce device preferences.
   Time-zone defaults apply to new cycles. Check-in times are informational.
   Execution target and existing cycle history stay unchanged.
+
+## Phase 07 · Release readiness
+
+- D07-01 Applied only the three SDK 58 direct patch updates on the Phase 06
+  branch. The original approved tree is retained in history. Merge PR #3
+  includes the compatibility fix. No advisory exclusions or new direct dependencies.
+- D07-02 Use one same-origin production FastAPI factory for the existing API
+  and a verified, read-only Expo export. The release factory validates the
+  generated manifest before serving, keeps API no-store controls separate
+  and never maps a request path to a filesystem path. TLS termination and
+  managed PostgreSQL remain unprovisioned. See the [runbook](../deploy/README.md).
+- D07-03 Keep the D06-04 receipt exception narrow. Test missing consent,
+  elapsed recent-auth windows, the exact receipt re-query and repeated
+  import of an older cut without a duplicate upload. Owner reassignment
+  and automatic provenance substitution remain prohibited.
+- D07-04 Physical installation, hosted checks, live identity, retention and
+  infrastructure approval are pending. The release checkpoint authorises
+  no production access, release tag, cost, public deployment or main merge.

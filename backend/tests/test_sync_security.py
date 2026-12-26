@@ -16,7 +16,7 @@ from tests.test_sync import enrol, intent, push
 pytestmark = pytest.mark.postgres
 
 
-def test_restore_requires_explicit_adoption_and_replays_original(authenticated, login):
+def test_restore_requires_explicit_adoption_and_replays_original(authenticated, login, monkeypatch):
     client = authenticated
     source = enrol(client)
     operation = intent(source)
@@ -43,7 +43,13 @@ def test_restore_requires_explicit_adoption_and_replays_original(authenticated, 
         ],
         "reason": "Explicit synthetic recovery on a new device",
     }
+    with monkeypatch.context() as later:
+        later.setattr("app.sync_api.now", lambda: now() + timedelta(minutes=6))
+        assert client.post("/api/v1/sync/adoptions", json=adoption).status_code == 401
+    query = {"operation_ids": [operation["operation_id"]]}
+    assert client.post("/api/v1/sync/receipts/query", json=query).status_code == 403
     assert client.post("/api/v1/sync/adoptions", json=adoption).status_code == 200
+    assert client.post("/api/v1/sync/receipts/query", json=query).json()["receipts"] == [accepted]
     assert push(client, operation).json()["receipts"][0] == accepted
     assert (
         client.post(f"/api/v1/sync/devices/{source['device_id']}/revoke", json={}).status_code

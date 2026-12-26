@@ -20,39 +20,61 @@ try {
   assert.equal(await d.page.evaluate(() => coordinator.run()), "retry_later");
   assert.equal(committed.status, "accepted");
   await d.context.unroute("**/api/v1/sync/push");
-  const vision = await command(d, { type: "vision.create", entity_id: crypto.randomUUID(), payload: { vision: "Synthetic offline direction" } });
-  const submitted = [];
-  d.page.on("request", req => {
-    if (req.url().endsWith("/sync/push")) submitted.push(req.postData());
-  });
   await d.page.evaluate(async phrase => {
     window.kit = await vault.reissueRecovery(phrase);
     await vault.confirmRecovery(kit);
-    window.archive = (await vaultTest.createBackup(vault, kit)).file;
+    window.older = (await vaultTest.createBackup(vault, kit)).file;
   }, "synthetic orchard cobalt otter meadow lantern");
-  {
+  const vision = await command(d, { type: "vision.create", entity_id: crypto.randomUUID(), payload: { vision: "Synthetic offline direction" } });
+  const submitted = [], requests = [];
+  d.page.on("request", req => {
+    if (req.url().endsWith("/sync/push")) submitted.push(req.postData());
+    if (req.url().endsWith("/sync/adoptions")) requests.push(["authorise",req.postDataJSON().operations.map(item=>item.operation_id)]);
+    if (req.url().endsWith("/sync/receipts/query")) requests.push(["query",req.postDataJSON().operation_ids]);
+  });
+  await d.page.evaluate(async () => {
+    window.archive = (await vaultTest.createBackup(vault, kit)).file;
+  });
+  for (const cut of ["archive","older","older"]) {
+    submitted.length = requests.length = 0;
     await login(d);
-    await d.page.evaluate(async phrase => {
+    await d.page.evaluate(async ({phrase,cut}) => {
       await vault.close();
       window.vault = new vaultTest.Vault(crypto.randomUUID());
       const saved = await vault.create(phrase, undefined, true);
-      await vaultTest.restoreBackup(vault, saved, archive, kit, () => {});
+      await vaultTest.restoreBackup(vault, saved, window[cut], kit, () => {});
       window.domain = new domainTest.LocalDomain(vault, () => tick);
       window.queries = new domainTest.LocalQueries(vault, () => tick);
       window.coordinator = new syncTest.SyncCoordinator(vault);
+      if (await coordinator.run() !== "idle") throw Error("Unexpected automatic sync");
+      let denied=false;
+      try { await coordinator.recover(" "); } catch (error) { denied=error.code==="RECOVERY_REQUIRED"; }
+      if (!denied || await coordinator.storage.credentials()) throw Error("Consent missing");
+    }, {phrase:"synthetic orchard cobalt otter meadow lantern",cut});
+    assert.deepEqual(requests, []);
+    await d.page.evaluate(async () => {
       await coordinator.recover("Synthetic owner approved recovered work");
-    }, "synthetic orchard cobalt otter meadow lantern");
+    });
+    const i=requests.findIndex(([action,ids]) => action==="authorise" && ids.includes(op.operation_id));
+    assert.ok(i>0);
+    assert.deepEqual(requests.slice(i-1,i+2),["query","authorise","query"].map(action=>[action,[op.operation_id]]));
     await sync(d);
     const receipt = await d.page.evaluate(async id => (await coordinator.storage.queue()).find(p => p.intent.operation_id === id).receipt, op.operation_id);
     assert.equal(receipt.status, "accepted");
     assert.deepEqual(receipt, committed);
     assert.ok(!submitted.some(body => body.includes(op.operation_id)));
-    assert.ok(submitted.some(body => body.includes(vision.operation_id)));
-    assert.equal(await d.page.evaluate(async id => (await coordinator.storage.queue()).find(p => p.intent.operation_id === id).state, vision.operation_id), "acknowledged");
+    if (cut==="archive") {
+      assert.ok(submitted.some(body => body.includes(vision.operation_id)));
+      assert.equal(await d.page.evaluate(async id => (await coordinator.storage.queue()).find(p => p.intent.operation_id === id).state, vision.operation_id), "acknowledged");
+    } else {
+      assert.equal(submitted.length,0);
+      assert.equal(await d.page.evaluate(async () => (await queries.records("vision")).length),1);
+    }
     const score = await scores(d, cycle);
     assert.deepEqual([score.completed, score.total, score.percent], [1, 1, 100]);
     assert.deepEqual(await d.page.evaluate(async () => (await queries.records("activity")).map(row => row.id)), [activity]);
-    await pass("Restored unknown vision and lost activity receipt reconcile with no repeat activity upload and score parity");
+    await pass(cut==="archive" ? "Restored unknown vision and lost activity receipt reconcile with no repeat activity upload and score parity" :
+      "Older archive reconciled on a new device with newer server data, exact receipt and no uploads");
   }
   results.complete = true;
 } finally { for (const d of devices) await d.context?.close(); await record(results.current); }
